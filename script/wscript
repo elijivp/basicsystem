@@ -1,0 +1,60 @@
+#!/usr/bin/python
+
+top = '.'
+out = 'build'
+
+compiler = 'icpc'
+
+from os import environ
+
+def options(ctx):
+	print '  setting the options'
+	ctx.load(compiler)
+
+def configure(ctx):
+	print '  executing the configuration'
+#	del ctx.environ['MIC_LIBRARY_PATH']
+#	del ctx.environ['MIC_LD_LIBRARY_PATH']
+	ctx.load(compiler)
+	ctx.env.CXXFLAGS = ['-parallel', '-qopenmp', '-std=gnu++98']
+#	ctx.env.CXXFLAGS = ['-parallel']
+	#print ctx.env
+	ctx.check_cfg(path='mpiicpc', args='-mt_mpi -show', package="", uselib_store='MPIICPC', mandatory=False)
+	#print ctx.env
+
+	ipproot = environ.get('IPPROOT')
+	ctx.env['INCLUDES_IPP'] = ipproot + '/include'
+	ctx.env['LIBPATH_IPP'] = ipproot + '/lib'
+	ctx.env['LIB_IPP'] = ['ippcore', 'ipps', 'ippvm']
+	ctx.env.append_value('INCLUDES', ['/opt/intel/composer_xe_2015.1.133/compiler/include'])
+	ctx.env.append_value('INCLUDES', ['/usr/include/x86_64-linux-gnu/c++/4.8'])
+	ctx.env.append_value('INCLUDES', ['../basicsystem'])
+	
+
+	#print ctx.path.parent.ant_glob(['basicsystem/ez/*.h'])
+	
+def build(ctx):
+	print '  building the project'
+	print ctx.env.CXXFLAGS
+	cobjs = ctx.path.ant_glob(['**/*.cpp' , '**/*.cxx'])
+	
+	basicmodules = ['parser']
+	basicobjs = []
+	for b in basicmodules:
+		basicobjs.extend(ctx.path.parent.ant_glob(['basicsystem/'+b+'/**/*.cpp']))
+
+	cobjs.extend(basicobjs)
+#	cobjs = ctx.path.ant_glob(['**/*.cpp' , '**/*.cxx'])
+	print cobjs
+	kit = ctx(
+		features	= 'cxx cxxprogram',
+		target		= 'dispatcher',
+		includes 	= '.',
+		linkflags	= '-qopenmp',
+		defines 	= ['MPICH_IGNORE_CXX_SEEK','MPICH_SKIP_MPICXX'],
+		cflags		= '-Wall',
+##		source 		=  ctx.path.ant_glob(['**/*.cpp' , '**/*.cxx']),
+		source		=  cobjs,
+		use 		= ['MPIICPC', 'IPP']
+	)
+	

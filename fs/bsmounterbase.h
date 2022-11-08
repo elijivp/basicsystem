@@ -1,0 +1,16 @@
+#ifndef BSMOUNTERBASE
+#define BSMOUNTERBASE
+
+#define FSERR_NONE  0
+#define FSERR_MOUNT_NODEVNOROOT 1
+#define FSERR_MOUNT_OTHER 2
+#define FSERR_STAT_ERROR  11
+
+#define FSERR_UMOUNT_OTHER  5
+
+
+#define PATH_MAX 256
+
+
+#endif // BSMOUNTERBASE
+
