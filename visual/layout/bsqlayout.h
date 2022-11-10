@@ -507,17 +507,52 @@ struct  TauSetup
 
 #define TAU_LBL(_lbl, tausetup)                     QLabel* _lbl = new QLabel(); _TDEPL_LBL_OPEN(_lbl, tausetup) }
 #define TAU_LBL_ADD(tausetup, ...)                  { TAU_LBL(_lbl, tausetup) BSADD(_lbl, ##__VA_ARGS__); }
-#define TAU_RLBL(_lbl, tausetup)                    QLabel* _lbl = new QLabel(); _lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); _TDEPL_LBL_OPEN(_lbl, tausetup) }
-#define TAU_RLBL_ADD(tausetup, ...)                 { TAU_LBR(_lbl, tausetup) BSADD(_lbl, ##__VA_ARGS__); }
 #define TAU_TEXT_ADD(ssid, text, ...)               { QLabel* _lbl = new QLabel(TAU_CAST_TEXT(text)); TAU_PROPERTY(_lbl, ssid); BSADD(_lbl, ##__VA_ARGS__); }
 #define TAU_NUMI_ADD(ssid, numint, ...)             { QLabel* _lbl = new QLabel(QString::number(numint)); TAU_PROPERTY(_lbl, ssid); BSADD(_lbl, ##__VA_ARGS__); }
-#define TAU_NUMF1_ADD(ssid, numflt, ...)             { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 1)); TAU_PROPERTY(_lbl, ssid); BSADD(_lbl, ##__VA_ARGS__); }
-#define TAU_NUMF2_ADD(ssid, numflt, ...)             { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 2)); TAU_PROPERTY(_lbl, ssid); BSADD(_lbl, ##__VA_ARGS__); }
-#define TAU_NUMF3_ADD(ssid, numflt, ...)             { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 3)); TAU_PROPERTY(_lbl, ssid); BSADD(_lbl, ##__VA_ARGS__); }
-#define TAU_NUMF4_ADD(ssid, numflt, ...)             { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 4)); TAU_PROPERTY(_lbl, ssid); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_NUMF1_ADD(ssid, numflt, ...)            { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 1)); TAU_PROPERTY(_lbl, ssid); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_NUMF2_ADD(ssid, numflt, ...)            { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 2)); TAU_PROPERTY(_lbl, ssid); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_NUMF3_ADD(ssid, numflt, ...)            { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 3)); TAU_PROPERTY(_lbl, ssid); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_NUMF4_ADD(ssid, numflt, ...)            { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 4)); TAU_PROPERTY(_lbl, ssid); BSADD(_lbl, ##__VA_ARGS__); }
 #define TAU_QSTR_ADD(ssid, text, ...)               { QLabel* _lbl = new QLabel(text); TAU_PROPERTY(_lbl, ssid); BSADD(_lbl, ##__VA_ARGS__); }
-
 #define TAUI_LBL_ADD(m_lbl, tausetup, ...)          m_lbl = new QLabel(); _TDEPL_LBL_OPEN(m_lbl, tausetup) } BSADD(m_lbl, ##__VA_ARGS__);
+
+
+#define TAU_RLBL(_lbl, tausetup)                    QLabel* _lbl = new QLabel(); _lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); _TDEPL_LBL_OPEN(_lbl, tausetup) }
+#define TAU_RLBL_ADD(tausetup, ...)                 { TAU_LBR(_lbl, tausetup) BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_RTEXT_ADD(ssid, text, ...)              { QLabel* _lbl = new QLabel(TAU_CAST_TEXT(text)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_RNUMI_ADD(ssid, numint, ...)            { QLabel* _lbl = new QLabel(QString::number(numint)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_RNUMF1_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 1)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_RNUMF2_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 2)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_RNUMF3_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 3)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_RNUMF4_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 4)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_RQSTR_ADD(ssid, text, ...)              { QLabel* _lbl = new QLabel(text); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAUI_RLBL_ADD(m_lbl, tausetup, ...)          m_lbl = new QLabel(); _TDEPL_LBL_OPEN(m_lbl, tausetup) } m_lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); BSADD(m_lbl, ##__VA_ARGS__);
+
+#if 0   // no need, it's default behaviour
+#define TAU_LLBL(_lbl, tausetup)                    QLabel* _lbl = new QLabel(); _lbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter); _TDEPL_LBL_OPEN(_lbl, tausetup) }
+#define TAU_LLBL_ADD(tausetup, ...)                 { TAU_LBR(_lbl, tausetup) BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_LTEXT_ADD(ssid, text, ...)              { QLabel* _lbl = new QLabel(TAU_CAST_TEXT(text)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_LNUMI_ADD(ssid, numint, ...)            { QLabel* _lbl = new QLabel(QString::number(numint)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_LNUMF1_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 1)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_LNUMF2_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 2)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_LNUMF3_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 3)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_LNUMF4_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 4)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_LQSTR_ADD(ssid, text, ...)              { QLabel* _lbl = new QLabel(text); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAUI_LLBL_ADD(m_lbl, tausetup, ...)          m_lbl = new QLabel(); _TDEPL_LBL_OPEN(m_lbl, tausetup) } m_lbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter); BSADD(m_lbl, ##__VA_ARGS__);
+#endif
+
+#define TAU_CLBL(_lbl, tausetup)                    QLabel* _lbl = new QLabel(); _lbl->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter); _TDEPL_LBL_OPEN(_lbl, tausetup) }
+#define TAU_CLBL_ADD(tausetup, ...)                 { TAU_LBR(_lbl, tausetup) BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_CTEXT_ADD(ssid, text, ...)              { QLabel* _lbl = new QLabel(TAU_CAST_TEXT(text)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_CNUMI_ADD(ssid, numint, ...)            { QLabel* _lbl = new QLabel(QString::number(numint)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_CNUMF1_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 1)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_CNUMF2_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 2)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_CNUMF3_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 3)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_CNUMF4_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 4)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_CQSTR_ADD(ssid, text, ...)              { QLabel* _lbl = new QLabel(text); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
+#define TAUI_CLBL_ADD(m_lbl, tausetup, ...)          m_lbl = new QLabel(); _TDEPL_LBL_OPEN(m_lbl, tausetup) } m_lbl->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter); BSADD(m_lbl, ##__VA_ARGS__);
+
+
 
 ///
 

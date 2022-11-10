@@ -15,6 +15,7 @@
 
 
 static const char* rs_idset[] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15" };
+static const char* rs_moxa_dev = "/dev/";
 static const char* rs_moxa_path_prefix = "/dev/ttyUSB";
 static const char* rs_moxa_tty_prefix = "ttyUSB";
 static const char* rs_moxa_tty_mask = "ttyUSB*";
@@ -95,11 +96,29 @@ public:
   static bool init_RS422(bool prints){    return init_RS(RMT_RS422, prints);  }
 };
 
-
-static const char*  rs_speedbauds[] = 
-{ 
-      "600", "1200", "1800", "2400", "4800", "9600", "19200", "38400", "57600", "115200", "230400", "460800", "500000" 
+enum  SPEEDBAUD 
+{
+  SB_600=B600,
+  SB_1200=B1200, 
+  SB_1800=B1800, 
+  SB_2400=B2400, 
+  SB_4800=B4800, 
+  SB_9600=B9600, 
+  SB_19200=B19200, 
+  SB_38400=B38400,
+  SB_57600=B57600, 
+  SB_115200=B115200, 
+  SB_230400=B230400, 
+  SB_460800=B460800, 
+  SB_500000=B500000
 };
+
+static SPEEDBAUD    rs_speedbaud_values[] = 
+{     SB_600, SB_1200, SB_1800, SB_2400, SB_4800, SB_9600, SB_19200, SB_38400, SB_57600, SB_115200, SB_230400, SB_460800, SB_500000   };
+
+static const char*  rs_speedbaud_names[] = 
+{     "600", "1200", "1800", "2400", "4800", "9600", "19200", "38400", "57600", "115200", "230400", "460800", "500000"      };
+
 
 
 class BSConnectRS
@@ -109,11 +128,6 @@ private:
   fd_set  fdset_original;
   timeval tv;
 public:
-  enum  SPEEDBAUD 
-  { S600=B600, S1200=B1200, S1800=B1800, S2400=B2400, S4800=B4800, S9600=B9600, S19200=B19200, S38400=B38400,
-    S57600=B57600, S115200=B115200, S230400=B230400, S460800=B460800, S500000=B500000
-  };
-  
   BSConnectRS(): fd(-1)
   {
     tv.tv_sec = 0;
@@ -121,7 +135,7 @@ public:
   }
   ~BSConnectRS(){	close(); }
 public:  
-  /// moxatty is like /dev/ttyMXUSB*
+  /// moxatty is like /dev/ttyUSB*
   XCHG_RESULT	initPortMOXA(const char* moxatty, SPEEDBAUD speed, bool stopbit=true)
   {
     fd = open(moxatty, O_RDWR | O_NOCTTY | O_NDELAY | O_EXCL);
@@ -250,7 +264,13 @@ public:
       return (long int)-1;
     }
     int readyread;
-    ioctl(fd, FIONREAD, &readyread);
+    int rr = ioctl(fd, FIONREAD, &readyread);
+    if (rr == -1)
+    {
+//      qDebug()<<"Error in ioctrl for fd "<<fd<<"errno = "<<errno<<" EBADF = "<<EBADF;
+      return -1;
+    }
+//    qDebug()<<"availableDataSize for fd <"<<fd<<"> :"<<rr<<readyread;
     return readyread;
   }
 
