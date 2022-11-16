@@ -472,12 +472,10 @@ struct  TauSetup
 
 #define _TAU_DELIM_HORZ(_fr, tidx)                  QFrame* _fr = new QFrame(); \
                                                     _fr->setFrameShape(QFrame::HLine); \
-                                                    _fr->setLineWidth(tidx + 1); \
                                                     TAU_PROPERTY(_fr, TTD_HORZ + tidx) \
                                                     _fr->setSizePolicy(QSizePolicy::MinimumExpanding, QSizePolicy::Maximum);
 #define _TAU_DELIM_VERT(_fr, tidx)                  QFrame* _fr = new QFrame(); \
                                                     _fr->setFrameShape(QFrame::VLine); \
-                                                    _fr->setLineWidth(tidx + 1); \
                                                     TAU_PROPERTY(_fr, TTD_VERT + tidx) \
                                                     _fr->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::MinimumExpanding);
 
