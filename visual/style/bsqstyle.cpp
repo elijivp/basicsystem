@@ -9,51 +9,59 @@
 struct  modder_t
 {
   int       code;
-  QString   stylesub;
+  QString   snip_size;
+  QString   snip_font;
 };
 
-static bool extract_font(const bss_snippet_font_t& snip, QString* result)
+static bool append_font(const bss_snippet_font_t& snip, QString* result)
 {
-  result->clear();
-  if (snip.family)
-    *result += QString("font-family: %1; ").arg(snip.family);
-  if (snip.size)
-    *result += QString("font-size: %1px; ").arg(snip.size);
-  if (snip.weight)
-    *result += QString("font-weight: %1; ").arg(snip.weight);
-  return !result->isEmpty();
+  int len_before = result->length();
+  if (snip.ffamily.isEmpty() == false)
+    result->append(QString("font-family: %1; ").arg(snip.ffamily));
+  if (snip.fsize)
+    result->append(QString("font-size: %1px; ").arg(snip.fsize));
+  if (snip.fweight)
+    result->append(QString("font-weight: %1; ").arg(snip.fweight));
+  return result->length() != len_before;
 }
 
-static bool extract_snippet(const bss_snippet_t& snip, const sscolorset_t& cs, QString* result)
+static bool append_size(const bss_snippet_size_t& snip, QString* result)
+{
+  int len_before = result->length();
+  static const char* sizeprefs[] = {  "min-width", "max-width", "min-height", "max-height"  };
+  for (int i=0; i<4; i++)
+    if (snip.limits[i] > 0)
+      result->append(QString("%1: %2px; ").arg(sizeprefs[i]).arg(snip.limits[i]));
+  return result->length() != len_before;
+}
+
+static bool append_snippet(const bss_snippet_t& snip, const sscolorset_t& cs, QString* result)
 {
   if (snip.code.isEmpty())
-  {
-    result->clear();
     return false;
-  }
   
   if (snip.funcscount == 0)
-    *result = snip.code;
+    result->append(snip.code);
   else if (snip.funcscount == 1)
-    *result = snip.code.arg(snip.funcs[0](cs), SSFMT);
+    result->append(snip.code.arg(snip.funcs[0](cs), SSFMT));
   else if (snip.funcscount == 2)
-    *result = snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT);
+    result->append(snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT));
   else if (snip.funcscount == 3)
-    *result = snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT).arg(snip.funcs[2](cs), SSFMT);
+    result->append(snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT).arg(snip.funcs[2](cs), SSFMT));
   else if (snip.funcscount == 4)
-    *result = snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT).arg(snip.funcs[2](cs), SSFMT).arg(snip.funcs[3](cs), SSFMT);
+    result->append(snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT).arg(snip.funcs[2](cs), SSFMT).arg(snip.funcs[3](cs), SSFMT));
   else if (snip.funcscount == 5)
-    *result = snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT).arg(snip.funcs[2](cs), SSFMT).arg(snip.funcs[3](cs), SSFMT)
-      .arg(snip.funcs[4](cs), SSFMT);
+    result->append(snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT).arg(snip.funcs[2](cs), SSFMT).arg(snip.funcs[3](cs), SSFMT)
+      .arg(snip.funcs[4](cs), SSFMT));
   else if (snip.funcscount == 6)
-    *result = snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT).arg(snip.funcs[2](cs), SSFMT).arg(snip.funcs[3](cs), SSFMT)
-      .arg(snip.funcs[4](cs), SSFMT).arg(snip.funcs[5](cs), SSFMT);
+    result->append(snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT).arg(snip.funcs[2](cs), SSFMT).arg(snip.funcs[3](cs), SSFMT)
+      .arg(snip.funcs[4](cs), SSFMT).arg(snip.funcs[5](cs), SSFMT));
   else if (snip.funcscount == 7)
-    *result = snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT).arg(snip.funcs[2](cs), SSFMT).arg(snip.funcs[3](cs), SSFMT)
-      .arg(snip.funcs[4](cs), SSFMT).arg(snip.funcs[5](cs), SSFMT).arg(snip.funcs[6](cs), SSFMT);
+    result->append(snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT).arg(snip.funcs[2](cs), SSFMT).arg(snip.funcs[3](cs), SSFMT)
+      .arg(snip.funcs[4](cs), SSFMT).arg(snip.funcs[5](cs), SSFMT).arg(snip.funcs[6](cs), SSFMT));
   else if (snip.funcscount == 8)
-    *result = snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT).arg(snip.funcs[2](cs), SSFMT).arg(snip.funcs[3](cs), SSFMT)
-      .arg(snip.funcs[4](cs), SSFMT).arg(snip.funcs[5](cs), SSFMT).arg(snip.funcs[6](cs), SSFMT).arg(snip.funcs[7](cs), SSFMT);
+    result->append(snip.code.arg(snip.funcs[0](cs), SSFMT).arg(snip.funcs[1](cs), SSFMT).arg(snip.funcs[2](cs), SSFMT).arg(snip.funcs[3](cs), SSFMT)
+      .arg(snip.funcs[4](cs), SSFMT).arg(snip.funcs[5](cs), SSFMT).arg(snip.funcs[6](cs), SSFMT).arg(snip.funcs[7](cs), SSFMT));
   return true;
 }
 
@@ -61,16 +69,18 @@ static bool extract_snippet(const bss_snippet_t& snip, const sscolorset_t& cs, Q
 struct bss_antisnippetron_t
 {
   QString   font;
+  QString   size;
   QString   snipexplicit;
   QString   margin;
   QString   padding;
   QString   border;
   bss_antisnippetron_t(
       const QString& _font=QString(), 
+      const QString& _size=QString(), 
       const QString& _snipexplicit=QString(), 
       const QString& _margin=QString(), 
       const QString& _padding=QString(), 
-      const QString& _border=QString()): font(_font), snipexplicit(_snipexplicit), margin(_margin), padding(_padding), border(_border){}
+      const QString& _border=QString()): font(_font), size(_size), snipexplicit(_snipexplicit), margin(_margin), padding(_padding), border(_border){}
 };
 
 static bool test_snippetron(const bss_snippetron_t& snippetron)
@@ -78,12 +88,28 @@ static bool test_snippetron(const bss_snippetron_t& snippetron)
   return !isEmpty(snippetron.font) || !isEmpty(snippetron.snipexplicit) || snippetron.margin.sideuse || snippetron.padding.sideuse || !isEmpty(snippetron.border);
 }
 
-static bool extract_snippetron(const bss_snippetron_t& snippetron, const bss_antisnippetron_t& antisnippetron, const sscolorset_t& cs, QString* result/*, int parentlen=0*/)
+static void append_select(QString* result, const QString& sm, const QString& ss)
 {
-  QString result_font, result_snipexplicit, result_margin, result_padding, result_border;
-  extract_font(snippetron.font, &result_font);
-  extract_snippet(snippetron.snipexplicit, cs, &result_snipexplicit);
+  if (!sm.isEmpty())
+    result->append(sm);
+  else if (!ss.isEmpty())
+    result->append(ss);
+}
+
+static bool append_snippetron(const bss_snippetron_t& snippetron, const bss_antisnippetron_t& antisnippetron, const sscolorset_t& cs, QString* result/*, int parentlen=0*/)
+{
+  int len_before = result->length();
+  if (append_font(snippetron.font, result) == false)
+    if (!antisnippetron.font.isEmpty())
+      result->append(antisnippetron.font);
+  if (append_size(snippetron.size, result) == false)
+    if (!antisnippetron.size.isEmpty())
+      result->append(antisnippetron.size);
+  if (append_snippet(snippetron.snipexplicit, cs, result) == false)
+    if (!antisnippetron.snipexplicit.isEmpty())
+      result->append(antisnippetron.snipexplicit);
   
+  QString result_margin, result_padding;
   static const char*  side[] = {  "left", "top", "right", "bottom"  };
   for (int i=0; i<4; i++)
   {
@@ -91,29 +117,29 @@ static bool extract_snippetron(const bss_snippetron_t& snippetron, const bss_ant
       continue;
     result_margin += QString("margin-%1: %2px; ").arg(side[i]).arg(snippetron.margin.sideaddix[i]);
   }
+  append_select(result, result_margin, antisnippetron.margin);
+  
   for (int i=0; i<4; i++)
   {
     if ((snippetron.padding.sideuse & 1<<i) == 0)
       continue;
     result_padding += QString("padding-%1: %2px; ").arg(side[i]).arg(snippetron.padding.sideaddix[i]);
   }
+  append_select(result, result_padding, antisnippetron.padding);
+  
   
   if (snippetron.border.sideuse)
   {
     if (snippetron.border.sideuse & bss_snippet_border_t::SU_LOOKS_LIKE_SAME)
     {
-      QString snip;
-      extract_snippet(snippetron.border.snippet[0], cs, &snip);
-      result_border += QString("border: %1px solid %2; ").arg(snippetron.border.sidelen[0]).arg(snip);
-//      else
-//      {
-//        for (int i=0; i<4; i++)
-//        {
-//          QString snip;
-//          extract_snippet(snippetron.border.snippet[i], cs, &snip);
-//          result_border += QString("\n  border-%1-color: %2; ").arg(side[i]).arg(snip);
-//        }
-//      }
+      if (snippetron.border.sidelen[0] == 0)
+        result->append(QString("border: none; "));
+      else
+      {
+        result->append(QString("border: %1px solid ").arg(snippetron.border.sidelen[0]));
+        append_snippet(snippetron.border.snippet[0], cs, result);
+        result->append("; ");
+      }
     }
     else
     {
@@ -122,33 +148,29 @@ static bool extract_snippetron(const bss_snippetron_t& snippetron, const bss_ant
         if ((snippetron.border.sideuse & 1<<i) == 0)
           continue;
         if (snippetron.border.sidelen[i] == 0)
-          result_border += QString("\n  border-%1: none; ").arg(side[i]);
+          result->append(QString("\n  border-%1: none; ").arg(side[i]));
         else
         {
-          QString snip;
-          extract_snippet(snippetron.border.snippet[i], cs, &snip);
-          result_border += QString("\n  border-%1: %2px solid %3; ").arg(side[i]).arg(snippetron.border.sidelen[i]).arg(snip);
+          result->append(QString("\n  border-%1: %2px solid ").arg(side[i]).arg(snippetron.border.sidelen[i]));
+          append_snippet(snippetron.border.snippet[i], cs, result);
+          result->append("; "); 
         }
       }
     }
     
     if (snippetron.border.sideuse & bss_snippet_border_t::SU_RADIUS)
-    {
-      result_border += QString("border-radius: %1px; ").arg(snippetron.border.radlen);
-    }
+      result->append(QString("border-radius: %1px; ").arg(snippetron.border.radlen));
   }
-  result->clear();
-  result->append(!result_font.isEmpty() ? result_font : !antisnippetron.font.isEmpty()? antisnippetron.font : "");
-  result->append(!result_snipexplicit.isEmpty() ? result_snipexplicit : !antisnippetron.snipexplicit.isEmpty()? antisnippetron.snipexplicit : "");
-  result->append(!result_margin.isEmpty() ? result_margin: !antisnippetron.margin.isEmpty()? antisnippetron.margin: "");
-  result->append(!result_padding.isEmpty() ? result_padding: !antisnippetron.padding.isEmpty()? antisnippetron.padding: "");
-  result->append(!result_border.isEmpty() ? result_border: !antisnippetron.border.isEmpty()? antisnippetron.border: "");
-  return !result->isEmpty();
+  else if (!antisnippetron.border.isEmpty())
+  {
+    result->append(antisnippetron.border);
+  }
+  return result->length() != len_before;
 }
 
-static bool extract_snippetron(const bss_snippetron_t& snip, const sscolorset_t& cs, QString* result/*, int parentlen=0*/)
+static bool append_snippetron(const bss_snippetron_t& snip, const sscolorset_t& cs, QString* result)
 {
-  return extract_snippetron(snip, bss_antisnippetron_t(), cs, result/*, parentlen*/);
+  return append_snippetron(snip, bss_antisnippetron_t(), cs, result);
 }
 
 
@@ -172,6 +194,8 @@ public:
   int           labelPaddingPG;
   int           implicitFlags;
 public:
+  BSStyle::SHADOW_DIRECTION   shadowDirectionGeneral;
+public:
   sizemods_t    mods_X, mods_L, mods_S;
   modder_t      mms[1+4+8];
   unsigned int  mmscount;   // always >= 1
@@ -179,73 +203,14 @@ public:
   bss_snippetron_t      snippetron[_DS_COUNT];
   bss_snippet_delim_t   snippetdelim[2][_TTD_COUNT];
 public:
+  enum  { MAX_ITEM_COUNTS = 32 };
+  bss_item_snippetron_t snippetitems[MAX_ITEM_COUNTS];
+  unsigned int          snippetitemscount;
+public:
   QString           c_current_name;
   ass_ex_t*         c_current_assex;
 public:
-  
-  void    append(ass_ex_t* assex, const QString& s);
-  void    append(ass_ex_t* assex, const bss_button_t& s);
 };
-
-
-void BSStylePrivate::append(ass_ex_t* assex, const QString& s)
-{
-  assex->stylesheet += s + "\n";
-}
-
-void BSStylePrivate::append(ass_ex_t* assex, const bss_button_t& b)
-{
-  QString exsnip[4];
-  if (b.applysips & bss_button_t::SIB_APPLY_PUSHBUTTON)
-  {
-    extract_snippetron(snippetron[ANY_PUSHBUTTON], assex->colorset, &exsnip[0]);
-    extract_snippetron(snippetron[ANY_PUSHBUTTON_FLAT], assex->colorset, &exsnip[1]);
-  }
-  if (b.applysips & bss_button_t::SIB_APPLY_PUSHBUTTON_CHECKED)
-    extract_snippetron(snippetron[ANY_PUSHBUTTON_CHECKED], assex->colorset, &exsnip[2]);
-  if (b.applysips & bss_button_t::SIB_APPLY_PUSHBUTTON_PRESSING)
-    extract_snippetron(snippetron[ANY_PUSHBUTTON_PRESSING], assex->colorset, &exsnip[3]);
-      
-  
-  for (unsigned int i=0; i<mmscount; i++)
-  {
-    if (b.tmodscount != -1)
-    {
-      if (b.tmodscount > 0)
-      {
-        bool found=false;
-        for (int j=0; j<b.tmodscount; j++)
-          if (b.tmods[j] == mms[i].code)
-          {
-            found = true;
-            break;
-          }
-        if (!found)
-          continue;
-      }
-      else if (i > 0)
-        break;
-    }
-    
-    // 1. standard instance
-    if (b.isflat == false)
-      assex->stylesheet += QString("QPushButton[T='%1'] { %2; %3; %4; }" SSNL)
-                   .arg(b.tauid | mms[i].code).arg(b.snippet).arg(mms[i].stylesub).arg(exsnip[0]);
-    else
-      assex->stylesheet += QString("QPushButton:flat [T='%1']{ %2; %3; %4; }" SSNL)
-                   .arg(b.tauid | mms[i].code).arg(b.snippet).arg(mms[i].stylesub).arg(exsnip[1]);
-    
-    // 2. checked instance
-    if (b.snippet_checked.isEmpty() == false || exsnip[2].isEmpty() == false)
-      assex->stylesheet += QString("QPushButton:checked[T='%1'] { %2; %3; %4; }" SSNL)
-                   .arg(b.tauid | mms[i].code).arg(b.snippet_checked).arg(mms[i].stylesub).arg(exsnip[2]);
-    
-    // 3. pressing instance
-    if (exsnip[3].isEmpty() == false)
-      assex->stylesheet += QString("QPushButton:pressed[T='%1'] { %2 }" SSNL)
-                   .arg(b.tauid | mms[i].code).arg(exsnip[3]);
-  }
-}
 
 
 BSStyle::BSStyle()
@@ -253,7 +218,9 @@ BSStyle::BSStyle()
   pImpl = new BSStylePrivate;
   pImpl->implicitFlags = 0;
   pImpl->labelPaddingPG = 32;
+  pImpl->shadowDirectionGeneral = BSStyle::SHD_OFF;
   pImpl->mmscount = 0;
+  pImpl->snippetitemscount = 0;
 }
 
 BSStyle::~BSStyle()
@@ -512,40 +479,38 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
   if (usesnips)
   {
     QString snipcode;
-    if (extract_snippetron(snips[ANY_LABEL], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_LABEL], cs, &snipcode))
       result += QString("QLabel { %1; }" SSNL).arg(snipcode);
-#if 0
-    if (extract_snippetron(snips[ANY_PUSHBUTTON], cs, &snipcode))
-      result += QString(".QPushButton { %1; }" SSNL).arg(snipcode);
-    if (extract_snippetron(snips[ANY_PUSHBUTTON_CHECKED], cs, &snipcode))
-      result += QString(".QPushButton:checked { %1; }" SSNL).arg(snipcode);
-    if (extract_snippetron(snips[ANY_PUSHBUTTON_FLAT], cs, &snipcode))
-      result += QString(".QPushButton:flat { %1; }" SSNL).arg(snipcode);
-    else
-      result += QString(".QPushButton:flat { background-color: #%1; color: #%2; border: none; }" SSNL).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT);
-#else
-    if (extract_snippetron(snips[ANY_PUSHBUTTON], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_PUSHBUTTON], cs, &snipcode))
       result += QString("QPushButton { %1; }" SSNL).arg(snipcode);
-    if (extract_snippetron(snips[ANY_PUSHBUTTON_CHECKED], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_PUSHBUTTON_CHECKED], cs, &snipcode))
       result += QString("QPushButton:checked { %1; }" SSNL).arg(snipcode);
-    if (extract_snippetron(snips[ANY_PUSHBUTTON_PRESSING], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_PUSHBUTTON_PRESSING], cs, &snipcode))
       result += QString("QPushButton:pressed { %1; }" SSNL).arg(snipcode);
-    if (extract_snippetron(snips[ANY_PUSHBUTTON_FLAT], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_PUSHBUTTON_FLAT], cs, &snipcode))
       result += QString("QPushButton:flat { %1; }" SSNL).arg(snipcode);
     else
       result += QString("QPushButton:flat { background-color: #%1; color: #%2; border: none; }" SSNL).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT);
-#endif
-    if (extract_snippetron(snips[ANY_COMBOBOX], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_COMBOBOX], cs, &snipcode))
       result += QString("QComboBox { %1; }" SSNL).arg(snipcode);
 //    result += QString("QComboBox QAbstractItemView { background: #%1; color: #%2; }" SSNL).arg(cs.lbl_full, SSFMT).arg(cs.lbl_full, SSFMT);
 //    result += QString("QComboBox::drop-down { background: #%1; color: #%2; }" SSNL).arg(cs.ag, SSFMT).arg(cs.lbl_full, SSFMT);
 //    result += QString("QComboBox:on { background-color: #%1; color: #%2; }" SSNL).arg(cs.ag, SSFMT).arg(cs.lbl_full, SSFMT);
-    if (extract_snippetron(snips[ANY_SPINBOX], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_SPINBOX], cs, &snipcode))
       result += QString("QSpinBox { %1; }" SSNL
                         "QDoubleSpinBox { %1; }" SSNL).arg(snipcode);
-    if (extract_snippetron(snips[ANY_LINEEDIT], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_LINEEDIT], cs, &snipcode))
       result += QString("QLineEdit { %1; }" SSNL).arg(snipcode);
-    if (extract_snippetron(snips[ANY_TEXTEDIT], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_TEXTEDIT], cs, &snipcode))
       result += QString("QTextEdit { %1; }" SSNL).arg(snipcode);
   }
   
@@ -557,20 +522,23 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
   if (usesnips)
   {
     QString snipcode;
-    if (extract_snippetron(snips[ANY_SLIDERGROOVE_HORZ], cs, &snipcode))
+    if (append_snippetron(snips[ANY_SLIDERGROOVE_HORZ], cs, &snipcode))
       result += QString("QSlider::groove:horizontal { %1; }" SSNL).arg(snipcode);
     else
       result += QString("QSlider::groove:horizontal { background: #%1; height: 4px; border: 1px solid #%2; margin: 6px 0; }" SSNL).arg(cs.bg,SSFMT).arg(cs.fg_shadow,SSFMT);
-    if (extract_snippetron(snips[ANY_SLIDERGROOVE_VERT], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_SLIDERGROOVE_VERT], cs, &snipcode))
       result += QString("QSlider::groove:vertical { %1; }" SSNL).arg(snipcode);
     else
       result += QString("QSlider::groove:vertical { background: #%1; height: 4px; border: 1px solid #%2; margin: 6px 0; }" SSNL).arg(cs.bg,SSFMT).arg(cs.fg_shadow,SSFMT);
+    snipcode.clear();
     
-    if (extract_snippetron(snips[ANY_SLIDERHANDLE_HORZ], cs, &snipcode))
+    if (append_snippetron(snips[ANY_SLIDERHANDLE_HORZ], cs, &snipcode))
       result += QString("QSlider::handle:horizontal { %1; }" SSNL).arg(snipcode);
     else
       result += QString("QSlider::handle:horizontal { background: #%1; border: 1px solid #%2; width: 8px; margin: -6px 0; border-radius: 2px; }" SSNL).arg(cs.fg,SSFMT).arg(cs.fg_shadow,SSFMT);
-    if (extract_snippetron(snips[ANY_SLIDERHANDLE_VERT], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_SLIDERHANDLE_VERT], cs, &snipcode))
       result += QString("QSlider::handle:vertical { %1; }" SSNL).arg(snipcode);
     else
       result += QString("QSlider::handle:vertical { background: #%1; border: 1px solid #%2; width: 8px; margin: -6px 0; border-radius: 2px; }" SSNL).arg(cs.fg,SSFMT).arg(cs.fg_shadow,SSFMT);
@@ -582,7 +550,8 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
       "QTableWidget::item { background-color: #%1; border-color: #%3 }" SSNL
       "QTableWidget::item:selected { background-color: #%1; border: 1px solid #%2; border-left: none; border-right: none; }" SSNL
       ).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT).arg(cs.fg_shadow,SSFMT);
-    if (extract_snippetron(snips[ANY_TABLEHEADER], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_TABLEHEADER], cs, &snipcode))
       result += QString("QHeaderView::section { %1; }" SSNL
                         "QTableCornerButton::section { %1; }" SSNL
                         ).arg(snipcode);
@@ -591,22 +560,26 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
                         "QTableCornerButton::section { background-color:  #%1; border: 1px solid #%2; margin: -1px 0px 0px -1px;  }" SSNL
                         ).arg(cs.bg,SSFMT).arg(cs.fg_shadow,SSFMT);
     
-    if (extract_snippetron(snips[ANY_SCROLLGROOVE_HORZ], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_SCROLLGROOVE_HORZ], cs, &snipcode))
       result += QString("QScrollBar:horizontal { %1; }" SSNL).arg(snipcode);
     else
       result += QString("QScrollBar:horizontal { background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #%1, stop: 0.25 #%1, stop:0.3 #%2 stop:0.7 #%2 stop:0.75 #%1  stop:1.0 #%1); }" SSNL
                         ).arg(cs.bg,SSFMT).arg(cs.el_def_border,SSFMT);
-    if (extract_snippetron(snips[ANY_SCROLLHANDLE_HORZ], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_SCROLLHANDLE_HORZ], cs, &snipcode))
       result += QString("QScrollBar::handle:horizontal { %1; }" SSNL).arg(snipcode);
     else
       result += QString("QScrollBar::handle:horizontal { background-color: #%1; min-width: 60px; border: 2px solid #%2; }" SSNL
                         ).arg(cs.fg,SSFMT).arg(cs.fg_shadow,SSFMT);
-    if (extract_snippetron(snips[ANY_SCROLLGROOVE_VERT], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_SCROLLGROOVE_VERT], cs, &snipcode))
       result += QString("QScrollBar:vertical { %1; }" SSNL).arg(snipcode);
     else
       result += QString("QScrollBar:vertical { background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #%1, stop: 0.25 #%1, stop:0.3 #%2 stop:0.7 #%2 stop:0.75 #%1  stop:1.0 #%1); }" SSNL
                         ).arg(cs.bg,SSFMT).arg(cs.el_def_border,SSFMT);
-    if (extract_snippetron(snips[ANY_SCROLLHANDLE_VERT], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_SCROLLHANDLE_VERT], cs, &snipcode))
       result += QString("QScrollBar::handle:vertical { %1; }" SSNL).arg(snipcode);
     else
       result += QString("QScrollBar::handle:vertical { background-color: #%1; min-height: 60px; border: 2px solid #%2; }" SSNL
@@ -637,35 +610,39 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
     SNIPPET_INSIDE_BRACES frame_ds[] = {  FRAME_LINEWIDTH1, FRAME_LINEWIDTH2, FRAME_LINEWIDTH3, FRAME_LINEWIDTH4, FRAME_LINEWIDTH5, FRAME_LINEWIDTH6  };
     for (unsigned int i=0; i<sizeof(frame_ds)/sizeof(SNIPPET_INSIDE_BRACES); i++)
     {
-      if (extract_snippetron(snips[frame_ds[i]], cs, &snipcode))
+      snipcode.clear();
+      if (append_snippetron(snips[frame_ds[i]], cs, &snipcode))
         result += QString(".QFrame[lineWidth='%1'] { %2; }" SSNL).arg(i+1).arg(snipcode);
       else if (!anyframe_snippetron)
       {
         result += QString(".QFrame[lineWidth='%1'] { border: %1px solid; }" SSNL).arg(i+1);
       }
     }
-    if (extract_snippetron(snips[ANY_FRAME], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_FRAME], cs, &snipcode))
       result += QString(".QFrame { %1; }" SSNL).arg(snipcode);
     
     
-    
-    
-    if (extract_snippetron(snips[ANY_GROUPBOX_HEADER], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_GROUPBOX_HEADER], cs, &snipcode))
       result += QString(".QGroupBox::title { %1; }" SSNL).arg(snipcode);
-    if (extract_snippetron(snips[ANY_GROUPBOX], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_GROUPBOX], cs, &snipcode))
       result += QString(".QGroupBox { %1; }" SSNL).arg(snipcode);
     
-    if (extract_snippetron(snips[ANY_DIALOG_BASIC], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_DIALOG_BASIC], cs, &snipcode))
       result += QString(".QDialog { %1; }" SSNL).arg(snipcode);
-    if (extract_snippetron(snips[ANY_DIALOG], cs, &snipcode))
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_DIALOG], cs, &snipcode))
       result += QString("QDialog { %1; }" SSNL).arg(snipcode);
   }
   
   for (unsigned int i=1; i<mmscount; i++)
   {
-    result += QString("QPushButton[T='%1']{ %2 } " SSNL
-                      "QPushButton:checked[T='%1']{ %2 } " SSNL)
-                           .arg(0 | mms[i].code).arg(mms[i].stylesub);
+    result += QString("QPushButton[T='%1']{ %2 %3 } " SSNL
+                      "QPushButton:checked[T='%1']{ %2 %3 } " SSNL)
+                           .arg(0 | mms[i].code).arg(mms[i].snip_size).arg(mms[i].snip_font);
   }
   
   return result;
@@ -680,7 +657,7 @@ static QString style_addDelims(const sscolorset_ex_t& cs, const bss_snippet_deli
     {
       QString snipcode;
       int tauid = TTD_HORZ + i;
-      if (usesnips == true && snips[0][i].sideuse != 0 && extract_snippet(snips[0][i].snippet, cs, &snipcode))
+      if (usesnips == true && snips[0][i].sideuse != 0 && append_snippet(snips[0][i].snippet, cs, &snipcode))
       {
         if (snips[0][i].related == 1)
           snipcode = "qlineargradient(x1:0, y1:1, x2:0, y2:0, " + snipcode + ")";
@@ -702,7 +679,7 @@ static QString style_addDelims(const sscolorset_ex_t& cs, const bss_snippet_deli
     {
       QString snipcode;
       int tauid = TTD_VERT + i;
-      if (usesnips == true && snips[1][i].sideuse != 0 && extract_snippet(snips[1][i].snippet, cs, &snipcode))
+      if (usesnips == true && snips[1][i].sideuse != 0 && append_snippet(snips[1][i].snippet, cs, &snipcode))
       {
         if (snips[1][i].related == 1)
           snipcode = "qlineargradient(x1:1, y1:0, x2:0, y2:0, " + snipcode + ")";
@@ -726,29 +703,30 @@ static QString style_addLabels(const sscolorset_ex_t& cs, const colorex_t& clrex
   QString result;
   QString snip, snipinv;
   {
-    extract_snippetron(snips[ONLY_LABEL_CAPTION], cs, &snip);
+    append_snippetron(snips[ONLY_LABEL_CAPTION], cs, &snip);
     
     QString padstr(QString("padding-left: %1; ").arg(padding));
     
     for (unsigned int i=0; i<mmscount; i++)
     {
-      result += QString("QLabel[T='%1'] { color: #%2; %3; %4; } " SSNL).arg(TTL_FULL | mms[i].code).arg(cs.lbl_full,SSFMT).arg(snip).arg(mms[i].stylesub);
-      result += QString("QLabel[T='%1'] { color: #%2; %3; %4; } " SSNL).arg(TTL_TITLE | mms[i].code).arg(cs.lbl_title,SSFMT).arg(snip).arg(mms[i].stylesub);
-      result += QString("QLabel[T='%1'] { color: #%2; %3; %4; } " SSNL).arg(TTL_CAPTURE | mms[i].code).arg(cs.lbl_capture, SSFMT).arg(snip).arg(mms[i].stylesub);
-      result += QString("QLabel[T='%1'] { color: #%2; %3; %4; } " SSNL).arg(TTL_SUBTITLE | mms[i].code).arg(cs.lbl_subtitle,SSFMT).arg(snip).arg(mms[i].stylesub);
-      result += QString("QLabel[T='%1'] { color: #%2; %3; %4; } " SSNL).arg(TTL_MEDTITLE | mms[i].code).arg(cs.lbl_medtitle,SSFMT).arg(snip).arg(mms[i].stylesub);
-      result += QString("QLabel[T='%1'] { color: #%2; %3; %4; %5; } " SSNL).arg(TTL_FULL_PG | mms[i].code).arg(cs.lbl_full,SSFMT).arg(snip).arg(mms[i].stylesub).arg(padstr);
-      result += QString("QLabel[T='%1'] { color: #%2; %3; %4; %5; } " SSNL).arg(TTL_TITLE_PG | mms[i].code).arg(cs.lbl_title,SSFMT).arg(snip).arg(mms[i].stylesub).arg(padstr);
-      result += QString("QLabel[T='%1'] { color: #%2; %3; %4; %5; } " SSNL).arg(TTL_CAPTURE_PG | mms[i].code).arg(cs.lbl_capture, SSFMT).arg(snip).arg(mms[i].stylesub).arg(padstr);
-      result += QString("QLabel[T='%1'] { color: #%2; %3; %4; %5; } " SSNL).arg(TTL_SUBTITLE_PG | mms[i].code).arg(cs.lbl_subtitle,SSFMT).arg(snip).arg(mms[i].stylesub).arg(padstr);
-      result += QString("QLabel[T='%1'] { color: #%2; %3; %4; %5; } " SSNL).arg(TTL_MEDTITLE_PG | mms[i].code).arg(cs.lbl_medtitle,SSFMT).arg(snip).arg(mms[i].stylesub).arg(padstr);
+      result += QString("QLabel[T='%1'] { color: #%2; %3 %4 %5 } " SSNL).arg(TTL_FULL | mms[i].code).arg(cs.lbl_full,SSFMT).arg(snip).arg(mms[i].snip_size).arg(mms[i].snip_font);
+      result += QString("QLabel[T='%1'] { color: #%2; %3 %4 %5 } " SSNL).arg(TTL_TITLE | mms[i].code).arg(cs.lbl_title,SSFMT).arg(snip).arg(mms[i].snip_size).arg(mms[i].snip_font);
+      result += QString("QLabel[T='%1'] { color: #%2; %3 %4 %5 } " SSNL).arg(TTL_CAPTURE | mms[i].code).arg(cs.lbl_capture, SSFMT).arg(snip).arg(mms[i].snip_size).arg(mms[i].snip_font);
+      result += QString("QLabel[T='%1'] { color: #%2; %3 %4 %5 } " SSNL).arg(TTL_SUBTITLE | mms[i].code).arg(cs.lbl_subtitle,SSFMT).arg(snip).arg(mms[i].snip_size).arg(mms[i].snip_font);
+      result += QString("QLabel[T='%1'] { color: #%2; %3 %4 %5 } " SSNL).arg(TTL_MEDTITLE | mms[i].code).arg(cs.lbl_medtitle,SSFMT).arg(snip).arg(mms[i].snip_size).arg(mms[i].snip_font);
+      result += QString("QLabel[T='%1'] { color: #%2; %3 %4 %5 %6 } " SSNL).arg(TTL_FULL_PG | mms[i].code).arg(cs.lbl_full,SSFMT).arg(snip).arg(mms[i].snip_size).arg(mms[i].snip_font).arg(padstr);
+      result += QString("QLabel[T='%1'] { color: #%2; %3 %4 %5 %6 } " SSNL).arg(TTL_TITLE_PG | mms[i].code).arg(cs.lbl_title,SSFMT).arg(snip).arg(mms[i].snip_size).arg(mms[i].snip_font).arg(padstr);
+      result += QString("QLabel[T='%1'] { color: #%2; %3 %4 %5 %6 } " SSNL).arg(TTL_CAPTURE_PG | mms[i].code).arg(cs.lbl_capture, SSFMT).arg(snip).arg(mms[i].snip_size).arg(mms[i].snip_font).arg(padstr);
+      result += QString("QLabel[T='%1'] { color: #%2; %3 %4 %5 %6 } " SSNL).arg(TTL_SUBTITLE_PG | mms[i].code).arg(cs.lbl_subtitle,SSFMT).arg(snip).arg(mms[i].snip_size).arg(mms[i].snip_font).arg(padstr);
+      result += QString("QLabel[T='%1'] { color: #%2; %3 %4 %5 %6 } " SSNL).arg(TTL_MEDTITLE_PG | mms[i].code).arg(cs.lbl_medtitle,SSFMT).arg(snip).arg(mms[i].snip_size).arg(mms[i].snip_font).arg(padstr);
     }
   }
   
   snip.clear();
-  if (extract_snippetron(snips[ONLY_LABEL_BORDERED], cs, &snip) == false)
+  if (append_snippetron(snips[ONLY_LABEL_BORDERED], cs, &snip) == false)
     snip = QString("border: 1px solid #%1; border-radius: 2px;").arg(cs.el_def_border,SSFMT);
-  extract_snippetron(snips[ONLY_LABEL_BORDERED_INVISIBLE], cs, &snipinv);
+  snipinv.clear();
+  append_snippetron(snips[ONLY_LABEL_BORDERED_INVISIBLE], cs, &snipinv);
   
   result += QString("QLabel[T='%1'] { color: #%2; %3 } " SSNL
                     "QLabel:disabled[T='%1'] { color: #%4; }" SSNL).arg(TTL_BORDERED).arg(cs.lbl_title,SSFMT).arg(snip).arg(cs.lbl_disabled,SSFMT);
@@ -775,10 +753,10 @@ static QString style_addLabels(const sscolorset_ex_t& cs, const colorex_t& clrex
   
   for (unsigned int i=1; i<mmscount; i++)
   {
-    result += QString("QSpinBox[T='%1']{ %3 } " SSNL
-                      "QDoubleSpinBox[T='%1']{ %3 } " SSNL
+    result += QString("QSpinBox[T='%1']{ %2 %3 } " SSNL
+                      "QDoubleSpinBox[T='%1']{ %2 %3 } " SSNL
                       )
-                      .arg(0 | mms[i].code).arg(mms[i].stylesub);
+                      .arg(0 | mms[i].code).arg(mms[i].snip_size).arg(mms[i].snip_font);
   }
   
   return result;
@@ -787,10 +765,11 @@ static QString style_addLabels(const sscolorset_ex_t& cs, const colorex_t& clrex
 
 static QString style_addPatches(const sscolorset_ex_t& cs, unsigned int patchescount, const bss_snippet_t patches[])
 {
-  QString result, snip;
+  QString result;
   for (unsigned int i=0; i<patchescount; i++)
   {
-    extract_snippet(patches[i], cs, &snip);
+    QString snip;
+    append_snippet(patches[i], cs, &snip);
     result += snip + SSNL;
   }
   return result;
@@ -801,13 +780,13 @@ static QString style_addPatches(const sscolorset_ex_t& cs, unsigned int patchesc
 inline QString _style_button(ssrgb_t selfcolor, int tauid_simple, int tauid_checked, const modder_t& mms, const sscolorset_ex_t& cs, QString snip_pressing, ssrgb_t pressed_text_color)
 {
   QString result;
-  result += QString("QPushButton[T='%1']{ background-color: #%2; %3 color: #%4; } " SSNL).arg(tauid_simple | mms.code).arg(selfcolor, SSFMT).arg(mms.stylesub).arg(pressed_text_color, SSFMT);
+  result += QString("QPushButton[T='%1']{ background-color: #%2; %3 %4 color: #%5; } " SSNL).arg(tauid_simple | mms.code).arg(selfcolor, SSFMT).arg(mms.snip_size).arg(mms.snip_font).arg(pressed_text_color, SSFMT);
   if (!snip_pressing.isEmpty())
     result += QString("QPushButton:pressed[T='%1']{ %2 } " SSNL).arg(tauid_simple | mms.code).arg(snip_pressing);
   
   result += QString("QPushButton[T='%1']{ %3 } " SSNL
-                    "QPushButton:checked[T='%1']{ background-color: #%2; %3 color: #%4; } " SSNL)
-                    .arg(tauid_checked | mms.code).arg(selfcolor, SSFMT).arg(mms.stylesub).arg(pressed_text_color, SSFMT);
+                    "QPushButton:checked[T='%1']{ background-color: #%2; %3 %4 color: #%5; } " SSNL)
+                    .arg(tauid_checked | mms.code).arg(selfcolor, SSFMT).arg(mms.snip_size).arg(mms.snip_font).arg(pressed_text_color, SSFMT);
   if (!snip_pressing.isEmpty())
     result += QString("QPushButton:pressed[T='%1']{ %2 } " SSNL).arg(tauid_checked | mms.code).arg(snip_pressing);
   return result;
@@ -821,10 +800,10 @@ inline QString _style_button(ssrgb_t selfcolor, int tauid_simple, int tauid_chec
   
   QString result = _style_button(selfcolor, tauid_simple, tauid_checked, mms, cs, snip_pressing, colorfg);
   /// VREMENNOE RESHENIE DLYA PROJATIH FRIEND
-  result += QString("QPushButton[T='%1']{ background-color: #%2;  %3 } " SSNL)
-            .arg(tauid_friend | mms.code).arg(mvsign_friend(cs.bg, friendcolor, cs.direction), SSFMT).arg(mms.stylesub);
-  result += QString("QPushButton:checked[T='%1']{ background-color: #%2; %3; color: #%4; } " SSNL)
-            .arg(tauid_friend | mms.code).arg(selfcolor, SSFMT).arg(mms.stylesub).arg(colorfg, SSFMT);
+  result += QString("QPushButton[T='%1']{ background-color: #%2; %3 %4 } " SSNL)
+            .arg(tauid_friend | mms.code).arg(mvsign_friend(cs.bg, friendcolor, cs.direction), SSFMT).arg(mms.snip_size).arg(mms.snip_font);
+  result += QString("QPushButton:checked[T='%1']{ background-color: #%2; %3 %4 color: #%5; } " SSNL)
+            .arg(tauid_friend | mms.code).arg(selfcolor, SSFMT).arg(mms.snip_size).arg(mms.snip_font).arg(colorfg, SSFMT);
   if (!snip_pressing.isEmpty())
     result += QString("QPushButton:pressed[T='%1']{ %2 } " SSNL).arg(tauid_friend | mms.code).arg(snip_pressing);
   return result;
@@ -834,7 +813,7 @@ static QString style_addButtons(const sscolorset_ex_t& cs, const colorex_t& clre
 {
   QString result; /// 501212 cool red color!
   QString snip_pressing;
-  extract_snippetron(snips[ANY_PUSHBUTTON_PRESSING], cs, &snip_pressing);
+  append_snippetron(snips[ANY_PUSHBUTTON_PRESSING], cs, &snip_pressing);
   
   for (unsigned int i=0; i<mmscount; i++)
   {
@@ -850,7 +829,7 @@ static QString style_addButtons(const sscolorset_ex_t& cs, const colorex_t& clre
                                 };
       
       for (unsigned int c=0; c<sizeof(coloredlist)/sizeof(int); c++)
-        result += QString("QPushButton[T='%1']{ %2 } " SSNL).arg(coloredlist[c] | mms[i].code).arg(mms[i].stylesub);
+        result += QString("QPushButton[T='%1']{ %2 %3 } " SSNL).arg(coloredlist[c] | mms[i].code).arg(mms[i].snip_size).arg(mms[i].snip_font);
     }
     else
     {
@@ -873,9 +852,7 @@ static QString style_addButtons(const sscolorset_ex_t& cs, const colorex_t& clre
       
       for (unsigned int c=0; c<sizeof(contrastedlist)/sizeof(int); c++)
       {
-        result += QString("QPushButton[T='%1']{ %2 } " SSNL).arg(contrastedlist[c] | mms[i].code).arg(mms[i].stylesub);
-//        result += QString("QPushButton:checked[T='%1']{ } " SSNL).arg(contrastedlist[c] | mms[i].code);
-//        result += QString("QPushButton:pressed[T='%1']{ } " SSNL).arg(contrastedlist[c] | mms[i].code);
+        result += QString("QPushButton[T='%1']{ %2 %3 } " SSNL).arg(contrastedlist[c] | mms[i].code).arg(mms[i].snip_size).arg(mms[i].snip_font);
       }
     }
     else
@@ -885,13 +862,13 @@ static QString style_addButtons(const sscolorset_ex_t& cs, const colorex_t& clre
       const ssrgb_t concolor[] = { cs.btn_contrast, cs.btn_contrast_less, cs.btn_contrast_great };
       for (unsigned int c=0; c<sizeof(contrast)/sizeof(int); c++)
       {
-        result += QString("QPushButton[T='%1']{ background-color: #%2; %3 } " SSNL).arg(contrast[c] | mms[i].code).arg(concolor[c], SSFMT).arg(mms[i].stylesub);
+        result += QString("QPushButton[T='%1']{ background-color: #%2; %3 %4 } " SSNL).arg(contrast[c] | mms[i].code).arg(concolor[c], SSFMT).arg(mms[i].snip_size).arg(mms[i].snip_font);
         if (!snip_pressing.isEmpty())
           result += QString("QPushButton:pressed[T='%1']{ %2 } " SSNL).arg(contrast[c] | mms[i].code).arg(snip_pressing);
         
-        result += QString("QPushButton[T='%1']{ %3 } " SSNL
-                          "QPushButton:checked[T='%1']{ background-color: #%2; %3 } " SSNL
-                          ).arg(contrastc[c] | mms[i].code).arg(concolor[c], SSFMT).arg(mms[i].stylesub);
+        result += QString("QPushButton[T='%1']{ %3 %4 } " SSNL
+                          "QPushButton:checked[T='%1']{ background-color: #%2; %3 %4 } " SSNL
+                          ).arg(contrastc[c] | mms[i].code).arg(concolor[c], SSFMT).arg(mms[i].snip_size).arg(mms[i].snip_font);
         if (!snip_pressing.isEmpty())
           result += QString("QPushButton:pressed[T='%1']{ %2 } " SSNL).arg(contrastc[c] | mms[i].code).arg(snip_pressing);
       }
@@ -933,7 +910,8 @@ void BSStyleConstructor::_init_pimpl(BSStyle* pstyle, const colorex_t& clrex, co
   pImpl->mods_S = mods_S;
   
   pImpl->mms[0].code = 0;
-  pImpl->mms[0].stylesub = "";
+  pImpl->mms[0].snip_size.clear();
+  pImpl->mms[0].snip_font.clear();
   pImpl->mmscount = 1;
   
   for (int i=0; i<_DS_COUNT; i++)
@@ -964,22 +942,14 @@ void BSStyleConstructor::_init_pimpl(BSStyle* pstyle, const colorex_t& clrex, co
   for (unsigned int m=0; m<3; m++)
   {
     const sizemods_t& modset = m == 0? mods_X : m == 1? mods_L : mods_S;
-    for (unsigned int i=0; i<modset.mods_count; i++)
+    for (unsigned int i=0; i<modset.count; i++)
     {
-      QString ss;
-      if (modset.mods[i].limits[sizemods_t::sm_t::VERT][0] > 0)
-        ss += QString("min-height: %1px; ").arg(modset.mods[i].limits[sizemods_t::sm_t::VERT][0]);
-      if (modset.mods[i].limits[sizemods_t::sm_t::VERT][1] > 0)
-        ss += QString("max-height: %1px; ").arg(modset.mods[i].limits[sizemods_t::sm_t::VERT][1]);
-      if (modset.mods[i].limits[sizemods_t::sm_t::HORZ][0] > 0)
-        ss += QString("min-width: %1px; ").arg(modset.mods[i].limits[sizemods_t::sm_t::HORZ][0]);
-      if (modset.mods[i].limits[sizemods_t::sm_t::HORZ][1] > 0)
-        ss += QString("max-width: %1px; ").arg(modset.mods[i].limits[sizemods_t::sm_t::HORZ][1]);
-      if (modset.mods[i].fontpts > 0)
-        ss += QString("font-size: %1pt; ").arg(modset.mods[i].fontpts);
-      
       pImpl->mms[pImpl->mmscount].code = mods_codes[m][i];
-      pImpl->mms[pImpl->mmscount].stylesub = ss;
+      pImpl->mms[pImpl->mmscount].snip_size.clear();
+      append_size(modset.sizelims[i], &pImpl->mms[pImpl->mmscount].snip_size);
+      pImpl->mms[pImpl->mmscount].snip_font.clear();
+      if (modset.fonts[i])
+        pImpl->mms[pImpl->mmscount].snip_font = QString("font-size: %1px; ").arg(modset.fonts[i]);
       pImpl->mmscount++;
     }
   }
@@ -1013,6 +983,16 @@ bool BSStyleConstructor::buttonsContrastDisabled() const
   return pImpl->implicitFlags & BSRF_NO_CONTRAST_BUTTONS;
 }
 
+void BSStyleConstructor::setShadowDirectionGeneral(BSStyle::SHADOW_DIRECTION dir)
+{
+  pImpl->shadowDirectionGeneral = dir;
+}
+
+void BSStyleConstructor::setShadowDirectionCurrent(BSStyle::SHADOW_DIRECTION dir)
+{
+  pImpl->c_current_assex->dirshadow = dir;
+}
+
 BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator=(const QString& s)
 {
   self->pImpl->snippetron[his].snipexplicit.code = s;
@@ -1023,6 +1003,12 @@ BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator=(const QString&
 BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator=(const bss_snippetron_t& bs)
 {
   self->pImpl->snippetron[his] = bs;
+  return *this;
+}
+
+BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator=(const bss_snippet_font_t& f)
+{
+  self->pImpl->snippetron[his].font = f;
   return *this;
 }
 
@@ -1056,6 +1042,39 @@ BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator=(const BSStyleC
   self->pImpl->snippetron[his] = self->pImpl->snippetron[cpy.his];
   return *this;
 }
+
+
+
+BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator+=(const bss_snippet_font_t& f)
+{
+  self->pImpl->snippetron[his].font = f;
+  return *this;
+}
+
+BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator+=(const bss_snippet_t& bs)
+{
+  self->pImpl->snippetron[his].snipexplicit = bs;
+  return *this;
+}
+
+BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator+=(const bss_snippet_margin_t& mr)
+{
+  self->pImpl->snippetron[his].margin = mr;
+  return *this;
+}
+
+BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator+=(const bss_snippet_padding_t& pd)
+{
+  self->pImpl->snippetron[his].padding = pd;
+  return *this;
+}
+
+BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator+=(const bss_snippet_border_t& bs)
+{
+  self->pImpl->snippetron[his].border = bs;
+  return *this;
+}
+
 
 void BSStyleConstructor::SNIP_t::clear()
 {
@@ -1195,7 +1214,7 @@ const BSStyle::ass_t* BSStyleConstructor::current() const
 
 inline bool RGBVALID(ssrgb_t g){ return g <= 0xFFFFFF; }
 
-BSStyleConstructor& BSStyleConstructor::addstyle(const char* name, const sscolorset_t& cs, int BSRF_flags)
+BSStyleConstructor& BSStyleConstructor::addstyle(const QString& name, const sscolorset_t& cs, int BSRF_flags)
 {
   Q_ASSERT(RGBVALID(cs.ag));
   Q_ASSERT(RGBVALID(cs.bg));
@@ -1218,14 +1237,20 @@ BSStyleConstructor& BSStyleConstructor::addstyle(const char* name, const sscolor
   
   BSStylePrivate::ass_ex_t assex;
   assex.colorset = cs;
+  assex.dirshadow = pImpl->shadowDirectionGeneral;
   (sscolorset_t&)assex.replica = cs;
   {
     int cmpag[] = { int(cs.ag >> 16) & 0xFF, int(cs.ag >> 8) & 0xFF, int(cs.ag) & 0xFF };
+    int cmpbg[] = { int(cs.bg >> 16) & 0xFF, int(cs.bg >> 8) & 0xFF, int(cs.bg) & 0xFF };
     int cmpfg[] = { int(cs.fg >> 16) & 0xFF, int(cs.fg >> 8) & 0xFF, int(cs.fg) & 0xFF };
     int direction = 0;
     for (int i=0; i<3; i++)
       direction += cmpfg[i] <= cmpag[i] ? -1 : 1;
     assex.replica.direction = direction > 0? 1 : -1;
+    
+    int li = cmpbg[0] < cmpbg[1] ? cmpbg[0] < cmpbg[2] ? 0 : 2 : cmpbg[1] < cmpbg[2] ? 1 : 2;
+    int sum = cmpbg[0] + cmpbg[1] + cmpbg[2] - cmpbg[li]/2;
+    assex.bgbrightness = sum > 450 ? BSStyle::BR_LIGHT : sum < 300 ? BSStyle::BR_DARK : BSStyle::BR_MESH;
   }
   
   BSRF_flags |= pImpl->implicitFlags;
@@ -1241,6 +1266,7 @@ BSStyleConstructor& BSStyleConstructor::addstyle(const char* name, const sscolor
     assex.stylesheet += style_addButtons(assex.replica, pImpl->clrex, BSRF_flags & BSRF_NO_COLORED_BUTTONS, BSRF_flags & BSRF_NO_CONTRAST_BUTTONS, pImpl->mms, pImpl->mmscount, pImpl->snippetron);
    
   pImpl->m_hash[name] = assex;
+  pImpl->snippetitemscount = 0;
   pImpl->c_current_name = name;
   pImpl->c_current_assex = &pImpl->m_hash[name];
   
@@ -1248,12 +1274,12 @@ BSStyleConstructor& BSStyleConstructor::addstyle(const char* name, const sscolor
 }
 
 
-BSStyleConstructor& BSStyleConstructor::operator[](const char* name)
+BSStyleConstructor& BSStyleConstructor::operator[](const QString& name)
 {
   return at(name);
 }
 
-BSStyleConstructor& BSStyleConstructor::at(const char* name)
+BSStyleConstructor& BSStyleConstructor::at(const QString& name)
 {
   pImpl->c_current_name = name;
   Q_ASSERT(pImpl->m_hash.contains(name));
@@ -1314,44 +1340,143 @@ void BSStyleConstructor::toCurrentStyle(const QString& s)
 }
 BSStyleConstructor& operator <<(BSStyleConstructor& a, const QString& s){   a.toCurrentStyle(s);  return a;   }
 
-void BSStyleConstructor::toCurrentStyle(const bss_button_t& b)
-{
-  pImpl->append(pImpl->c_current_assex, b);
-}
-
-BSStyleConstructor& operator <<(BSStyleConstructor& a, const bss_button_t& b){  a.toCurrentStyle(b);  return a;   }
-
-
 void BSStyleConstructor::toEachStyle(const QString& s)
 {
   QList<QString> keys = pImpl->m_hash.keys();
   for (int i=0; i<keys.count(); i++)
-    pImpl->append(&pImpl->m_hash[keys[i]], s);
+    at(keys[i]).toCurrentStyle(s);
 }
-
 void operator *= (BSStyleConstructor& a, const QString& s){ a.toEachStyle(s); }
-
-void BSStyleConstructor::toEachStyle(const bss_button_t& s)
-{
-  QList<QString> keys = pImpl->m_hash.keys();
-  for (int i=0; i<keys.count(); i++)
-    pImpl->append(&pImpl->m_hash[keys[i]], s);
-}
-
-void operator *= (BSStyleConstructor& a, const bss_button_t& s){  a.toEachStyle(s); }
 
 
 /////////////////////////////////////
 
 
 
-//void BSStyleConstructor::toCurrentStyle(const bss_item_snippetron_t& is)
-//{
-//  pImpl->c_current_assex->stylesheet += s + "\n";
-//}
-//BSStyleConstructor& operator <<(BSStyleConstructor& a, const QString& s){   a.toCurrentStyle(s);  return a;   }
 
-//void BSStyleConstructor::toCurrentStyle(const bss_button_t& b)
-//{
-//  pImpl->append(pImpl->c_current_assex, b);
-//}
+static bss_snippetron_t  merge_snippetrons_inplace(const bss_snippetron_t& itemspt, const bss_snippetron_t& cpyspt, int prioritymask_cpy, int prioritymask_ban)
+{
+#define RESOLVE_MERGING(field, BSSP_)       if ((prioritymask_ban & BSSP_) == 0) \
+                                            { \
+                                              if (!isEmpty(cpyspt.field) && (prioritymask_cpy & BSSP_ || isEmpty(itemspt.field))) \
+                                                result.field = cpyspt.field; \
+                                              else \
+                                                result.field = itemspt.field; \
+                                            }
+  bss_snippetron_t result;
+  RESOLVE_MERGING(font, BSSP_FONT);
+  RESOLVE_MERGING(size, BSSP_SIZE);
+  RESOLVE_MERGING(snipexplicit, BSSP_SNIPPET);
+  RESOLVE_MERGING(margin, BSSP_MARGIN);
+  RESOLVE_MERGING(padding, BSSP_PADDING);
+  RESOLVE_MERGING(border, BSSP_BORDER);
+  return result;
+}
+
+
+struct  snippair_t
+{
+  QString head;
+  QString body;         // without {}
+  bool    ownfont;
+};
+
+inline int getMergnigMaskCPY(int flag_item_mering)
+{
+  int result = 0;
+  if (flag_item_mering & BIM_MERGE_PRIOR_SNIPS)
+  {
+    result = 0xFF;
+    result &= flag_item_mering & BIM_MERGE_INVPRIOR_FONT ? ~BSSP_FONT : 0xFF;
+    result &= flag_item_mering & BIM_MERGE_INVPRIOR_SNIPPET ? ~BSSP_SNIPPET : 0xFF;
+    result &= flag_item_mering & BIM_MERGE_INVPRIOR_MARGIN ? ~BSSP_MARGIN : 0xFF;
+    result &= flag_item_mering & BIM_MERGE_INVPRIOR_PADDING ? ~BSSP_PADDING : 0xFF;
+  }
+  return result;
+}
+
+inline int getMergingMaskBAN(int flag_item_mering)
+{
+  int result = 0;
+  result |= flag_item_mering & BIM_MERGE_OFF_FONT ? BSSP_FONT : 0;
+  result |= flag_item_mering & BIM_MERGE_OFF_SNIPPET ? BSSP_SNIPPET : 0;
+  result |= flag_item_mering & BIM_MERGE_OFF_MARGIN ? BSSP_MARGIN : 0;
+  result |= flag_item_mering & BIM_MERGE_OFF_PADDING ? BSSP_PADDING : 0;
+  return result;
+}
+
+void BSStyleConstructor::toCurrentStyle(const bss_item_snippetron_t& is)
+{
+  QVector<snippair_t>  exsnip;
+  
+  {
+    int prior_type = is.pref.priority & 0xF, merge_type = is.pref.merge_priority & 0xF000;
+    if (prior_type == bss_item_prefix_t::PRIOR_OFF)
+    {
+      snippair_t sp = { is.pref.capture, "", false };
+      append_snippetron(is.spt, pImpl->c_current_assex->colorset, &sp.body);
+      exsnip.push_back(sp);
+    }
+    else if (prior_type == bss_item_prefix_t::PRIOR_SIB)
+    {
+      snippair_t sp = { is.pref.capture, "", !isEmpty(pImpl->snippetron[is.pref.merge_target].font) };
+      bss_snippetron_t  cpy = merge_type == BIM_MERGE_ONLY_ITEM ? is.spt : 
+                                  merge_snippetrons_inplace(is.spt, pImpl->snippetron[is.pref.merge_target], 
+                                    getMergnigMaskCPY(is.pref.merge_priority), getMergingMaskBAN(is.pref.merge_priority));
+      append_snippetron(cpy, pImpl->c_current_assex->colorset, &sp.body);
+      exsnip.push_back(sp);
+    }
+    else if (prior_type == bss_item_prefix_t::PRIOR_PUSHBUTTON || 
+             prior_type == bss_item_prefix_t::PRIOR_PUSHBUTTON_CHECKED_UNCHECKED || 
+             prior_type == bss_item_prefix_t::PRIOR_PUSHBUTTON_CHECKED_ONLY || 
+             prior_type == bss_item_prefix_t::PRIOR_PUSHBUTTON_FLAT)
+    {
+      SNIPPET_INSIDE_BRACES sips[] = { ANY_PUSHBUTTON, ANY_PUSHBUTTON_FLAT, ANY_PUSHBUTTON_CHECKED, ANY_PUSHBUTTON_PRESSING };
+      const char* detailing[] = { "", ":flat", ":checked", ":pressed" };
+      int sips_idx[] = { 0, 3, -1 };
+      int sips_ckf_idx[] = { 0, 2, 3, -1 };
+      int sips_cko_idx[] = { 2, -1 };
+      int sips_flat_idx[] = { 1, 3, -1 };
+      int* psidx =  prior_type == bss_item_prefix_t::PRIOR_PUSHBUTTON_CHECKED_UNCHECKED? sips_ckf_idx : 
+                    prior_type == bss_item_prefix_t::PRIOR_PUSHBUTTON_CHECKED_ONLY? sips_cko_idx : 
+                    prior_type == bss_item_prefix_t::PRIOR_PUSHBUTTON_FLAT? sips_flat_idx : 
+                                                                                         sips_idx;
+      
+      for (int i=0; psidx[i] != -1; i++)
+      {
+        SNIPPET_INSIDE_BRACES sib = sips[psidx[i]];
+        snippair_t sp = { is.pref.capture + detailing[psidx[i]], "", !isEmpty(pImpl->snippetron[sib].font) };
+        bss_snippetron_t  cpy = merge_type == BIM_MERGE_ONLY_ITEM ? is.spt : 
+                                    merge_snippetrons_inplace(is.spt, pImpl->snippetron[sib], 
+                                      getMergnigMaskCPY(is.pref.merge_priority), getMergingMaskBAN(is.pref.merge_priority));
+        append_snippetron(cpy, pImpl->c_current_assex->colorset, &sp.body);
+        exsnip.push_back(sp);
+      }
+    }
+  }
+      
+  for (unsigned int i=0; i<pImpl->mmscount; i++)
+  {
+    if (is.pref.applymods == false && i > 0)
+      break;
+    for (int j=0; j<exsnip.count(); j++)
+    {
+      QString head_full = /*(is.pref.tauid > 0? "." : "") + */exsnip[j].head + 
+                          (is.pref.tauid > 0? QString("[T='%1'] ").arg(is.pref.tauid | pImpl->mms[i].code) : "");
+      QString body_full = exsnip[j].body + pImpl->mms[i].snip_size + (exsnip[j].ownfont? "" : pImpl->mms[i].snip_font);
+      pImpl->c_current_assex->stylesheet += head_full + " { " + body_full + " } \n";
+    } // for exsnip
+  } // for mms
+  
+}
+BSStyleConstructor& operator <<(BSStyleConstructor& a, const bss_item_snippetron_t& bs){   a.toCurrentStyle(bs);  return a;   }
+
+void BSStyleConstructor::toEachStyle(const bss_item_snippetron_t& bs)
+{
+  QList<QString> keys = pImpl->m_hash.keys();
+  for (int i=0; i<keys.count(); i++)
+  {
+    at(keys[i]).toCurrentStyle(bs);
+  }
+}
+BSStyleConstructor& operator *= (BSStyleConstructor& a, const bss_item_snippetron_t& bs){ a.toEachStyle(bs); return a; }

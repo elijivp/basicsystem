@@ -53,49 +53,82 @@ ssrgb_t mvfg(const sscolorset_t& sc, const ssrgb_t& s, unsigned char v);
 
 ///////////
 
+
+struct sshvlimits_t
+{
+  enum  { HORZ_MIN, HORZ_MAX, VERT_MIN, VERT_MAX, _HV_COUNT };
+  int limits[_HV_COUNT];
+  static sshvlimits_t   horz(int min, int max)
+  {   sshvlimits_t result;
+      result.limits[sshvlimits_t::HORZ_MIN] = min; result.limits[sshvlimits_t::HORZ_MAX] = max;
+      result.limits[sshvlimits_t::VERT_MIN] = result.limits[sshvlimits_t::VERT_MAX] = 0;
+      return result; }
+  static sshvlimits_t   vert(int min, int max)
+  {   sshvlimits_t result;
+      result.limits[sshvlimits_t::HORZ_MIN] = result.limits[sshvlimits_t::HORZ_MAX] = 0;
+      result.limits[sshvlimits_t::VERT_MIN] = min; result.limits[sshvlimits_t::VERT_MAX] = max;
+      return result; }
+  static sshvlimits_t   horzvert(int hmin, int hmax, int vmin, int vmax)
+  {   sshvlimits_t result;
+      result.limits[sshvlimits_t::HORZ_MIN] = hmin; result.limits[sshvlimits_t::HORZ_MAX] = hmax;
+      result.limits[sshvlimits_t::VERT_MIN] = vmin; result.limits[sshvlimits_t::VERT_MAX] = vmax;
+      return result; }
+  static sshvlimits_t   empty()
+  {   sshvlimits_t result = { {0,0, 0,0} };
+      return result;  }
+};
+
+
+
 struct  sizemods_t
 {
-  struct  sm_t
+  struct  svpair_t
   {
-    enum  { HORZ, VERT, _HV_COUNT };
-    int limits[_HV_COUNT][2];
-    int fontpts;
+    sshvlimits_t  s;
+    int           f;
   };
   
-  static sm_t   horz(int min, int max, int fontpts=0)
-  {   sm_t result;
-      result.limits[sm_t::HORZ][0] = min; result.limits[sm_t::HORZ][1] = max;
-      result.limits[sm_t::VERT][0] = result.limits[sm_t::VERT][1] = 0;
-      result.fontpts = fontpts;
-      return result; }
-  static sm_t   vert(int min, int max, int fontpts=0)
-  {   sm_t result;
-      result.limits[sm_t::HORZ][0] = result.limits[sm_t::HORZ][1] = 0;
-      result.limits[sm_t::VERT][0] = min; result.limits[sm_t::VERT][1] = max;
-      result.fontpts = fontpts;
-      return result; }
-  static sm_t   horzvert(int hmin, int hmax, int vmin, int vmax, int fontpts=0)
-  {   sm_t result;
-      result.limits[sm_t::HORZ][0] = hmin; result.limits[sm_t::HORZ][1] = hmax;
-      result.limits[sm_t::VERT][0] = vmin; result.limits[sm_t::VERT][1] = vmax;
-      result.fontpts = fontpts;
-      return result; }
-  
-  
   enum  { _LS_COUNT=6 };
-  sm_t   mods[_LS_COUNT];
-  unsigned int mods_count;
-  sizemods_t(): mods_count(0){}
-  sizemods_t(const sm_t& V1): mods_count(0){  mods[mods_count++] = V1; }
-  sizemods_t(const sm_t& V1, const sm_t& V2): mods_count(0) { mods[mods_count++] = V1; mods[mods_count++] = V2; }
-  sizemods_t(const sm_t& V1, const sm_t& V2, const sm_t& V3): mods_count(0)
-  { mods[mods_count++] = V1; mods[mods_count++] = V2; mods[mods_count++] = V3; }
-  sizemods_t(const sm_t& V1, const sm_t& V2, const sm_t& V3, const sm_t& V4): mods_count(0)
-  { mods[mods_count++] = V1; mods[mods_count++] = V2; mods[mods_count++] = V3; mods[mods_count++] = V4; }
-  sizemods_t(const sm_t& V1, const sm_t& V2, const sm_t& V3, const sm_t& V4, const sm_t& V5): mods_count(0)
-  { mods[mods_count++] = V1; mods[mods_count++] = V2; mods[mods_count++] = V3; mods[mods_count++] = V4; mods[mods_count++] = V5; }
-  sizemods_t(const sm_t& V1, const sm_t& V2, const sm_t& V3, const sm_t& V4, const sm_t& V5, const sm_t& V6): mods_count(0)
-  { mods[mods_count++] = V1; mods[mods_count++] = V2; mods[mods_count++] = V3; mods[mods_count++] = V4; mods[mods_count++] = V5; mods[mods_count++] = V6; }
+  sshvlimits_t    sizelims[_LS_COUNT];    // size limits
+  int             fonts[_LS_COUNT];    // font size
+  unsigned int  count;
+  sizemods_t(): count(0){}
+  sizemods_t(const svpair_t& V1): count(1)
+      { sizelims[0] = V1.s; fonts[0] = V1.f; }
+  sizemods_t(const svpair_t& V1, const svpair_t& V2): count(2)
+      { sizelims[0] = V1.s; fonts[0] = V1.f;
+        sizelims[1] = V2.s; fonts[1] = V2.f;
+      }
+  sizemods_t(const svpair_t& V1, const svpair_t& V2, const svpair_t& V3): count(3)
+      { sizelims[0] = V1.s; fonts[0] = V1.f;
+        sizelims[1] = V2.s; fonts[1] = V2.f;
+        sizelims[2] = V3.s; fonts[2] = V3.f;
+      }
+  sizemods_t(const svpair_t& V1, const svpair_t& V2, const svpair_t& V3, const svpair_t& V4): count(4)
+      { sizelims[0] = V1.s; fonts[0] = V1.f;
+        sizelims[1] = V2.s; fonts[1] = V2.f;
+        sizelims[2] = V3.s; fonts[2] = V3.f;
+        sizelims[3] = V4.s; fonts[3] = V4.f;
+      }
+  sizemods_t(const svpair_t& V1, const svpair_t& V2, const svpair_t& V3, const svpair_t& V4, const svpair_t& V5): count(5)
+      { sizelims[0] = V1.s; fonts[0] = V1.f;
+        sizelims[1] = V2.s; fonts[1] = V2.f;
+        sizelims[2] = V3.s; fonts[2] = V3.f;
+        sizelims[3] = V4.s; fonts[3] = V4.f;
+        sizelims[4] = V5.s; fonts[4] = V5.f;
+      }
+  sizemods_t(const svpair_t& V1, const svpair_t& V2, const svpair_t& V3, const svpair_t& V4, const svpair_t& V5, const svpair_t& V6): count(6)
+      { sizelims[0] = V1.s; fonts[0] = V1.f;
+        sizelims[1] = V2.s; fonts[1] = V2.f;
+        sizelims[2] = V3.s; fonts[2] = V3.f;
+        sizelims[3] = V4.s; fonts[3] = V4.f;
+        sizelims[4] = V5.s; fonts[4] = V5.f;
+        sizelims[5] = V6.s; fonts[5] = V6.f;
+      }
+  
+  static svpair_t   horz(int min, int max, int fontsize=0){ return svpair_t{sshvlimits_t::horz(min, max), fontsize}; }
+  static svpair_t   vert(int min, int max, int fontsize=0){ return svpair_t{sshvlimits_t::vert(min, max), fontsize}; }
+  static svpair_t   horzvert(int hmin, int hmax, int vmin, int vmax, int fontsize=0){ return svpair_t{sshvlimits_t::horzvert(hmin, hmax, vmin, vmax), fontsize}; }
 };
 
 ///////////
@@ -105,19 +138,28 @@ class BSStyle                         /// use BSStyleConstructor for construct n
   class BSStylePrivate* pImpl;
   friend class BSStyleConstructor;
 public:
+  enum  SHADOW_DIRECTION  { 
+                            SHD_OFF,
+                            SHD_LEFT, SHD_TOP, SHD_RIGHT, SHD_BOTTOM,
+                            SHD_LEFTTOP, SHD_RIGHTTOP, SHD_LEFTBOTTOM, SHD_RIGHTBOTTOM
+                          };
+  enum  BRIGHTNESS        {   BR_DARK, BR_MESH, BR_LIGHT };
+public:
   struct  ass_t
   {
     sscolorset_t        colorset;
     QString             stylesheet;
+    SHADOW_DIRECTION    dirshadow;
+    BRIGHTNESS          bgbrightness;          
   };
   typedef ass_t areastylesheet_t;
 public:
   BSStyle();
   ~BSStyle();
   const ass_t&    operator[](const char* name) const;
-  const sizemods_t&   mods_X() const;     // size mods for buttons: TMOD_S_... (ICO, ABBR, SHORT, WORD..)
-  const sizemods_t&   mods_L() const;     // special large mods: TMOD_SPECSIZE_L1..4
-  const sizemods_t&   mods_S() const;     // special small mods: TMOD_SPECSIZE_S1..4
+  const sizemods_t&   mods_X() const;     // size sizelims for buttons: TMOD_S_... (ICO, ABBR, SHORT, WORD..)
+  const sizemods_t&   mods_L() const;     // special large sizelims: TMOD_SPECSIZE_L1..4
+  const sizemods_t&   mods_S() const;     // special small sizelims: TMOD_SPECSIZE_S1..4
 public:
   int                 label_PG_padding() const;
 };
