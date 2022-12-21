@@ -96,7 +96,7 @@ static void append_select(QString* result, const QString& sm, const QString& ss)
     result->append(ss);
 }
 
-static bool append_snippetron(const bss_snippetron_t& snippetron, const bss_antisnippetron_t& antisnippetron, const sscolorset_t& cs, QString* result/*, int parentlen=0*/)
+static bool append_snippetron(const bss_snippetron_t& snippetron, const bss_antisnippetron_t& antisnippetron, const sscolorset_t& cs, QString* result, bool forced_ban_snipexplicit=false)
 {
   int len_before = result->length();
   if (append_font(snippetron.font, result) == false)
@@ -105,9 +105,13 @@ static bool append_snippetron(const bss_snippetron_t& snippetron, const bss_anti
   if (append_size(snippetron.size, result) == false)
     if (!antisnippetron.size.isEmpty())
       result->append(antisnippetron.size);
-  if (append_snippet(snippetron.snipexplicit, cs, result) == false)
-    if (!antisnippetron.snipexplicit.isEmpty())
-      result->append(antisnippetron.snipexplicit);
+  if (forced_ban_snipexplicit == false)
+  {
+    if (append_snippet(snippetron.snipexplicit, cs, result) == false)
+      if (!antisnippetron.snipexplicit.isEmpty())
+        result->append(antisnippetron.snipexplicit);
+  }
+  
   
   QString result_margin, result_padding;
   static const char*  side[] = {  "left", "top", "right", "bottom"  };
@@ -168,11 +172,10 @@ static bool append_snippetron(const bss_snippetron_t& snippetron, const bss_anti
   return result->length() != len_before;
 }
 
-static bool append_snippetron(const bss_snippetron_t& snip, const sscolorset_t& cs, QString* result)
+static bool append_snippetron(const bss_snippetron_t& snip, const sscolorset_t& cs, QString* result, bool forced_ban_snipexplicit=false)
 {
-  return append_snippetron(snip, bss_antisnippetron_t(), cs, result);
+  return append_snippetron(snip, bss_antisnippetron_t(), cs, result, forced_ban_snipexplicit);
 }
-
 
 
 struct sscolorset_ex_t: public sscolorset_t
@@ -473,7 +476,13 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
   result += QString(
     "QWidget { background-color: #%1; color: #%2; } " SSNL
     "QWidget:disabled { font-weight: bold; color: #%3; }" SSNL
-    "QWidget { selection-background-color: #%1 }" SSNL// FOCUS /*selection-color: blue;  TEXT!!*/ 
+    "QWidget { selection-background-color: #%1 }" SSNL
+#if 1
+    "QWidget { selection-color: #%2 }" SSNL   // FOCUS /*selection-color: blue;  TEXT!!*/ 
+              
+    "QSplitter::handle { background: #%1; } " SSNL
+#endif
+              
               ).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT).arg(cs.fg_shadow,SSFMT);
   
   if (usesnips)
@@ -497,21 +506,41 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
     else
       result += QString("QPushButton:flat { background-color: #%1; color: #%2; border: none; }" SSNL).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT);
     snipcode.clear();
-    if (append_snippetron(snips[ANY_COMBOBOX], cs, &snipcode))
-      result += QString("QComboBox { %1; }" SSNL).arg(snipcode);
-//    result += QString("QComboBox QAbstractItemView { background: #%1; color: #%2; }" SSNL).arg(cs.lbl_full, SSFMT).arg(cs.lbl_full, SSFMT);
-//    result += QString("QComboBox::drop-down { background: #%1; color: #%2; }" SSNL).arg(cs.ag, SSFMT).arg(cs.lbl_full, SSFMT);
-//    result += QString("QComboBox:on { background-color: #%1; color: #%2; }" SSNL).arg(cs.ag, SSFMT).arg(cs.lbl_full, SSFMT);
+    if (append_snippetron(snips[ANY_LINEEDIT], cs, &snipcode))
+      result += QString("QLineEdit { %1; }" SSNL).arg(snipcode);
     snipcode.clear();
+    
+    {
+      if (append_snippetron(snips[ANY_COMBOBOX], cs, &snipcode, true))
+        result += QString("QComboBox { %1; }" SSNL).arg(snipcode);
+//      result += QString
+//                     (
+//                       "QComboBox { background: orange; selection-background-color: blue; color: blue; selection-color: blue; alternate-background-color: blue; }" SSNL
+//                       "QComboBox:!editable { background: black; selection-background-color: white; color: white;  selection-color: orange; alternate-background-color: white; }" SSNL
+//                       "QComboBox:editable { background: white; selection-background-color: white; color: white;  selection-color: white; alternate-background-color: white; }" SSNL
+//                       "QComboBox QAbstractItemView { background: red; selection-background-color: cyan; color: blue; selection-color: orange; alternate-background-color: blue; }" SSNL
+//                     );
+//      result += QString
+//                     (
+//                       "QComboBox { background-color: orange; selection-background-color: magenta; color: yellow; selection-color: cyan;  }" SSNL
+//                       "QComboBox QAbstractItemView { background-color: red; selection-background-color: blue; color: green; selection-color: black }" SSNL                               
+//                       );//.arg(cs.bg,SSFMT).arg(cs.fg,SSFMT);
+      
+      result += QString(
+                        "QComboBox { background-color: #%1; color: #%3; selection-color: #%3;  }" SSNL //selection-background-color: magenta; 
+                        "QComboBox QAbstractItemView { background-color: #%2; color: #%3  }" SSNL //selection-background-color: blue; color: green; selection-color: black
+                       ).arg(cs.el_def_input_background,SSFMT).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT);
+    }
+    snipcode.clear();
+    
     if (append_snippetron(snips[ANY_SPINBOX], cs, &snipcode))
       result += QString("QSpinBox { %1; }" SSNL
                         "QDoubleSpinBox { %1; }" SSNL).arg(snipcode);
     snipcode.clear();
-    if (append_snippetron(snips[ANY_LINEEDIT], cs, &snipcode))
-      result += QString("QLineEdit { %1; }" SSNL).arg(snipcode);
-    snipcode.clear();
+    
     if (append_snippetron(snips[ANY_TEXTEDIT], cs, &snipcode))
       result += QString("QTextEdit { %1; }" SSNL).arg(snipcode);
+    snipcode.clear();
   }
   
   result += QString(
