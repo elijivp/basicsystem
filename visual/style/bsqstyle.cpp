@@ -479,11 +479,12 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
     "QWidget { selection-background-color: #%1 }" SSNL
 #if 1
     "QWidget { selection-color: #%2 }" SSNL   // FOCUS /*selection-color: blue;  TEXT!!*/ 
-              
-    "QSplitter::handle { background: #%1; } " SSNL
+#if EXPSTYLE > 0
+//    "QSplitter::handle { background: #%1; } " SSNL
 #endif
-              
+#endif
               ).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT).arg(cs.fg_shadow,SSFMT);
+  
   
   if (usesnips)
   {
@@ -511,7 +512,7 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
     snipcode.clear();
     
     {
-      if (append_snippetron(snips[ANY_COMBOBOX], cs, &snipcode, true))
+      if (append_snippetron(snips[ANY_COMBOBOX], cs, &snipcode/*, true*/))
         result += QString("QComboBox { %1; }" SSNL).arg(snipcode);
 //      result += QString
 //                     (
@@ -526,10 +527,29 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
 //                       "QComboBox QAbstractItemView { background-color: red; selection-background-color: blue; color: green; selection-color: black }" SSNL                               
 //                       );//.arg(cs.bg,SSFMT).arg(cs.fg,SSFMT);
       
+//      result += QString(
+//                        "QComboBox { background-color: #%1; color: #%3; selection-color: #%3;  }" SSNL //selection-background-color: magenta; 
+//                        "QComboBox QAbstractItemView { background-color: #%2; color: #%3  }" SSNL //selection-background-color: blue; color: green; selection-color: black
+//                       ).arg(cs.el_def_input_background,SSFMT).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT);
+//      result += QString(
+//                        "QComboBox { background-color: #%1; color: #%3; selection-color: #%3;  }" SSNL //selection-background-color: magenta; 
+//                        "QComboBox QAbstractItemView { background-color: #%2; color: #%3  }" SSNL //selection-background-color: blue; color: green; selection-color: black
+//                       ).arg(cs.el_def_input_background,SSFMT).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT);
+      
+//      result += QString("QComboBox QAbstractItemView { background-color: #%1; color: #%2  }" SSNL //selection-background-color: blue; color: green; selection-color: black
+//                       ).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT);
+      
+//      result += QString("QComboBox { selection-color: blue;  }" SSNL //selection-background-color: blue; color: green; selection-color: black
+//                       );
+//      result += QString(
+////                  "QComboBox { color: #%2; }" SSNL
+//                  "QComboBox QAbstractItemView { background-color: #%1;  }" SSNL //selection-background-color: blue; color: green; selection-color: black
+//                       ).arg(cs.bg,SSFMT)/*.arg(cs.fg,SSFMT)*/;
+      
       result += QString(
-                        "QComboBox { background-color: #%1; color: #%3; selection-color: #%3;  }" SSNL //selection-background-color: magenta; 
-                        "QComboBox QAbstractItemView { background-color: #%2; color: #%3  }" SSNL //selection-background-color: blue; color: green; selection-color: black
-                       ).arg(cs.el_def_input_background,SSFMT).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT);
+                  "QComboBox { selection-background-color: #%1; }" SSNL
+                  "QComboBox QAbstractItemView { background-color: #%1; selection-background-color: #%1; }" SSNL
+                       ).arg(cs.el_def_input_background,SSFMT);
     }
     snipcode.clear();
     
