@@ -479,9 +479,6 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
     "QWidget { selection-background-color: #%1 }" SSNL
 #if 1
     "QWidget { selection-color: #%2 }" SSNL   // FOCUS /*selection-color: blue;  TEXT!!*/ 
-#if EXPSTYLE > 0
-//    "QSplitter::handle { background: #%1; } " SSNL
-#endif
 #endif
               ).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT).arg(cs.fg_shadow,SSFMT);
   
@@ -778,9 +775,9 @@ static QString style_addLabels(const sscolorset_ex_t& cs, const colorex_t& clrex
   append_snippetron(snips[ONLY_LABEL_BORDERED_INVISIBLE], cs, &snipinv);
   
   result += QString("QLabel[T='%1'] { color: #%2; %3 } " SSNL
-                    "QLabel:disabled[T='%1'] { color: #%4; }" SSNL).arg(TTL_BORDERED).arg(cs.lbl_title,SSFMT).arg(snip).arg(cs.lbl_disabled,SSFMT);
+                    "QLabel:disabled[T='%1'] { color: #%4; }" SSNL).arg(TTL_BORDERED).arg(cs.lbl_bordered,SSFMT).arg(snip).arg(cs.lbl_disabled,SSFMT);
   result += QString("QLabel[T='%1'] { color: #%2; %3 } " SSNL
-                    "QLabel:disabled[T='%1'] { color: #%4; }" SSNL).arg(TTL_BORDERED_INVISIBLE).arg(cs.lbl_title,SSFMT).arg(snipinv).arg(cs.lbl_disabled,SSFMT);
+                    "QLabel:disabled[T='%1'] { color: #%4; }" SSNL).arg(TTL_BORDERED_INVISIBLE).arg(cs.lbl_bordered,SSFMT).arg(snipinv).arg(cs.lbl_disabled,SSFMT);
   result += QString("QLabel[T='%1'] { color: #%2; %3;  } " SSNL //60E060
                     "QLabel:disabled[T='%1'] { color: #%4; }" SSNL).arg(TTL_BORDERED_GREEN).arg(clrex.colors_fg[clrex.GREEN], SSFMT).arg(snip).arg(cs.lbl_disabled,SSFMT);
   result += QString("QLabel[T='%1'] { color: #%2; %3;  } " SSNL //E06060
@@ -1093,34 +1090,48 @@ BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator=(const BSStyleC
 }
 
 
+#define ADD_NUMERIC_NZ(_struct, _field)   if (f._field)  self->pImpl->snippetron[his]._struct._field = f._field;
+#define ADD_STRING(_struct, _field)       self->pImpl->snippetron[his]._struct._field += f._field;
 
 BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator+=(const bss_snippet_font_t& f)
 {
-  self->pImpl->snippetron[his].font = f;
+  ADD_NUMERIC_NZ(font, fsize);
+  ADD_NUMERIC_NZ(font, fweight);
+  ADD_STRING(font, ffamily);
   return *this;
 }
 
-BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator+=(const bss_snippet_t& bs)
+BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator+=(const bss_snippet_t& f)
 {
-  self->pImpl->snippetron[his].snipexplicit = bs;
+  if (f.funcscount == 0)
+  {
+    ADD_STRING(snipexplicit, code)
+  }
+  else
+  {
+    Q_ASSERT(self->pImpl->snippetron[his].snipexplicit.funcscount == 0);
+    QString tmp = self->pImpl->snippetron[his].snipexplicit.code;
+    self->pImpl->snippetron[his].snipexplicit = f;
+    self->pImpl->snippetron[his].snipexplicit.code += tmp;
+  }
   return *this;
 }
 
 BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator+=(const bss_snippet_margin_t& mr)
 {
-  self->pImpl->snippetron[his].margin = mr;
+  self->pImpl->snippetron[his].margin = self->pImpl->snippetron[his].margin + mr;
   return *this;
 }
 
 BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator+=(const bss_snippet_padding_t& pd)
 {
-  self->pImpl->snippetron[his].padding = pd;
+  self->pImpl->snippetron[his].padding = self->pImpl->snippetron[his].padding + pd;
   return *this;
 }
 
 BSStyleConstructor::SNIP_t& BSStyleConstructor::SNIP_t::operator+=(const bss_snippet_border_t& bs)
 {
-  self->pImpl->snippetron[his].border = bs;
+  self->pImpl->snippetron[his].border = self->pImpl->snippetron[his].border + bs;
   return *this;
 }
 
@@ -1274,6 +1285,7 @@ BSStyleConstructor& BSStyleConstructor::addstyle(const QString& name, const ssco
   Q_ASSERT(RGBVALID(cs.lbl_capture));
   Q_ASSERT(RGBVALID(cs.lbl_subtitle));
   Q_ASSERT(RGBVALID(cs.lbl_medtitle));
+  Q_ASSERT(RGBVALID(cs.lbl_bordered));
   Q_ASSERT(RGBVALID(cs.lbl_disabled));
     
   Q_ASSERT(RGBVALID(cs.btn_contrast_less));

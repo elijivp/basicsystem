@@ -31,6 +31,7 @@ struct  sscolorset_t
   ssrgb_t               lbl_capture;
   ssrgb_t               lbl_subtitle;
   ssrgb_t               lbl_medtitle;
+  ssrgb_t               lbl_bordered;
   ssrgb_t               lbl_disabled;
   
   ssrgb_t               btn_contrast_less;
