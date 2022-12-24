@@ -655,7 +655,7 @@ class BSStyleConstructor
 {
   class BSStylePrivate* pImpl;
 public:
-  enum  COLOREX { CR_DEFAULT_LIGHT, CR_DEFAULT_DARK, CR_OCCOM };
+  enum  COLOREX { CR_DEFAULT_LIGHT, CR_DEFAULT_DARK, CR_OCCOM, CR_SOFTRED };
   BSStyleConstructor(BSStyle* pstyle, const sizemods_t& mods_X, const sizemods_t& mods_L, const sizemods_t& mods_S, COLOREX=CR_DEFAULT_LIGHT);
   BSStyleConstructor(BSStyle* pstyle, const colorex_t& clrex, const sizemods_t& mods_X, const sizemods_t& mods_L, const sizemods_t& mods_S);
 private:
