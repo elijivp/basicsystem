@@ -292,19 +292,24 @@ class BSFakeEba{  QWidget**  pwdg;  QWidget*  native; public:
 #define BS_PREWIDGET_BEGIN(name)   QWidget* name; {   BSFakeEba _bs_wStack(&name); QWidget* _bs_pWidget = NULL;
 #define BS_PREWIDGET_END()         }
 
-inline void clearLayout(QLayout* layout)
-{
-  QLayoutItem* item;
-  while ((item = layout->takeAt(0)) != nullptr)
-  {
-//    if (item->layout()){      clearLayout(item->layout());  delete item->layout(); }
-//    else if (item->widget())  delete item->widget();
-    delete item;
-  }
-}
 
-#define BS_CLEAR_LAYOUT(layname)            clearLayout(layname);
-#define BS_CLEAR                            BS_CLEAR_LAYOUT(_bs_active)
+#define BS_CLEAR_LAYOUT { \
+                          QLayout*  lr[32]; unsigned int lrcount=0; \
+                          lr[lrcount++] = BSLAYOUT; \
+                          QLayoutItem* item; \
+                          while (lrcount > 0) \
+                          { \
+                            bool dodecrease = true; \
+                            while ((item = lr[lrcount-1]->takeAt(0)) != nullptr) \
+                            { \
+                              if (item->layout() && item->layout()->isEmpty() == false){  lr[lrcount++] = item->layout(); dodecrease = false; break; } \
+                              if (item->layout())       delete item->layout(); \
+                              else if (item->widget())  item->widget()->deleteLater(); \
+                              delete item; \
+                            } \
+                            if (dodecrease) lrcount -= 1; \
+                          } \
+                        }
 
 #define BS_FOCUS_BAN                        if (_bs_pWidget)  _bs_pWidget->setFocusPolicy(Qt::NoFocus);
 #define BS_FOCUS_ADD_STEALER                { QPushButton* _stealer = new QPushButton(); _stealer->setFixedSize(1, 1); _stealer->setAutoDefault(true); _stealer->setFlat(true); BSADD(_stealer);  }
@@ -516,7 +521,7 @@ struct  TauSetup
 
 
 #define TAU_RLBL(_lbl, tausetup)                    QLabel* _lbl = new QLabel(); _lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); _TDEPL_LBL_OPEN(_lbl, tausetup) }
-#define TAU_RLBL_ADD(tausetup, ...)                 { TAU_LBR(_lbl, tausetup) BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_RLBL_ADD(tausetup, ...)                 { TAU_RLBL(_lbl, tausetup) BSADD(_lbl, ##__VA_ARGS__); }
 #define TAU_RTEXT_ADD(ssid, text, ...)              { QLabel* _lbl = new QLabel(TAU_CAST_TEXT(text)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
 #define TAU_RNUMI_ADD(ssid, numint, ...)            { QLabel* _lbl = new QLabel(QString::number(numint)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
 #define TAU_RNUMF1_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 1)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
@@ -528,7 +533,7 @@ struct  TauSetup
 
 #if 0   // no need, it's default behaviour
 #define TAU_LLBL(_lbl, tausetup)                    QLabel* _lbl = new QLabel(); _lbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter); _TDEPL_LBL_OPEN(_lbl, tausetup) }
-#define TAU_LLBL_ADD(tausetup, ...)                 { TAU_LBR(_lbl, tausetup) BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_LLBL_ADD(tausetup, ...)                 { TAU_LLBL(_lbl, tausetup) BSADD(_lbl, ##__VA_ARGS__); }
 #define TAU_LTEXT_ADD(ssid, text, ...)              { QLabel* _lbl = new QLabel(TAU_CAST_TEXT(text)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
 #define TAU_LNUMI_ADD(ssid, numint, ...)            { QLabel* _lbl = new QLabel(QString::number(numint)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
 #define TAU_LNUMF1_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 1)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
@@ -540,7 +545,7 @@ struct  TauSetup
 #endif
 
 #define TAU_CLBL(_lbl, tausetup)                    QLabel* _lbl = new QLabel(); _lbl->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter); _TDEPL_LBL_OPEN(_lbl, tausetup) }
-#define TAU_CLBL_ADD(tausetup, ...)                 { TAU_LBR(_lbl, tausetup) BSADD(_lbl, ##__VA_ARGS__); }
+#define TAU_CLBL_ADD(tausetup, ...)                 { TAU_CLBL(_lbl, tausetup) BSADD(_lbl, ##__VA_ARGS__); }
 #define TAU_CTEXT_ADD(ssid, text, ...)              { QLabel* _lbl = new QLabel(TAU_CAST_TEXT(text)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
 #define TAU_CNUMI_ADD(ssid, numint, ...)            { QLabel* _lbl = new QLabel(QString::number(numint)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
 #define TAU_CNUMF1_ADD(ssid, numflt, ...)           { QLabel* _lbl = new QLabel(QString::number(numflt, 'f', 1)); TAU_PROPERTY(_lbl, ssid); _lbl->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter); BSADD(_lbl, ##__VA_ARGS__); }
