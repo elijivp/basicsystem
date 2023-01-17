@@ -8,10 +8,7 @@ template <typename SizeType>
 class XESSized: public XElementarySender
 {
 protected:
-  int msTimeoutDataToData;
-  int msTimeoutIndata;
-  int msTimeoutDropData;
-  int msTimeoutListen;
+  int             msTimeoutEstablish;
   
   bool            isServer;
   QHostAddress    addr;
@@ -20,18 +17,14 @@ protected:
   SizeType        sizeLimit;
   long int        socketLimit;
 public:
-  XESSized(int localport, SizeType limitsize, int msdatatodata, int msdropdata, int mslisten=-1, int msindata=10):
-    sizeLimit(limitsize),
-    msTimeoutDataToData(msdatatodata), msTimeoutIndata(msindata),
-    msTimeoutDropData(msdropdata), msTimeoutListen(mslisten), 
+  XESSized(int localport, SizeType limitsize, int mslisten=-1):
+    sizeLimit(limitsize), msTimeoutEstablish(mslisten), 
     isServer(true), port(localport)
   {
     socketLimit = limitsize;
   }
-  XESSized(QHostAddress remote_addr, int remote_port, SizeType limitsize, int msdatatodata, int msdropdata, int msconnect=-1, int msindata=10):
-    sizeLimit(limitsize),
-    msTimeoutDataToData(msdatatodata), msTimeoutIndata(msindata),
-    msTimeoutDropData(msdropdata), msTimeoutListen(msconnect),
+  XESSized(QHostAddress remote_addr, int remote_port, SizeType limitsize, int msconnect=-1):
+    sizeLimit(limitsize), msTimeoutEstablish(msconnect),
     isServer(false), addr(remote_addr), port(remote_port)
   {
     socketLimit = limitsize;
@@ -45,8 +38,8 @@ public:
   virtual XCHG_RESULT init(XCHG_INIT_MODE im)
   {
     if (isServer)
-      return xetcp.initServer(port, msTimeoutListen, 0, socketLimit, im != XIM_PARALLEL);
-    return xetcp.initClient(addr, msTimeoutListen, port, socketLimit, im != XIM_PARALLEL);
+      return xetcp.initServer(port, msTimeoutEstablish, 0, socketLimit, im != XIM_PARALLEL);
+    return xetcp.initClient(addr, msTimeoutEstablish, port, socketLimit, im != XIM_PARALLEL);
   }
   
   virtual void dropDataPackage()
