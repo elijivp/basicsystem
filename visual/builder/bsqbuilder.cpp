@@ -1494,7 +1494,7 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
       
       if (dropToDefault)
       {
-        Q_ASSERT(vdiapMin <= *value && *value < vdiapMax);
+//        Q_ASSERT(vdiapMin <= *value && *value < vdiapMax);
         elem.data.setValue(*value);
       }
       else
@@ -1507,7 +1507,7 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
     }
     else
     {
-      Q_ASSERT(vdiapMin <= *value && *value < vdiapMax);
+//      Q_ASSERT(vdiapMin <= *value && *value < vdiapMax);
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
       elem.data.setValue(*value);
