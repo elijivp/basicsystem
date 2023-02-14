@@ -7,52 +7,40 @@ class BSSlotsR
 public:
   enum    { SIZE=N };
 protected:
-  unsigned int  holdingcounter[SIZE];   // 0 - slot is empty, 1+ is occured+counter (1 is new), and for not use special KEY values (aka -1)
-  Key           holding[SIZE];          // comparable, copyable, default constructor
-  bool          iterfounded[SIZE];
+  bool          m_ondistribution;
+  unsigned int  m_holdingcounter[SIZE];   // 0 - slot is empty, 1+ is occured+counter (1 is new), and for not use special KEY values (aka -1)
+  Key           m_holding[SIZE*2];          // comparable, copyable, default constructor,   SIZE*2 for newices
+  int           m_corr_ordernewices[SIZE];
   
-  Key           newices[SIZE];
-  int           corr_ordernewices[SIZE];
-  int           newices_count;
+  int           m_newices_start;
+  int           m_newices_count;
   
-  bool          reserveds[SIZE];
+  bool          m_reserveds[SIZE];
   
-  int           corr_orderslot[SIZE];
-  int           corr_orderslot_ctr;
+  int           m_corr_orderslot[SIZE];
+  int           m_corr_orderslot_ctr;
 public:
-  BSSlotsR() { clear(); for (int s=0; s<SIZE; s++) reserveds[s] = false; }
+  BSSlotsR() { clear(); for (int s=0; s<SIZE; s++) m_reserveds[s] = false; }
   
   int     size() const { return SIZE; }
   int     count() const { return SIZE; }
-  int     slot_by_key(const Key& k) const 
-  { 
-    for (int s=0; s<SIZE; s++)
-      if (holdingcounter[s] && holding[s] == k) return s; 
-    return -1;
-  }
-  int     slot_by_key(const Key& k, unsigned int* counter) const 
-  { 
-    for (int s=0; s<SIZE; s++)
-      if (holdingcounter[s] && holding[s] == k)
-      {
-        *counter = holdingcounter[s];
-        return s;
-      }
-    *counter = 0;
-    return -1;
-  }
-  int     order_by_slot(int s) const 
-  {
-    if (s < 0 || s >= SIZE) return -1;
-    return corr_orderslot[s];
-  }
-  int     order_by_slot(int s, unsigned int* counter) const 
-  { 
-    if (s < 0 || s >= SIZE){ *counter = 0; return -1; }
-    *counter = holdingcounter[s];
-    return corr_orderslot[s];
-  }
+  int           slot_by_key(const Key& k) const {   for (int s=0; s<SIZE; s++)  if (m_holdingcounter[s] && m_holding[s] == k) return s;   
+                                                    return -1;  }
+  int           slot_by_key(const Key& k, unsigned int* counter) const { for (int s=0; s<SIZE; s++) 
+                                                    if (m_holdingcounter[s] && m_holding[s] == k){ *counter = m_holdingcounter[s]; return s; }
+                                                    *counter = 0; return -1;  }
+  int           slot_in_use(int s) const { return m_holdingcounter[s]; }
+  int           slot_in_use_or_newice(int s) const { if (m_holdingcounter[s]) return m_holdingcounter[s]; return s >= m_newices_start && s < m_newices_start + m_newices_count ? 1 : 0; }
+  const Key&    key_by_slot(int s) const  { return m_holding[s];  }
+  const Key&    key_by_slot(int s, unsigned int* counter) const  { *counter = m_holdingcounter[s]; return m_holding[s];  }
+  const Key&    key_by_slot(int s, unsigned int* counter, bool* distributed) const  { *counter = m_holdingcounter[s]; *distributed = m_corr_orderslot[s] != -1; return m_holding[s];  }
+  Key&          key_by_slot(int s) { return m_holding[s];  }
+  Key&          key_by_slot(int s, unsigned int* counter) { *counter = m_holdingcounter[s]; return m_holding[s];  }
+  Key&          key_by_slot(int s, unsigned int* counter, bool* distributed) { *counter = m_holdingcounter[s]; *distributed = m_corr_orderslot[s] != -1; return m_holding[s];  }
+  int           order_by_slot(int s) const {  if (s < 0 || s >= SIZE) return -1;  return m_corr_orderslot[s];  }
+  int           order_by_slot(int s, unsigned int* counter) const {  if (s < 0 || s >= SIZE){ *counter = 0; return -1; } *counter = m_holdingcounter[s]; return m_corr_orderslot[s]; }
 public:
+  bool    ondistribution() const { return m_ondistribution; }
   void    distribute(const Key ks[], int ksfilled)
   {
     distribute_begin();
@@ -60,63 +48,90 @@ public:
       distribute_me(ks[k]);
     distribute_end();
   }
-  void    clear(){ for (int s=0; s<SIZE; s++) holdingcounter[s] = 0;  newices_count = 0; corr_orderslot_ctr = 0; }
-
-  void    distribute_begin(){  for (int s=0; s<SIZE; s++)  iterfounded[s] = false; newices_count = 0; corr_orderslot_ctr = 0; }
-  void    distribute_me(const Key& k)
+  void    clear(){ m_ondistribution = false; for (int s=0; s<SIZE; s++) m_holdingcounter[s] = 0;  m_newices_start = m_newices_count = 0; m_corr_orderslot_ctr = 0; }
+  void    manual_distribute(int s, const Key& k)
   {
-    bool founded = false;
+    /// Manual Assignment #0
+    m_reserveds[s] = k == m_holding[s];
+    m_holding[s] = k;
+    m_holdingcounter[s] = 1;
+    m_corr_orderslot[s] = m_corr_orderslot_ctr++;
+  }
+
+  void    distribute_begin()
+  {
+    m_ondistribution = true;
+    m_newices_start = 0;
+    for (int s=0; s<SIZE; s++)
+    { 
+      m_corr_orderslot[s] = -1;
+      if (m_holdingcounter[s] != 0 || m_reserveds[s])
+        m_newices_start = s+1;
+    }
+    m_newices_count = 0;
+    m_corr_orderslot_ctr = 0;
+  }
+  void    distribute_me(const Key& k, bool* newice=nullptr, int* slot_or_tempnewiceslot=nullptr)
+  {
+    int foundedslot = -1;
     for (int s=0; s<SIZE; s++)
     {
-      if (holdingcounter[s])
+      if (m_holdingcounter[s])
       {
-        if (holding[s] == k)
+        if (m_holding[s] == k)
         {
           /// Assignment to slot #1
-          if (iterfounded[s] == false)
-            holdingcounter[s] += 1;
-          iterfounded[s] = true;
-          corr_orderslot[s] = corr_orderslot_ctr++;
-          founded = true;
+          m_holding[s] = k; // explicit put
+          if (m_corr_orderslot[s] == -1)
+            m_holdingcounter[s] += 1;
+          m_corr_orderslot[s] = m_corr_orderslot_ctr++;
+          foundedslot = s;
           break;
         }
       }
-      else if (reserveds[s] && holding[s] == k)
+      else if (m_reserveds[s] && m_holding[s] == k)
       {
         /// Assignment to slot #2
-        holdingcounter[s] = 1;
-        iterfounded[s] = true;
-        corr_orderslot[s] = corr_orderslot_ctr++;
-        founded = true;
+        m_holding[s] = k; // explicit put
+        m_holdingcounter[s] = 1;
+        m_corr_orderslot[s] = m_corr_orderslot_ctr++;
+        foundedslot = s;
         break;
       }
     } //for
     
-    if (founded == false)
+    if (foundedslot != -1)
     {
-      newices[newices_count] = k;
-      corr_ordernewices[newices_count] = corr_orderslot_ctr++;
-      newices_count += 1;
+      if (newice)             *newice = false;
+      if (slot_or_tempnewiceslot)  *slot_or_tempnewiceslot = foundedslot;
+    }
+    else
+    {
+      if (newice)             *newice = true;
+      if (slot_or_tempnewiceslot)  *slot_or_tempnewiceslot = m_newices_start + m_newices_count;
+      
+      m_holding[m_newices_start + m_newices_count] = k;
+      m_corr_ordernewices[m_newices_count] = m_corr_orderslot_ctr++;
+      m_newices_count += 1;
     }
   }
   void    distribute_end()
   {
+    const Key* newices = &m_holding[m_newices_start];
     int n=0;
     int reserved_s=-1;
     for (int s=0; s<SIZE; s++)
-      if (iterfounded[s] == false)
+      if (m_corr_orderslot[s] == -1)
       {
-        holdingcounter[s] = 0;
-        corr_orderslot[s] = -1;
-        if (n < newices_count)
+        m_holdingcounter[s] = 0;
+        if (n < m_newices_count)
         {
-          if (reserveds[s] == false)
+          if (m_reserveds[s] == false)
           {
             /// Assignment to slot #3
-            holding[s] = newices[n];
-            holdingcounter[s] = 1;
-            iterfounded[s] = true;
-            corr_orderslot[s] = corr_ordernewices[n];
+            m_holding[s] = newices[n];
+            m_holdingcounter[s] = 1;
+            m_corr_orderslot[s] = m_corr_ordernewices[n];
             n += 1;
           }
           else 
@@ -124,39 +139,41 @@ public:
         }
       }
     
-    if (n < newices_count && reserved_s != -1)
+    if (n < m_newices_count && reserved_s != -1)
     {
       for (int s=reserved_s; s<SIZE; s++)
-        if (iterfounded[s] == false)
+        if (m_corr_orderslot[s] == -1)
         {
           /// Assignment to slot #4
-          holding[s] = newices[n];
-          holdingcounter[s] = 1;
-          iterfounded[s] = true;
-          corr_orderslot[s] = corr_ordernewices[n];
-          reserveds[s] = false;
+          m_holding[s] = newices[n];
+          m_holdingcounter[s] = 1;
+          m_corr_orderslot[s] = m_corr_ordernewices[n];
+          m_reserveds[s] = false;
           n += 1;
         }
     }
-    newices_count = 0;
+    m_newices_count = 0;
+    m_ondistribution = false;
   }
+  
+  int count_newices() const { return m_newices_count; }
 public:
   bool    tryReserve(const Key& k)
   {
     bool rsvd = false;
     for (int s=0; s<SIZE; s++)
-      if (holdingcounter[s] != 0 && holding[s] == k)    // !=0 is on priority
+      if (m_holdingcounter[s] != 0 && m_holding[s] == k)    // !=0 is on priority
       {
-        reserveds[s] = true;
+        m_reserveds[s] = true;
         rsvd = true;
         break;
       }
     if (!rsvd)
     {
       for (int s=0; s<SIZE; s++)
-        if (holdingcounter[s] == 0 && holding[s] == k)
+        if (m_holdingcounter[s] == 0 && m_holding[s] == k)
         {
-          reserveds[s] = true;
+          m_reserveds[s] = true;
           rsvd = true;
           break;
         }
@@ -168,290 +185,24 @@ public:
     if (slot < 0 || slot >= SIZE)
       return false;
     
-    if (holdingcounter[slot])
+    if (m_holdingcounter[slot])
     {
-      if (holding[slot] == k)
+      if (m_holding[slot] == k)
       {
-        reserveds[slot] = true;
+        m_reserveds[slot] = true;
         return true;
       }
       return false;
     }
     for (int s=0; s<SIZE; s++)
-      if (holdingcounter[s] && holding[s] == k)
+      if (m_holdingcounter[s] && m_holding[s] == k)
         return false;
       
-    holding[slot] = k;
-    reserveds[slot] = true;
+    m_holding[slot] = k;
+    m_reserveds[slot] = true;
     return true;
   }
-  bool    reserved(const Key& k) const { for (int s=0; s<SIZE; s++) if (holding[s] == k) return reserveds[s]; return false; }
+  bool    reserved(const Key& k) const { for (int s=0; s<SIZE; s++) if (m_holding[s] == k) return m_reserveds[s]; return false; }
 };
-
-/*
-  void    distribute_end()
-  {
-    int n=0;
-    int reserved_s=-1;
-    for (int s=0; s<SIZE; s++)
-      if (iterfounded[s] == false)
-      {
-        holdingcounter[s] = 0;
-        if (n < newices_count)
-        {
-          if (reserved[s] == false)
-          {
-            iterfounded[s] = true;
-            holdingcounter[s] = 1;
-            holding[s] = newices[n];
-            n += 1;
-          }
-          else
-            reserved_s = s;
-        }
-      }
-    
-    if (n < newices_count && reserved_s != -1)
-    {
-      for (int s=reserved_s; s<SIZE; s++)
-        if (iterfounded[s] == false)
-        {
-          iterfounded[s] = true;
-          holdingcounter[s] = 1;
-          holding[s] = newices[n];
-          n += 1;
-          if (n >= newices_count)
-            break;
-        }
-    }
-    newices_count = 0;
-  }
-*/
-
-
-#if 0
-
-template <typename Key, int N>
-class BSSlots
-{
-public:
-  enum    { SIZE=N };
-protected:
-  unsigned int  holdingcounter[SIZE];   // 0 - slot is empty, 1+ is occured+counter (1 is new), and for not use special KEY values (aka -1)
-  Key           holding[SIZE];          // comparable, copyable, default constructor
-  bool          iterfounded[SIZE];
-  
-  Key           newices[SIZE];
-  int           newices_count;
-  
-  int           corr_order2slot[SIZE];
-  int           corr_order2slot_size;
-public:
-  BSSlots() { clear(); }
-  
-  int     size() const { return SIZE; }
-  int     count() const { return SIZE; }
-  int     slot_by_key(const Key& k) const 
-  { 
-    for (int s=0; s<SIZE; s++)
-      if (holdingcounter[s] && holding[s] == k) return s; 
-    return -1;
-  }
-  int     slot_by_key(const Key& k, unsigned int* counter) const 
-  { 
-    for (int s=0; s<SIZE; s++)
-      if (holdingcounter[s] && holding[s] == k)
-      {
-        *counter = holdingcounter[s];
-        return s;
-      }
-    *counter = 0;
-    return -1;
-  }
-  int     slot_by_order(int o) const 
-  {
-    if (o < 0 || o >= corr_order2slot_size) return -1;
-    return corr_order2slot[o];
-  }
-  int     slot_by_order(int o, unsigned int* counter) const 
-  { 
-    if (o < 0 || o >= corr_order2slot_size){ *counter = 0; return -1; }
-    *counter = holdingcounter[corr_order2slot[o]];
-    return corr_order2slot[o];
-  }
-public:
-  void    distribute(const Key ks[], int ksfilled)
-  {
-    distribute_begin();
-    for (int k=0; k<ksfilled; k++)
-      distribute_me(ks[k]);
-    distribute_end();
-  }
-  void    clear(){ for (int s=0; s<SIZE; s++) holdingcounter[s] = 0;  newices_count = 0; corr_order2slot_size = 0; }
-
-  void    distribute_begin(){  for (int s=0; s<SIZE; s++)  iterfounded[s] = false; newices_count = 0; corr_order2slot_size = 0; }
-  void    distribute_me(const Key& k)
-  {
-    bool founded = false;
-    int  slot_fast_empty = -1;
-    for (int s=0; s<SIZE; s++)
-    {
-      if (holdingcounter[s])
-      {
-        if (holding[s] == k)
-        {
-          /// Assignment to slot #1
-          holdingcounter[s] += 1;
-          iterfounded[s] = true;
-          if (corr_order2slot_size < SIZE)  corr_order2slot[corr_order2slot_size++] = s;
-          founded = true;
-          break;
-        }
-      }
-      else
-      {
-        if (slot_fast_empty == -1)
-          slot_fast_empty = s;
-      }
-    } //for
-    
-    if (founded == false)
-    {
-      if (slot_fast_empty != -1)
-      {
-        /// Assignment to slot #2
-        holding[slot_fast_empty] = k;
-        holdingcounter[slot_fast_empty] = 1;
-        iterfounded[slot_fast_empty] = true;
-        if (corr_order2slot_size < SIZE)  corr_order2slot[corr_order2slot_size++] = slot_fast_empty;
-      }
-      else if (newices_count < SIZE)
-        newices[newices_count++] = k;
-    }
-  }
-  void    distribute_end()
-  {
-    int n=0;
-    for (int s=0; s<SIZE; s++)
-      if (iterfounded[s] == false)
-      {
-        if (n >= newices_count)
-          holdingcounter[s] = 0;
-        else
-        {
-          /// Assignment to slot #3
-          holding[s] = newices[n];
-          holdingcounter[s] = 1;
-          iterfounded[s] = true;
-          if (corr_order2slot_size < SIZE)  corr_order2slot[corr_order2slot_size++] = s;
-          n += 1;
-        }
-      }
-    newices_count = 0;
-  }
-};
-
-template <typename Key, int N>
-class BSSlots
-{
-public:
-  enum    { SIZE=N };
-private:
-  unsigned int  holdingcounter[SIZE];   // 0 - slot is empty, 1+ is occured+counter (1 is new), and for not use special KEY values (aka -1)
-  Key           holding[SIZE];          // comparable, copyable, default constructor
-  bool          iterfounded[SIZE];
-  
-  Key           newices[SIZE];
-  int           newices_count;
-public:
-  BSSlots() { clear(); }
-  
-  int     size() const { return SIZE; }
-  int     count() const { return SIZE; }
-  int     slot(const Key& k) const 
-  { 
-    for (int s=0; s<SIZE; s++)
-      if (holdingcounter[s] && holding[s] == k) return s; 
-    return -1;
-  }
-  int     slot(const Key& k, unsigned int* counter) const 
-  { 
-    for (int s=0; s<SIZE; s++)
-      if (holdingcounter[s] && holding[s] == k)
-      {
-        *counter = holdingcounter[s];
-        return s;
-      }
-    *counter = 0;
-    return -1;
-  }
-public:
-  void    distribute(const Key ks[], int ksfilled)
-  {
-    distribute_begin();
-    for (int k=0; k<ksfilled; k++)
-      distribute_me(ks[k]);
-    distribute_end();
-  }
-  void    clear(){ for (int s=0; s<SIZE; s++) holdingcounter[s] = 0;  newices_count = 0; }
-
-  void    distribute_begin(){  for (int s=0; s<SIZE; s++)  iterfounded[s] = false; newices_count = 0; }
-  void    distribute_me(const Key& k)
-  {
-    bool founded = false;
-    int  slot_fast_empty = -1;
-    for (int i=0; i<SIZE; i++)
-    {
-      if (holdingcounter[i])
-      {
-        if (holding[i] == k)
-        {
-          holdingcounter[i] += 1;
-          iterfounded[i] = true;
-          founded = true;
-          break;
-        }
-      }
-      else
-      {
-        if (slot_fast_empty == -1)
-          slot_fast_empty = i;
-      }
-    } //for
-    
-    if (founded == false)
-    {
-      if (slot_fast_empty != -1)
-      {
-        holdingcounter[slot_fast_empty] = 1;
-        holding[slot_fast_empty] = k;
-        iterfounded[slot_fast_empty] = true;
-      }
-      else if (newices_count < SIZE)
-        newices[newices_count++] = k;
-    }
-  }
-  void    distribute_end()
-  {
-    int n=0;
-    for (int s=0; s<SIZE; s++)
-      if (iterfounded[s] == false)
-      {
-        if (n < newices_count)
-        {
-          holdingcounter[s] = 1;
-          holding[s] = newices[n];
-          n += 1;
-        }
-        else
-          holdingcounter[s] = 0;
-      }
-    newices_count = 0;
-  }
-};
-
-
-#endif
-
 
 #endif // BSSLOTS_RESERVABLE_H
