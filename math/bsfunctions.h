@@ -1,7 +1,8 @@
 #ifndef BSFUNCTIONS_H
 #define BSFUNCTIONS_H
 
-inline float  ffabs(float v){ return v < 0? -v : v; }
+#include <math.h>
+
 inline float  fclamp(float v, float a, float b){ return v < a? a : v > b? b : v; }
 inline int    fround(float v){ return v >= 0.0f ? int(v + 0.5f) : int(v - float(int(v-1)) + 0.5f) + int(v-1); }
 inline void   framp01(float* varr, int count){ for (int i=0; i<count; i++)  varr[i] = i/float(count-1); }
@@ -119,7 +120,7 @@ inline float  bsf_C1_smile(float x, float startC){ return 1.0f/(1.0f + (1.0f-sta
 
 
 
-inline float  bsf_0C_submissive(float x, float finalC){ return x/(1.0f + (1.0f/finalC - 1.0f)*ffabs(x)); }
+inline float  bsf_0C_submissive(float x, float finalC){ return x/(1.0f + (1.0f/finalC - 1.0f)*fabs(x)); }
 ///  1 |                                                                                     xxxxx
 ///    |                                                                                xxxxxx  ww
 ///    |                                                                          xxxxxx wwwwwww  
@@ -233,7 +234,7 @@ inline float  bsf_CCCC1_bell2(float x, float finalCpow4){ float v = 1.0f/(1.0f +
 /********/
 
 
-inline float  bsf_step(float x, float xpos, float speed=200.0f){ return 0.5f + 0.5f*(x-xpos)*speed/(1.0f + ffabs(x-xpos)*speed); }
+inline float  bsf_step(float x, float xpos, float speed=200.0f){ return 0.5f + 0.5f*(x-xpos)*speed/(1.0f + fabs(x-xpos)*speed); }
 ///  1 |                                                xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ///    |                                              xxx                                         
 ///    |                                             xx                                           
@@ -254,7 +255,7 @@ inline float  bsf_step(float x, float xpos, float speed=200.0f){ return 0.5f + 0
 ///  0 TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT 1
 
 
-inline float  bsf_blocker(float x, float xpos, float speed=200.0f){ return 0.5f + 0.5f*(xpos-x)*speed/(1.0f + ffabs(xpos-x)*speed); }
+inline float  bsf_blocker(float x, float xpos, float speed=200.0f){ return 0.5f + 0.5f*(xpos-x)*speed/(1.0f + fabs(xpos-x)*speed); }
 ///  1 |************                                                                              
 ///    |           *****                                                                          
 ///    |                *                                                                         
@@ -370,7 +371,7 @@ inline float  bsf_interpolator(float x, float coeff){ return x - 2*coeff*(x-1)*x
 
 
 
-inline float  bsf_sigmoid_raisen(float x, float xpos, float ypos, float halfdiap=0.3f, float speed=4.0f){ return ypos + halfdiap*(x-xpos)*speed/(1.0f + ffabs(x-xpos)*speed); }
+inline float  bsf_sigmoid_raisen(float x, float xpos, float ypos, float halfdiap=0.3f, float speed=4.0f){ return ypos + halfdiap*(x-xpos)*speed/(1.0f + fabs(x-xpos)*speed); }
 ///  1 |                                                                                          
 ///    |                                                                                          
 ///    |                                                                                          
@@ -411,7 +412,7 @@ inline float  bsf_sigmoid_raisen(float x, float xpos, float ypos, float halfdiap
 
 
 
-inline float  bsf_sigmoid_raisen_05(float x){ return 0.5f + 2*(x-0.5f)/(1.0f + 2.0f*ffabs(x-0.5f)); }
+inline float  bsf_sigmoid_raisen_05(float x){ return 0.5f + 2*(x-0.5f)/(1.0f + 2.0f*fabs(x-0.5f)); }
 ///  1 |                                                                                xxxxxxxxxx
 ///    |                                                                        xxxxxxxxx         
 ///    |                                                                  xxxxxxx                 
@@ -433,7 +434,7 @@ inline float  bsf_sigmoid_raisen_05(float x){ return 0.5f + 2*(x-0.5f)/(1.0f + 2
 
 
 
-inline float  bsf_sigmoid_raisen_ceiled(float x, float center_ypos){ return center_ypos + 4*(1.0f - center_ypos)*(x-0.5f)/(1.0f + 2.0f*ffabs(x-0.5f)); }
+inline float  bsf_sigmoid_raisen_ceiled(float x, float center_ypos){ return center_ypos + 4*(1.0f - center_ypos)*(x-0.5f)/(1.0f + 2.0f*fabs(x-0.5f)); }
 ///  1 |xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ///    |                                        wwwwwwwwwwwwwwwww+++++++++++++  ooooooooo****     
 ///    |                 wwwwwwwwwwwwwwwwwwwwwwww      ++++++++++         ooooooo  *****          
@@ -455,7 +456,7 @@ inline float  bsf_sigmoid_raisen_ceiled(float x, float center_ypos){ return cent
 
 
 
-inline float  bsf_sigmoid_raisen_floored(float x, float center_ypos){ return center_ypos + 4*center_ypos*(x-0.5f)/(1.0f + 2.0f*ffabs(x-0.5f)); }
+inline float  bsf_sigmoid_raisen_floored(float x, float center_ypos){ return center_ypos + 4*center_ypos*(x-0.5f)/(1.0f + 2.0f*fabs(x-0.5f)); }
 ///  1 |                                            xxww +++                            oooooooooo
 ///    |                                          xxww ++                       ooooooooo         
 ///    |                                         xxww+++                  ooooooo                 
@@ -486,7 +487,7 @@ inline float  bsf_sigmoid_raisen_floored(float x, float center_ypos){ return cen
 
 
 
-inline float  bsf_sigmoid_lessen(float x, float xpos, float ypos, float halfdiap=0.3f, float speed=4.0f){ return ypos + halfdiap*2*(xpos-x)*speed/(1.0f + 2.0f*ffabs(xpos-x)*speed); }
+inline float  bsf_sigmoid_lessen(float x, float xpos, float ypos, float halfdiap=0.3f, float speed=4.0f){ return ypos + halfdiap*2*(xpos-x)*speed/(1.0f + 2.0f*fabs(xpos-x)*speed); }
 ///  1 |                                                                                          
 ///    |                                                                                          
 ///    |                                                                                          
@@ -527,7 +528,7 @@ inline float  bsf_sigmoid_lessen(float x, float xpos, float ypos, float halfdiap
 
 
 
-inline float  bsf_sigmoid_lessen_05(float x){ return 0.5f + 2*(0.5f-x)/(1.0f + 2.0f*ffabs(0.5f-x)); }
+inline float  bsf_sigmoid_lessen_05(float x){ return 0.5f + 2*(0.5f-x)/(1.0f + 2.0f*fabs(0.5f-x)); }
 ///  1 |xxxxxxxxxx                                                                                
 ///    |         xxxxxxxxx                                                                        
 ///    |                 xxxxxxx                                                                  
@@ -549,7 +550,7 @@ inline float  bsf_sigmoid_lessen_05(float x){ return 0.5f + 2*(0.5f-x)/(1.0f + 2
 
 
 
-inline float  bsf_sigmoid_lessen_ceiled(float x, float center_ypos){ return center_ypos + 4*(1.0f - center_ypos)*(0.5f-x)/(1.0f + 2.0f*ffabs(0.5f-x)); }
+inline float  bsf_sigmoid_lessen_ceiled(float x, float center_ypos){ return center_ypos + 4*(1.0f - center_ypos)*(0.5f-x)/(1.0f + 2.0f*fabs(0.5f-x)); }
 ///  1 |xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ///    |     ****ooooooooo  +++++++++++++wwwwwwwwwwwwwwww                                         
 ///    |          *****  ooooooo         ++++++++++      wwwwwwwwwwwwwwwwwwwwwwww                 
@@ -571,7 +572,7 @@ inline float  bsf_sigmoid_lessen_ceiled(float x, float center_ypos){ return cent
 
 
 
-inline float  bsf_sigmoid_lessen_floored(float x, float center_ypos){ return center_ypos + 4*center_ypos*(0.5f-x)/(1.0f + 2.0f*ffabs(0.5f-x)); }
+inline float  bsf_sigmoid_lessen_floored(float x, float center_ypos){ return center_ypos + 4*center_ypos*(0.5f-x)/(1.0f + 2.0f*fabs(0.5f-x)); }
 ///  1 |oooooooooo                            +++ wwxx
 ///    |         ooooooooo                      +++ wwxx
 ///    |                 ooooooo                  +++wwxx

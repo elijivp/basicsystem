@@ -683,7 +683,7 @@ struct  TauSetup
 
 #define TAUI_EDIT_ADD(m_ed, tausetup, ...)          m_ed = new QLineEdit(); \
                                                     m_ed->setAlignment(Qt::AlignRight | Qt::AlignVCenter); \
-                                                    TDEPL_EDIT(_ed, tausetup) \
+                                                    TDEPL_EDIT(m_ed, tausetup) \
                                                     BSADD(m_ed, ##__VA_ARGS__);
 
 #define TAU_EDIT_ADDMAPPED(tausetup, mapper, ...)   { \
