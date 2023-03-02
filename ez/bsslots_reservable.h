@@ -107,10 +107,11 @@ public:
     }
     else
     {
+      int sn = m_newices_start + m_newices_count;
       if (newice)             *newice = true;
-      if (slot_or_tempnewiceslot)  *slot_or_tempnewiceslot = m_newices_start + m_newices_count;
+      if (slot_or_tempnewiceslot)  *slot_or_tempnewiceslot = sn;
       
-      m_holding[m_newices_start + m_newices_count] = k;
+      m_holding[sn] = k;
       m_corr_ordernewices[m_newices_count] = m_corr_orderslot_ctr++;
       m_newices_count += 1;
     }
@@ -119,7 +120,7 @@ public:
   {
     const Key* newices = &m_holding[m_newices_start];
     int n=0;
-    int reserved_s=-1;
+    int r_s=SIZE;
     for (int s=0; s<SIZE; s++)
       if (m_corr_orderslot[s] == -1)
       {
@@ -135,23 +136,59 @@ public:
             n += 1;
           }
           else 
-            reserved_s = s;
+            r_s = s;
         }
       }
     
-    if (n < m_newices_count && reserved_s != -1)
-    {
-      for (int s=reserved_s; s<SIZE; s++)
-        if (m_corr_orderslot[s] == -1)
+    for (int s=r_s; s<SIZE && n < m_newices_count; s++)
+      if (m_corr_orderslot[s] == -1)
+      {
+        /// Assignment to slot #4
+        m_holding[s] = newices[n];
+        m_holdingcounter[s] = 1;
+        m_corr_orderslot[s] = m_corr_ordernewices[n];
+        m_reserveds[s] = false;
+        n += 1;
+      }
+    m_newices_count = 0;
+    m_ondistribution = false;
+  }
+  void    distribute_collapse_end()
+  {
+    const int CSIZE = m_newices_start;
+    int n=0;
+    int s=0;
+    for (; s<CSIZE; s++)
+      if (m_corr_orderslot[s] == -1 && m_reserveds[s] == false)
+      {
+        m_holdingcounter[s] = 0;
+        int ss=s+1;
+        for (; ss<CSIZE; ss++)
+          if (m_corr_orderslot[ss] != -1)
+            break;
+        if (ss < CSIZE)
         {
-          /// Assignment to slot #4
-          m_holding[s] = newices[n];
-          m_holdingcounter[s] = 1;
-          m_corr_orderslot[s] = m_corr_ordernewices[n];
-          m_reserveds[s] = false;
-          n += 1;
+          /// Assignment to slot #3
+          m_holding[s] = m_holding[ss];
+          m_holdingcounter[s] = m_holdingcounter[ss];
+          m_holdingcounter[ss] = 0;
+          m_corr_orderslot[s] = m_corr_orderslot[ss];
+          m_corr_orderslot[ss] = -1;
         }
-    }
+        else
+          break;
+      }
+    
+    for (; s<SIZE && n < m_newices_count; s++)
+      if (m_corr_orderslot[s] == -1)
+      {
+        /// Assignment to slot #4
+        m_holding[s] = m_holding[m_newices_start + n];
+        m_holdingcounter[s] = 1;
+        m_corr_orderslot[s] = m_corr_ordernewices[n];
+        m_reserveds[s] = false;
+        n += 1;
+      }
     m_newices_count = 0;
     m_ondistribution = false;
   }
