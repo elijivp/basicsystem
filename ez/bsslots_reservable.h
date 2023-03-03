@@ -65,7 +65,7 @@ public:
     for (int s=0; s<SIZE; s++)
     { 
       m_corr_orderslot[s] = -1;
-      if (m_holdingcounter[s] != 0 || m_reserveds[s])
+      if (m_holdingcounter[s] != 0 && !m_reserveds[s])
         m_newices_start = s+1;
     }
     m_newices_count = 0;
@@ -179,6 +179,10 @@ public:
           break;
       }
     
+    for (; s<CSIZE; s++)
+      if (m_corr_orderslot[s] == -1 && m_reserveds[s] == false)
+        m_holdingcounter[s] = 0;
+      
     for (; s<SIZE && n < m_newices_count; s++)
       if (m_corr_orderslot[s] == -1)
       {
