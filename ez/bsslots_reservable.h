@@ -65,7 +65,7 @@ public:
     for (int s=0; s<SIZE; s++)
     { 
       m_corr_orderslot[s] = -1;
-      if (m_holdingcounter[s] != 0 && !m_reserveds[s])
+      if (m_holdingcounter[s] != 0 || m_reserveds[s])
         m_newices_start = s+1;
     }
     m_newices_count = 0;
@@ -120,14 +120,13 @@ public:
   {
     const Key* newices = &m_holding[m_newices_start];
     int n=0;
-    int r_s=SIZE;
+//    int r_s=SIZE;
     for (int s=0; s<SIZE; s++)
       if (m_corr_orderslot[s] == -1)
       {
         m_holdingcounter[s] = 0;
-        if (n < m_newices_count)
-        {
-          if (m_reserveds[s] == false)
+        if (m_reserveds[s] == false)
+          if (n < m_newices_count)
           {
             /// Assignment to slot #3
             m_holding[s] = newices[n];
@@ -135,21 +134,19 @@ public:
             m_corr_orderslot[s] = m_corr_ordernewices[n];
             n += 1;
           }
-          else 
-            r_s = s;
-        }
+//      else 
+//        r_s = s;
       }
-    
-    for (int s=r_s; s<SIZE && n < m_newices_count; s++)
-      if (m_corr_orderslot[s] == -1)
-      {
-        /// Assignment to slot #4
-        m_holding[s] = newices[n];
-        m_holdingcounter[s] = 1;
-        m_corr_orderslot[s] = m_corr_ordernewices[n];
-        m_reserveds[s] = false;
-        n += 1;
-      }
+//    for (int s=r_s; s<SIZE && n < m_newices_count; s++)
+//      if (m_corr_orderslot[s] == -1)
+//      {
+//        /// Assignment to slot #4
+//        m_holding[s] = newices[n];
+//        m_holdingcounter[s] = 1;
+//        m_corr_orderslot[s] = m_corr_ordernewices[n];
+//        m_reserveds[s] = false;
+//        n += 1;
+//      }
     m_newices_count = 0;
     m_ondistribution = false;
   }
@@ -159,9 +156,12 @@ public:
     int n=0;
     int s=0;
     for (; s<CSIZE; s++)
-      if (m_corr_orderslot[s] == -1 && m_reserveds[s] == false)
+      if (m_corr_orderslot[s] == -1)
       {
         m_holdingcounter[s] = 0;
+        if (m_reserveds[s])
+          continue;
+        /// peretaskivanie
         int ss=s+1;
         for (; ss<CSIZE; ss++)
           if (m_corr_orderslot[ss] != -1)
@@ -178,11 +178,7 @@ public:
         else
           break;
       }
-    
-    for (; s<CSIZE; s++)
-      if (m_corr_orderslot[s] == -1 && m_reserveds[s] == false)
-        m_holdingcounter[s] = 0;
-      
+          
     for (; s<SIZE && n < m_newices_count; s++)
       if (m_corr_orderslot[s] == -1)
       {
@@ -190,9 +186,14 @@ public:
         m_holding[s] = m_holding[m_newices_start + n];
         m_holdingcounter[s] = 1;
         m_corr_orderslot[s] = m_corr_ordernewices[n];
-        m_reserveds[s] = false;
+//        m_reserveds[s] = false;
         n += 1;
       }
+    
+    for (; s<SIZE; s++)
+      if (m_corr_orderslot[s] == -1)
+        m_holdingcounter[s] = 0;
+    
     m_newices_count = 0;
     m_ondistribution = false;
   }
