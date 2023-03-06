@@ -33,39 +33,39 @@ public:
 };
 
 
-#define   GUARD_S_MEMBERS       guardfullwakecore_t<POW>* master; \
-                                unsigned long   semslave;
+#define   GUARDF_S_MEMBERS        guardfullwakecore_t<POW>* master; \
+                                  unsigned long   semslave;
                                       
-#define   GUARD_S_CONSTRUCTOR   master(pmstr), semslave(0) { master->mtx.lock(); pmstr->lastid++; master->mtx.unlock(); }
+#define   GUARDF_S_CONSTRUCTOR    master(pmstr), semslave(0) { master->mtx.lock(); pmstr->lastid++; master->mtx.unlock(); }
 
 
-#define   GUARD_M_IN_LOCK       guardfullwakecore_t<POW>::mtx.lock();     // grand bit for waitOut, lead bit for self
-#define   GUARD_S_IN_LOCK       master->mtx.lock();
-#define   GUARD_M_IN_UNLOCK     guardfullwakecore_t<POW>::semlent_i2oFlags[guardfullwakecore_t<POW>::semmaster % guardfullwakecore_t<POW>::SDVM] = i2oFlags; \
-                                guardfullwakecore_t<POW>::semmaster++; \
-                                guardfullwakecore_t<POW>::wc.wakeAll(); \
-                                guardfullwakecore_t<POW>::mtx.unlock();
-#define   GUARD_S_IN_UNLOCK     master->semlent_i2oFlags[master->semmaster % master->SDVM] = i2oFlags; \
-                                master->semmaster++; \
-                                master->wc.wakeAll(); \
-                                master->mtx.unlock();
+#define   GUARDF_M_IN_LOCK        guardfullwakecore_t<POW>::mtx.lock();     // grand bit for waitOut, lead bit for self
+#define   GUARDF_S_IN_LOCK        master->mtx.lock();
+#define   GUARDF_M_IN_UNLOCK      guardfullwakecore_t<POW>::semlent_i2oFlags[guardfullwakecore_t<POW>::semmaster % guardfullwakecore_t<POW>::SDVM] = i2oFlags; \
+                                  guardfullwakecore_t<POW>::semmaster++; \
+                                  guardfullwakecore_t<POW>::wc.wakeAll(); \
+                                  guardfullwakecore_t<POW>::mtx.unlock();
+#define   GUARDF_S_IN_UNLOCK      master->semlent_i2oFlags[master->semmaster % master->SDVM] = i2oFlags; \
+                                  master->semmaster++; \
+                                  master->wc.wakeAll(); \
+                                  master->mtx.unlock();
 
-#define   GUARD_M_OUT_LOCK      guardfullwakecore_t<POW>::mtx.lock(); \
-                                while (guardfullwakecore_t<POW>::semslave == guardfullwakecore_t<POW>::semmaster) \
-                                  guardfullwakecore_t<POW>::wc.wait(&(guardfullwakecore_t<POW>::mtx)); \
-                                int rslt = guardfullwakecore_t<POW>::semlent_i2oFlags[guardfullwakecore_t<POW>::semslave  % guardfullwakecore_t<POW>::SDVM]; \
-                                guardfullwakecore_t<POW>::semslave++;
+#define   GUARDF_M_OUT_LOCK       guardfullwakecore_t<POW>::mtx.lock(); \
+                                  while (guardfullwakecore_t<POW>::semslave == guardfullwakecore_t<POW>::semmaster) \
+                                    guardfullwakecore_t<POW>::wc.wait(&(guardfullwakecore_t<POW>::mtx)); \
+                                  int rslt = guardfullwakecore_t<POW>::semlent_i2oFlags[guardfullwakecore_t<POW>::semslave  % guardfullwakecore_t<POW>::SDVM]; \
+                                  guardfullwakecore_t<POW>::semslave++;
 
-#define   GUARD_S_OUT_LOCK      master->mtx.lock(); \
-                                while (semslave == master->semmaster) \
-                                  master->wc.wait(&master->mtx); \
-                                int rslt = master->semlent_i2oFlags[semslave % master->SDVM]; \
-                                semslave++;
+#define   GUARDF_S_OUT_LOCK       master->mtx.lock(); \
+                                  while (semslave == master->semmaster) \
+                                    master->wc.wait(&master->mtx); \
+                                  int rslt = master->semlent_i2oFlags[semslave % master->SDVM]; \
+                                  semslave++;
     
-#define   GUARD_M_OUT_UNLOCK    guardfullwakecore_t<POW>::mtx.unlock();
-#define   GUARD_S_OUT_UNLOCK    master->mtx.unlock();
+#define   GUARDF_M_OUT_UNLOCK     guardfullwakecore_t<POW>::mtx.unlock();
+#define   GUARDF_S_OUT_UNLOCK     master->mtx.unlock();
 
-#define   GUARD_OUT_RETURN      return rslt;
+#define   GUARDF_OUT_RETURN       return rslt;
                             
 
 /**************************************************************************************************************/
@@ -79,20 +79,20 @@ class GuardFullWake_ULUL_Master: public guardfullwakecore_t<POW>
 {
 public:
   void  lockIn(){}
-  void  unlockIn(int i2oFlags){ GUARD_M_IN_LOCK GUARD_M_IN_UNLOCK }
-  int   lockOut(){  GUARD_M_OUT_LOCK  GUARD_M_OUT_UNLOCK  GUARD_OUT_RETURN }
+  void  unlockIn(int i2oFlags){ GUARDF_M_IN_LOCK GUARDF_M_IN_UNLOCK }
+  int   lockOut(){  GUARDF_M_OUT_LOCK  GUARDF_M_OUT_UNLOCK  GUARDF_OUT_RETURN }
   void  unlockOut(){}  
 };
 
 template <int POW>
 class GuardFullWake_ULUL_Slave
 {
-  GUARD_S_MEMBERS
+  GUARDF_S_MEMBERS
 public:
-  GuardFullWake_ULUL_Slave(guardfullwakecore_t<POW>* pmstr): GUARD_S_CONSTRUCTOR
+  GuardFullWake_ULUL_Slave(guardfullwakecore_t<POW>* pmstr): GUARDF_S_CONSTRUCTOR
   void  lockIn(){}
-  void  unlockIn(int i2oFlags){ GUARD_S_IN_LOCK GUARD_S_IN_UNLOCK  }
-  int   lockOut(){  GUARD_S_OUT_LOCK  GUARD_S_OUT_UNLOCK GUARD_OUT_RETURN   }
+  void  unlockIn(int i2oFlags){ GUARDF_S_IN_LOCK GUARDF_S_IN_UNLOCK  }
+  int   lockOut(){  GUARDF_S_OUT_LOCK  GUARDF_S_OUT_UNLOCK GUARDF_OUT_RETURN   }
   void  unlockOut(){}
 };
 
@@ -108,21 +108,21 @@ class GuardFullWake_ULL_Master: public guardfullwakecore_t<POW>
 {
 public:
   void  lockIn(){}
-  void  unlockIn(int i2oFlags){ GUARD_M_IN_LOCK GUARD_M_IN_UNLOCK }
-  int   lockOut(){  GUARD_M_OUT_LOCK  GUARD_OUT_RETURN }
-  void  unlockOut(){  GUARD_M_OUT_UNLOCK  }  
+  void  unlockIn(int i2oFlags){ GUARDF_M_IN_LOCK GUARDF_M_IN_UNLOCK }
+  int   lockOut(){  GUARDF_M_OUT_LOCK  GUARDF_OUT_RETURN }
+  void  unlockOut(){  GUARDF_M_OUT_UNLOCK  }  
 };
 
 template <int POW>
 class GuardFullWake_ULL_Slave
 {
-  GUARD_S_MEMBERS
+  GUARDF_S_MEMBERS
 public:
-  GuardFullWake_ULL_Slave(guardfullwakecore_t<POW>* pmstr): GUARD_S_CONSTRUCTOR
+  GuardFullWake_ULL_Slave(guardfullwakecore_t<POW>* pmstr): GUARDF_S_CONSTRUCTOR
   void  lockIn(){}
-  void  unlockIn(int i2oFlags){ GUARD_S_IN_LOCK GUARD_S_IN_UNLOCK  }
-  int   lockOut(){  GUARD_S_OUT_LOCK GUARD_OUT_RETURN   }
-  void  unlockOut(){  GUARD_S_OUT_UNLOCK  }
+  void  unlockIn(int i2oFlags){ GUARDF_S_IN_LOCK GUARDF_S_IN_UNLOCK  }
+  int   lockOut(){  GUARDF_S_OUT_LOCK GUARDF_OUT_RETURN   }
+  void  unlockOut(){  GUARDF_S_OUT_UNLOCK  }
 };
 
 
@@ -136,21 +136,21 @@ template <int POW>
 class GuardFullWake_LUL_Master: public guardfullwakecore_t<POW>
 {
 public:
-  void  lockIn(){ GUARD_M_IN_LOCK }
-  void  unlockIn(int i2oFlags){ GUARD_M_IN_UNLOCK }
-  int   lockOut(){  GUARD_M_OUT_LOCK GUARD_M_OUT_UNLOCK GUARD_OUT_RETURN }
+  void  lockIn(){ GUARDF_M_IN_LOCK }
+  void  unlockIn(int i2oFlags){ GUARDF_M_IN_UNLOCK }
+  int   lockOut(){  GUARDF_M_OUT_LOCK GUARDF_M_OUT_UNLOCK GUARDF_OUT_RETURN }
   void  unlockOut(){}  
 };
 
 template <int POW>
 class GuardFullWake_LUL_Slave
 {
-  GUARD_S_MEMBERS
+  GUARDF_S_MEMBERS
 public:
-  GuardFullWake_LUL_Slave(guardfullwakecore_t<POW>* pmstr): GUARD_S_CONSTRUCTOR
-  void  lockIn(){ GUARD_S_IN_LOCK }
-  void  unlockIn(int i2oFlags){ GUARD_S_IN_UNLOCK  }
-  int   lockOut(){  GUARD_S_OUT_LOCK GUARD_S_OUT_UNLOCK GUARD_OUT_RETURN   }
+  GuardFullWake_LUL_Slave(guardfullwakecore_t<POW>* pmstr): GUARDF_S_CONSTRUCTOR
+  void  lockIn(){ GUARDF_S_IN_LOCK }
+  void  unlockIn(int i2oFlags){ GUARDF_S_IN_UNLOCK  }
+  int   lockOut(){  GUARDF_S_OUT_LOCK GUARDF_S_OUT_UNLOCK GUARDF_OUT_RETURN   }
   void  unlockOut(){}
 };
 
@@ -166,22 +166,22 @@ template <int POW>
 class GuardFullWake_LL_Master: public guardfullwakecore_t<POW>
 {
 public:
-  void  lockIn(){ GUARD_M_IN_LOCK }
-  void  unlockIn(int i2oFlags){ GUARD_M_IN_UNLOCK }
-  int   lockOut(){  GUARD_M_OUT_LOCK  GUARD_OUT_RETURN }
-  void  unlockOut(){  GUARD_M_OUT_UNLOCK  }  
+  void  lockIn(){ GUARDF_M_IN_LOCK }
+  void  unlockIn(int i2oFlags){ GUARDF_M_IN_UNLOCK }
+  int   lockOut(){  GUARDF_M_OUT_LOCK  GUARDF_OUT_RETURN }
+  void  unlockOut(){  GUARDF_M_OUT_UNLOCK  }  
 };
 
 template <int POW>
 class GuardFullWake_LL_Slave
 {
-  GUARD_S_MEMBERS
+  GUARDF_S_MEMBERS
 public:
-  GuardFullWake_LL_Slave(guardfullwakecore_t<POW>* pmstr): GUARD_S_CONSTRUCTOR
-  void  lockIn(){ GUARD_S_IN_LOCK }
-  void  unlockIn(int i2oFlags){ GUARD_S_IN_UNLOCK  }
-  int   lockOut(){  GUARD_S_OUT_LOCK GUARD_OUT_RETURN   }
-  void  unlockOut(){  GUARD_S_OUT_UNLOCK  }
+  GuardFullWake_LL_Slave(guardfullwakecore_t<POW>* pmstr): GUARDF_S_CONSTRUCTOR
+  void  lockIn(){ GUARDF_S_IN_LOCK }
+  void  unlockIn(int i2oFlags){ GUARDF_S_IN_UNLOCK  }
+  int   lockOut(){  GUARDF_S_OUT_LOCK GUARDF_OUT_RETURN   }
+  void  unlockOut(){  GUARDF_S_OUT_UNLOCK  }
 };
 
 
