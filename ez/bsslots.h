@@ -115,6 +115,9 @@ public:
   }
   
   //  int count_newices() const { return m_newices_count; }   !!  Useless cause of newices applying immediate  !!
+  
+  bool    ondist_notfilled(int s){  return m_corr_orderslot[s] == -1; }
+  bool    ondist_usedbutnotfilled(int s){  return m_holdingcounter[s] != 0 && m_corr_orderslot[s] == -1; }
 };
 
 
