@@ -328,7 +328,7 @@ public:
   QLineEdit* addEditIntegral(const bhbkey_t& key, T value, T* pvalue, int bs_action, int sigidx, QLineEdit *result, bool applysets);
   
   template <class T>
-  QAbstractSlider* addSlider(const bhbkey_t& key, bool horizontal, T value, T* pvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets);
+  QAbstractSlider* addSlider(const bhbkey_t& key, bool horizontal, T value, T* pvalue, T minvalue, T maxvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets);
   template <class T>
   QAbstractSlider* addSlider(const bhbkey_t& key, bool horizontal, T value, T* pvalue, T minvalue, T maxvalue, int precision, int bs_action, int sigidx, QAbstractSlider* result, bool applysets);
   
@@ -931,14 +931,14 @@ QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, unsigned short value, unsigne
 QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, short value, short *pvalue, int bs_action, int sigidx, QLineEdit *result, bool applysets)
 {   return pImpl->addEditIntegral(key, value, pvalue, bs_action, sigidx, result, applysets); }
 
-QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, unsigned int value, unsigned int *pvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets)
-{   return pImpl->addSlider(key, horizontal, value, pvalue, bs_action, sigidx, result, applysets); }
-QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, int value, int *pvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets)
-{   return pImpl->addSlider(key, horizontal, value, pvalue, bs_action, sigidx, result, applysets); }
-QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, unsigned short value, unsigned short* pvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets)
-{   return pImpl->addSlider(key, horizontal, value, pvalue, bs_action, sigidx, result, applysets); }
-QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, short value, short* pvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets)
-{   return pImpl->addSlider(key, horizontal, value, pvalue, bs_action, sigidx, result, applysets); }
+QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, unsigned int value, unsigned int *pvalue, unsigned int minvalue, unsigned int maxvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets)
+{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, bs_action, sigidx, result, applysets); }
+QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, int value, int *pvalue, int minvalue, int maxvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets)
+{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, bs_action, sigidx, result, applysets); }
+QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, unsigned short value, unsigned short* pvalue, unsigned short minvalue, unsigned short maxvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets)
+{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, bs_action, sigidx, result, applysets); }
+QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, short value, short* pvalue, short minvalue, short maxvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets)
+{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, bs_action, sigidx, result, applysets); }
 QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, float value, float* pvalue, float minvalue, float maxvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets, int precision)
 {   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, precision, bs_action, sigidx, result, applysets); }
 QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, double value, double* pvalue, double minvalue, double maxvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets, int precision)
@@ -2101,7 +2101,7 @@ QLineEdit *BSBuilderPrivate::addEditIntegral(const bhbkey_t& key, T value, T* pv
 
 
 template <class T>
-QAbstractSlider* BSBuilderPrivate::addSlider(const bhbkey_t& key, bool horizontal, T value, T* pvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets)
+QAbstractSlider* BSBuilderPrivate::addSlider(const bhbkey_t& key, bool horizontal, T value, T* pvalue, T minvalue, T maxvalue, int bs_action, int sigidx, QAbstractSlider* result, bool applysets)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
@@ -2109,8 +2109,9 @@ QAbstractSlider* BSBuilderPrivate::addSlider(const bhbkey_t& key, bool horizonta
   
   connectHash(key, &value, pvalue, bs_action & BSBuilder::BSE_GOTODEFAULT, bs_action & BSBuilder::BSE_PTRLOCAL);
   
-  if (applysets)
-    result->setRange(0, value < 100? 100 : value);
+  result->setRange(minvalue, maxvalue);
+  if (value < minvalue)       value = minvalue;
+  else if (value > maxvalue)  value = maxvalue;
   result->setValue(value);
   connectActions(key, bs_action, result, sigidx, true, 0);    // version with additiv connects to int_ slot
   return result;

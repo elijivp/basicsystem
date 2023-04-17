@@ -180,10 +180,10 @@ public:
   QLineEdit*        addEdit(const bhbkey_t& key, short value, short *pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QLineEdit* =NULL, bool applysets=true);
   
   /// Slider
-  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, unsigned int value, unsigned int *pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QAbstractSlider* =NULL, bool applysets=true);
-  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, int value, int *pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QAbstractSlider* =NULL, bool applysets=true);
-  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, unsigned short value, unsigned short* pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QAbstractSlider* =NULL, bool applysets=true);
-  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, short value, short* pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QAbstractSlider* =NULL, bool applysets=true);
+  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, unsigned int value, unsigned int *pvalue=NULL, unsigned int minvalue=0, unsigned int maxvalue=100, int bs_action=BSE_NONE, int sigidx=0, QAbstractSlider* =NULL, bool applysets=true);
+  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, int value, int *pvalue=NULL, int minvalue=0, int maxvalue=100, int bs_action=BSE_NONE, int sigidx=0, QAbstractSlider* =NULL, bool applysets=true);
+  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, unsigned short value, unsigned short* pvalue=NULL, unsigned short minvalue=0, unsigned short maxvalue=100, int bs_action=BSE_NONE, int sigidx=0, QAbstractSlider* =NULL, bool applysets=true);
+  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, short value, short* pvalue=NULL, short minvalue=0, short maxvalue=100, int bs_action=BSE_NONE, int sigidx=0, QAbstractSlider* =NULL, bool applysets=true);
   QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, float value, float* pvalue=NULL, float minvalue=0.0f, float maxvalue=1.0f, int bs_action=BSE_NONE, int sigidx=0, QAbstractSlider* =NULL, bool applysets=true, int precision=2);
   QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, double value, double* pvalue=NULL, double minvalue=0.0, double maxvalue=1.0, int bs_action=BSE_NONE, int sigidx=0, QAbstractSlider* =NULL, bool applysets=true, int precision=2);
   
