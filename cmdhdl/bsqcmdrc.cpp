@@ -265,7 +265,7 @@ void	XCommanderC::readyRead()
     char* databuffer;
     m_pReply->innerGetMemory(&databuffer);
     *(int*)databuffer = sizeof(int) + m_dataleft;
-    errcode = m_bstcp.readData(databuffer + sizeof(int), m_dataleft, 0,0);
+    errcode = m_bstcp.readData(databuffer + sizeof(int), m_dataleft, 200, 100);
     if (errcode == PDR_NORMAL)
     {
       m_pReply->innerToOuter(m_codenormal, sizeof(int) + m_dataleft);
