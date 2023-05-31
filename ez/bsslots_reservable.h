@@ -118,7 +118,6 @@ public:
   }
   void    distribute_end()
   {
-    const Key* newices = &m_holding[m_newices_start];
     int n=0;
 //    int r_s=SIZE;
     for (int s=0; s<SIZE; s++)
@@ -129,7 +128,8 @@ public:
           if (n < m_newices_count)
           {
             /// Assignment to slot #3
-            m_holding[s] = newices[n];
+            if (s != m_newices_start + n)
+              m_holding[s] = m_holding[m_newices_start + n];
             m_holdingcounter[s] = 1;
             m_corr_orderslot[s] = m_corr_ordernewices[n];
             n += 1;
@@ -183,7 +183,8 @@ public:
       if (m_corr_orderslot[s] == -1)
       {
         /// Assignment to slot #4
-        m_holding[s] = m_holding[m_newices_start + n];
+        if (s != m_newices_start + n)
+          m_holding[s] = m_holding[m_newices_start + n];
         m_holdingcounter[s] = 1;
         m_corr_orderslot[s] = m_corr_ordernewices[n];
 //        m_reserveds[s] = false;
