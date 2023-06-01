@@ -204,7 +204,7 @@ enum    _BS_LAYTYPE {   _BS_BOXED_LAYOUT, _BS_NONBOXED_LAYOUT, _BS_NOLAYOUT, _BS
 #define BS_STACK_SWITCH(idx)  ((QStackedLayout*)_bs_active)->setCurrentIndex(idx);
 #define BS_STACK_CONNECT_TABBAR(pTabBar)           QObject::connect(pTabBar, SIGNAL(currentChanged(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
 #define BS_STACK_CONNECT_MAPPER(pMapper)           QObject::connect(pMapper, SIGNAL(mapped(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
-#define BS_STACK_CONNECT_BGROUP(pBgroup)           QObject::connect(pBgroup, SIGNAL(buttonPressed(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
+#define BS_STACK_CONNECT_BGROUP(pBgroup)           QObject::connect(pBgroup, SIGNAL(buttonClicked(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
 #define BS_STACK_CONNECT_COMBOBOX(pCombo)           QObject::connect(pCombo, SIGNAL(currentIndexChanged(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
 
 #define BS_START_GROUP(title, layouttype)  _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QGroupBox(title);  { layouttype*   _bs_active = new layouttype();   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
