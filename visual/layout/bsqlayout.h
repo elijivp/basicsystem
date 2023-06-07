@@ -707,6 +707,8 @@ struct  TauSetup
 #define BS_FL_ADD_WW(wdg1, wdg2)                      { _bs_qfl->addRow(wdg1, wdg2); }
 #define BS_FL_END                                   BSLAYOUT->addLayout(_bs_qfl); }
 
+#define BS_FL_DISTANCE(count)                         _bs_qfl->setHorizontalSpacing(count);
+#define BS_FL_SPACING(count)                          _bs_qfl->setVerticalSpacing(count);
 
 
 /***************************************************************************************************************************************************************************/
