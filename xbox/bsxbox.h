@@ -323,31 +323,30 @@ public:
 //////
 
 template <class Guard>
-class XBoxLent: public XBox
+class XBoxTapeImmediate: public XBox
 {
   Guard   m_guard;
   void*   m_buffer;
   size_t  m_sizeundefined;
   
-  int           m_steps;
+  int           stepsCount;
   int           stepIn, stepOut;
   ptrdiff_t*    offsets;
 public:
-  XBoxLent(void* buffer, size_t sizeUndefined, int stepsCount = 10):
-    m_buffer(buffer), m_sizeundefined(sizeUndefined), m_steps(stepsCount), stepIn(0), stepOut(0)
-    {  offsets = new ptrdiff_t[m_steps]; for (int i=0; i<m_steps; i++) offsets[i] = 0;  }
-  ~XBoxLent(){ delete []offsets; }
+  XBoxTapeImmediate(void* buffer, size_t sizeUndefined, int steps = 10):
+    m_buffer(buffer), m_sizeundefined(sizeUndefined), stepsCount(steps), stepIn(0), stepOut(0)
+    {  offsets = new ptrdiff_t[stepsCount]; for (int i=0; i<stepsCount; i++) offsets[i] = 0;  }
+  ~XBoxTapeImmediate(){ delete []offsets; }
   const Guard&  guard() const { return m_guard; }
 public:
   virtual void	innerGetMemory(char** pbuffer){ *pbuffer = (char*)m_buffer + offsets[stepIn]; }
   virtual void	innerToOuter(int i2oFlags, unsigned int preparedSize=0){  
     m_guard.lockIn();
-    if (stepIn + 1 >= m_steps) offsets[stepIn = 0] = 0;
+    if (stepIn + 1 >= stepsCount) offsets[stepIn = 0] = 0;
     else
     {
       offsets[stepIn + 1] = offsets[stepIn] + (preparedSize? preparedSize : m_sizeundefined);
       stepIn++;
-//      Q_ASSERT(stepIn != stepOut);
     }
     m_guard.unlockIn(i2oFlags);
   }
@@ -356,7 +355,7 @@ public:
     if (!wasPreaquired)
       rslt = m_guard.lockOut();
     *pbuffer = (char*)m_buffer + offsets[stepOut];
-    stepOut = stepOut + 1 >= m_steps? 0 : stepOut + 1;
+    stepOut = stepOut + 1 >= stepsCount? 0 : stepOut + 1;
     m_guard.unlockOut();
     return rslt;
   }
@@ -365,11 +364,11 @@ public:
   virtual void	innerAcquire(){}
   virtual void	innerRelease(int i2oFlags){ 
     m_guard.lockIn();
-    if (stepIn + 1 >= m_steps){ offsets[0] = offsets[stepIn]; stepIn = 0; }
+    if (stepIn + 1 >= stepsCount){ offsets[0] = offsets[stepIn]; stepIn = 0; }
     else { offsets[stepIn + 1] = offsets[stepIn]; stepIn++; }
     m_guard.unlockIn(i2oFlags);
   }
-  virtual int   outerAcquire(){ int result = m_guard.lockOut(); stepOut = stepOut + 1 >= m_steps? 0 : stepOut + 1;  return result; }
+  virtual int   outerAcquire(){ int result = m_guard.lockOut(); stepOut = stepOut + 1 >= stepsCount? 0 : stepOut + 1;  return result; }
   virtual void	outerRelease(){ m_guard.unlockOut(); }
 };
 
@@ -378,13 +377,13 @@ public:
 
 
 template <class Guard>
-class XBoxLentI2O: public XBox
+class XBoxTape: public XBox
 {
   Guard   m_guard;
   void*   m_buffer;
   size_t  m_sizeundefined;
   
-  int           m_steps;
+  const int     stepsCount;
   int           stepIn, stepOut;
   struct  offpair_t
   {
@@ -392,23 +391,23 @@ class XBoxLentI2O: public XBox
     ptrdiff_t   offset;
   }*  ofpair;
 public:
-  XBoxLentI2O(void* buffer, size_t sizeUndefined, int stepsCount = 10):
-    m_buffer(buffer), m_sizeundefined(sizeUndefined), m_steps(stepsCount), stepIn(0), stepOut(0)
-    { ofpair = new offpair_t[m_steps];  for (int i=0; i<m_steps; i++) ofpair[i].offset = 0;  }
-  ~XBoxLentI2O(){ delete []ofpair; }
+  XBoxTape(void* buffer, size_t sizeUndefined, int steps = 10):
+    m_buffer(buffer), m_sizeundefined(sizeUndefined), stepsCount(steps), stepIn(0), stepOut(0)
+    { ofpair = new offpair_t[stepsCount];  for (int i=0; i<stepsCount; i++) ofpair[i].offset = 0;  }
+  ~XBoxTape(){ delete []ofpair; }
   const Guard&  guard() const { return m_guard; }
+public:
+  int     late() const { int result = stepIn - stepOut; if (result >= 0) return result;  return result + stepsCount;  }
 public:
   virtual void	innerGetMemory(char** pbuffer){ *pbuffer = (char*)m_buffer + ofpair[stepIn].offset; }
   virtual void	innerToOuter(int i2oFlags, unsigned int preparedSize=0){
     m_guard.lockIn();
     ofpair[stepIn].i2oFlags = i2oFlags;
-    if (stepIn + 1 >= m_steps)  ofpair[stepIn = 0].offset = 0;
+    if (stepIn + 1 >= stepsCount)  ofpair[stepIn = 0].offset = 0;
     else
     {
-      Q_ASSERT(preparedSize <= m_sizeundefined);
       ofpair[stepIn + 1].offset = ofpair[stepIn].offset + (preparedSize? preparedSize : m_sizeundefined);
       stepIn++;
-//      Q_ASSERT(stepIn != stepOut);
     }
     m_guard.unlockIn(ofpair[stepOut].i2oFlags);
   }
@@ -417,7 +416,7 @@ public:
       m_guard.lockOut();
     *pbuffer = (char*)m_buffer + ofpair[stepOut].offset;
     int rslt = ofpair[stepOut].i2oFlags;
-    stepOut = stepOut + 1 >= m_steps? 0 : stepOut + 1;
+    stepOut = stepOut + 1 >= stepsCount? 0 : stepOut + 1;
     m_guard.unlockOut();
     return rslt;
   }
@@ -427,14 +426,14 @@ public:
   virtual void	innerRelease(int i2oFlags){ 
     m_guard.lockIn();
     ofpair[stepIn].i2oFlags = i2oFlags;
-    if (stepIn + 1 >= m_steps){ ofpair[0].offset = ofpair[stepIn].offset; stepIn = 0; }
+    if (stepIn + 1 >= stepsCount){ ofpair[0].offset = ofpair[stepIn].offset; stepIn = 0; }
     else { ofpair[stepIn + 1].offset = ofpair[stepIn].offset; stepIn++; }
     m_guard.unlockIn(ofpair[stepOut].i2oFlags);
   }
   virtual int   outerAcquire(){ 
     m_guard.lockOut();
     int rslt = ofpair[stepOut].i2oFlags;
-    stepOut = stepOut + 1 >= m_steps? 0 : stepOut + 1;
+    stepOut = stepOut + 1 >= stepsCount? 0 : stepOut + 1;
     return rslt;
   }
   virtual void	outerRelease(){ m_guard.unlockOut(); }

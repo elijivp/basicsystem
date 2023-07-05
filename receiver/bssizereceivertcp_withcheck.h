@@ -76,12 +76,10 @@ protected:
     if (*dsize > sizeLimit)
     {
       qDebug()<<"Size failure on port:"<<port<<"....."<<"Limit = "<<sizeLimit<<";  got = "<<*dsize;
-      Q_ASSERT(false);
+      return PDR_SOCKERR_BADINIT;
     }
     else
     {
-//        static int ctr = 0;
-//      qDebug()<<"Success!"<<ctr++<<*dsize - sizeof(SizeType);
     }
     PDR_RESULT rr = m_ctcp.readData(data + sizeof(SizeType), *dsize - sizeof(SizeType), msTimeoutIndata, msTimeoutIndata);
     return rr;
