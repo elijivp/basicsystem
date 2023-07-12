@@ -340,21 +340,37 @@ private:
   friend class BSBuilder;
   Q_DISABLE_COPY(BSBuilderManualUpdater)
 public:
-  void    update(const QVariant&);
+  void            update(const QVariant&);
+  const QVariant& watch() const;
 public slots:
-  void    updateBool(bool value);
-  void    updateInt(int value);
-  void    updateUInt(unsigned int value);
-  void    updateFloat(float value);
-  void    updateUFloat(float value);
-  void    updateDouble(double value);
-  void    updateText(const QString& value);
-  void    updateStrings(const QStringList& value);
-  void    updateBytes(const QByteArray& value);
+  void            updateBool(bool value);
+  void            updateInt(int value);
+  void            updateUInt(unsigned int value);
+  void            updateFloat(float value);
+  void            updateUFloat(float value);
+  void            updateDouble(double value);
+  void            updateText(const QString& value);
+  void            updateStrings(const QStringList& value);
+  void            updateBytes(const QByteArray& value);
   
-  void    updateRect(const QRect& value);
-  void    updatePoint(const QPoint& value);
-  void    updateSize(const QSize& value);
+  void            updateRect(const QRect& value);
+  void            updatePoint(const QPoint& value);
+  void            updateSize(const QSize& value);
+public:
+  bool            watchBool() const;
+  int             watchInt() const;
+  int             watchHex() const;
+  unsigned int    watchUInt() const;
+  float           watchFloat() const;
+  float           watchUFloat() const;
+  double          watchDouble() const;
+  QString         watchText() const;
+  QStringList     watchStrings() const;
+  QByteArray      watchBytes() const;
+  
+  QRect           watchRect() const;
+  QPoint          watchPoint() const;
+  QSize           watchSize() const;
 };
 
 #endif // BSHASHBUILDER_H

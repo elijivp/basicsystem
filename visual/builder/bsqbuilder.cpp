@@ -2372,6 +2372,12 @@ void BSBuilderManualUpdater::update(const QVariant& value)
   }
 }
 
+const QVariant& BSBuilderManualUpdater::watch() const
+{
+  const bhbelem_t& be = pImpl->srswImage[key];
+  return be.data;
+}
+
 void BSBuilderManualUpdater::updateBool(bool value){   update(value);     }
 void BSBuilderManualUpdater::updateInt(int value){   update(value);     }
 void BSBuilderManualUpdater::updateUInt(unsigned int value){   update(value);     }
@@ -2386,3 +2392,18 @@ void BSBuilderManualUpdater::updateRect(const QRect& value){ update(value);  }
 void BSBuilderManualUpdater::updatePoint(const QPoint& value){   update(value);     }
 void BSBuilderManualUpdater::updateSize(const QSize& value){   update(value);     }
 
+
+bool            BSBuilderManualUpdater::watchBool() const { return watch().value<bool>();  }
+int             BSBuilderManualUpdater::watchInt() const { return watch().value<int>();  }
+int             BSBuilderManualUpdater::watchHex() const { return watch().value<int>();  }
+unsigned int    BSBuilderManualUpdater::watchUInt() const { return watch().value<unsigned int>();  }
+float           BSBuilderManualUpdater::watchFloat() const { return watch().value<float>();  }
+float           BSBuilderManualUpdater::watchUFloat() const { return watch().value<float>();  }
+double          BSBuilderManualUpdater::watchDouble() const { return watch().value<double>();  }
+QString         BSBuilderManualUpdater::watchText() const { return watch().value<QString>();  }
+QStringList     BSBuilderManualUpdater::watchStrings() const { return watch().value<QStringList>();  }
+QByteArray      BSBuilderManualUpdater::watchBytes() const { return watch().value<QByteArray>();  }
+
+QRect           BSBuilderManualUpdater::watchRect() const { return watch().value<QRect>();  }
+QPoint          BSBuilderManualUpdater::watchPoint() const { return watch().value<QPoint>();  }
+QSize           BSBuilderManualUpdater::watchSize() const { return watch().value<QSize>();  }
