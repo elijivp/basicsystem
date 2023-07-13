@@ -27,7 +27,9 @@ private:
   bool  m_bFinish;
   bool  to_INS_reinit;
   int   m_nSelfFinishMode;  // NEVER by default
-  unsigned long m_nWaitReinit;
+  
+  unsigned int m_msreinit;
+  unsigned int m_mswaitreinit;
   
   int   m_codenormal;
   int   m_codereinit;
@@ -51,6 +53,7 @@ public:
                         QObject *parent = 0);
   void  setBoxes(XBallOuter* pboxctrl, XBallInner* pboxstate);
   void  setAlignDelay(int delayms){  m_aligndelay = delayms;  }   // -1 - off, 0 - yield, >0 msleep(ms)
+  void  setReinitTimeouts(unsigned int msreinit, unsigned int mswaitreinit=1500){ m_msreinit = msreinit;  m_mswaitreinit = mswaitreinit; }
   void  setSTSreinit(int attemts){  m_STS_attempts = attemts;  }
   void  setINSreinit(bool tf){  to_INS_reinit = tf;  }
   bool  finishedByTerm() const {    return m_bFinish;    }

@@ -27,7 +27,8 @@ private:
   bool  m_bFinish;
   bool  to_INS_reinit;
   int   m_nSelfFinishMode;  // NEVER by default
-  int   m_nWaitReinit;
+  unsigned int m_msReinit;
+  unsigned int m_msWaitReinit;
   int   m_nReinitCode;
   bool  m_bFinBox;
   int   m_nFinBoxCode;
@@ -38,6 +39,7 @@ private:
 public:
   explicit XTransferer(XBufInner* pbox, BSMDDReceiver* pReceiver, bool initfirst=true, int reinitcode=1, 
                        bool finishBox=false, int finishBoxCode=2, QObject *parent = 0);
+  void  setReinitTimeouts(unsigned int msreinit, unsigned int mswaitreinit=1500){ m_msReinit = msreinit;  m_msWaitReinit = mswaitreinit; }
   void  setSTSreinit(int attemts){  m_STS_attempts = attemts;  }
   void  setINSreinit(bool tf){  to_INS_reinit = tf;  }
   bool  finishedByTerm() const {    return m_bFinish;    }

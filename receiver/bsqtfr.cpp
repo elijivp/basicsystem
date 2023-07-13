@@ -7,7 +7,7 @@ XTransferer::XTransferer(XBufInner* pbox, BSMDDReceiver* pReceiver, bool initfir
                          bool finishBox, int finishBoxCode, 
                          QObject *parent): 
   QThread(parent), m_beInitFirst(initfirst), m_bFinish(false), to_INS_reinit(false),
-  m_nSelfFinishMode(SFM_NEVER), m_nWaitReinit(1500), m_nReinitCode(reinitcode),
+  m_nSelfFinishMode(SFM_NEVER), m_msReinit(150), m_msWaitReinit(1500), m_nReinitCode(reinitcode),
   m_bFinBox(finishBox), m_nFinBoxCode(finishBoxCode), m_STS_attempts(-1),
   m_pReceiver(pReceiver), m_pBox(pbox)
 {
@@ -97,11 +97,14 @@ void  XTransferer::run()
       if (errcode == PDR_SOCKERR_NEEDREINIT)
       {
         L2G_("Thread need to be reinitialized.. Starting reinitialization..\n");
+        if (m_msReinit)
+          msleep(m_msReinit);
       }
       else if (errcode == PDR_SOCKERR_NEEDWAITREINIT)
       {
         L2G_("Thread need to be waitreinitialized.. Starting wait and reinitialization..\n");
-        msleep(m_nWaitReinit);
+        if (m_msWaitReinit)
+          msleep(m_msWaitReinit);
       }
       errcode = m_pReceiver->initReceiver(initmode);
       initmode = IM_DEFAULT;
