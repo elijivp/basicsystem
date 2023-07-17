@@ -255,21 +255,23 @@ public:
   bool                      manualUpdate(const bhbkey_t& key, const QVariant& value, bool wdgSet=true); /// write&storeptr&remit; only write in sets if not
   bool                      manualUpdateIfContains(const bhbkey_t& key, const QVariant& value, bool wdgSet=true); /// write&storeptr&remit if contains key; only write in sets if not
   
-  BSBuilderManualUpdater*   createManualUpdater(const bhbkey_t& key, QObject* parent=NULL); /// not safe!!
-  BSBuilderManualUpdater*   createManualUpdaterBool(const bhbkey_t& key, bool value, bool* pvalue, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterInt(const bhbkey_t& key, int value, int* pvalue, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterHex(const bhbkey_t& key, int value, int* pvalue, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterUInt(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterFloat(const bhbkey_t& key, float value, float* pvalue, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterUFloat(const bhbkey_t& key, float value, float* pvalue, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterDouble(const bhbkey_t& key, double value, double* pvalue, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterText(const bhbkey_t& key, const QString& value, QString* pvalue, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterStrings(const bhbkey_t& key, const QStringList& value, QStringList* pvalue, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterBytes(const bhbkey_t& key, const QByteArray& value, QByteArray* pvalue, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdater(const bhbkey_t& key, bool ptrlocal=true, QObject* parent=NULL); /// not safe!!
+  BSBuilderManualUpdater*   createManualUpdaterBool(const bhbkey_t& key, bool value, bool* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterInt(const bhbkey_t& key, int value, int* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterHex(const bhbkey_t& key, int value, int* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterUInt(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterShort(const bhbkey_t& key, short value, short* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterUShort(const bhbkey_t& key, unsigned short value, unsigned short* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterFloat(const bhbkey_t& key, float value, float* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterUFloat(const bhbkey_t& key, float value, float* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterDouble(const bhbkey_t& key, double value, double* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterText(const bhbkey_t& key, const QString& value, QString* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterStrings(const bhbkey_t& key, const QStringList& value, QStringList* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterBytes(const bhbkey_t& key, const QByteArray& value, QByteArray* pvalue, bool ptrlocal=true, QObject* parent=NULL);
   
-  BSBuilderManualUpdater*   createManualUpdaterRect(const bhbkey_t& key, QRect value, QRect* pvalue, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterPoint(const bhbkey_t& key, QPoint value, QPoint* pvalue, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterSize(const bhbkey_t& key, QSize value, QSize* pvalue, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterRect(const bhbkey_t& key, QRect value, QRect* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterPoint(const bhbkey_t& key, QPoint value, QPoint* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   createManualUpdaterSize(const bhbkey_t& key, QSize value, QSize* pvalue, bool ptrlocal=true, QObject* parent=NULL);
 signals:
   ///         sigidx == -1  section
   void  sig_event(int set, bhbkey_t);   // BSE_EVENT
@@ -346,6 +348,8 @@ public slots:
   void            updateBool(bool value);
   void            updateInt(int value);
   void            updateUInt(unsigned int value);
+  void            updateShort(short value);
+  void            updateUShort(unsigned short value);
   void            updateFloat(float value);
   void            updateUFloat(float value);
   void            updateDouble(double value);
@@ -361,6 +365,8 @@ public:
   int             watchInt() const;
   int             watchHex() const;
   unsigned int    watchUInt() const;
+  short           watchShort() const;
+  unsigned short  watchUShort() const;
   float           watchFloat() const;
   float           watchUFloat() const;
   double          watchDouble() const;

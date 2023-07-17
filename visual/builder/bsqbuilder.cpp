@@ -239,7 +239,7 @@ public:
   void    connectHash(const bhbkey_t &key, T* value, T* valueRemote, const T& vdiapMin, const T& vdiapMax, bool dropToDefault, bool ptrIsLocal);
   void    connectHashString(const bhbkey_t &key, char* value, char* valueRemote, int maxlen, bool dropToDefault, bool ptrIsLocal);
   template <class T>
-  void    manupHash(const bhbkey_t &key, const T& valueDef, T* valueWatch);
+  void    manupHash(const bhbkey_t &key, const T& valueDef, T* valueWatch, bool ptrIsLocal);
   template <class T>
   T       watchHash(const bhbkey_t &key, const T& valueDef);
   
@@ -1150,7 +1150,7 @@ bool BSBuilder::manualUpdateIfContains(const bhbkey_t& key, const QVariant& valu
   return manualUpdate(key, value, wdgSet);
 }
 
-BSBuilderManualUpdater*   BSBuilder::createManualUpdater(const bhbkey_t& key, QObject* parent)
+BSBuilderManualUpdater*   BSBuilder::createManualUpdater(const bhbkey_t& key, bool ptrlocal, QObject* parent)
 {
   if (pImpl->srswImage.contains(key) == false)
     return NULL;
@@ -1164,23 +1164,25 @@ BSBuilderManualUpdater*   BSBuilder::createManualUpdater(const bhbkey_t& key, QO
   return result;
 }
 
-#define BSB_RETEMPLATE_CBMU   pImpl->manupHash(key, value, pvalue); \
+#define BSB_RETEMPLATE_CBMU   pImpl->manupHash(key, value, pvalue, ptrlocal); \
   bhbelem_t& be = pImpl->srswImage[key];  be.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER; \
   BSBuilderManualUpdater* result = new BSBuilderManualUpdater(pImpl, key, false, false, parent); return result;
 
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterBool(const bhbkey_t& key, bool value, bool* pvalue, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterInt(const bhbkey_t& key, int value, int* pvalue, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterHex(const bhbkey_t& key, int value, int* pvalue, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterUInt(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterFloat(const bhbkey_t& key, float value, float* pvalue, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterUFloat(const bhbkey_t& key, float value, float* pvalue, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterDouble(const bhbkey_t& key, double value, double* pvalue, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterText(const bhbkey_t& key, const QString& value, QString* pvalue, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterStrings(const bhbkey_t& key, const QStringList& value, QStringList* pvalue, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterBytes(const bhbkey_t& key, const QByteArray& value, QByteArray* pvalue, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterRect(const bhbkey_t& key, QRect value, QRect* pvalue, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterPoint(const bhbkey_t& key, QPoint value, QPoint* pvalue, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterSize(const bhbkey_t& key, QSize value, QSize* pvalue, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterBool(const bhbkey_t& key, bool value, bool* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterInt(const bhbkey_t& key, int value, int* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterHex(const bhbkey_t& key, int value, int* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterUInt(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterShort(const bhbkey_t& key, short value, short* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterUShort(const bhbkey_t& key, unsigned short value, unsigned short* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterFloat(const bhbkey_t& key, float value, float* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterUFloat(const bhbkey_t& key, float value, float* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterDouble(const bhbkey_t& key, double value, double* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterText(const bhbkey_t& key, const QString& value, QString* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterStrings(const bhbkey_t& key, const QStringList& value, QStringList* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterBytes(const bhbkey_t& key, const QByteArray& value, QByteArray* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterRect(const bhbkey_t& key, QRect value, QRect* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterPoint(const bhbkey_t& key, QPoint value, QPoint* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::createManualUpdaterSize(const bhbkey_t& key, QSize value, QSize* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
 
 
 
@@ -1556,7 +1558,7 @@ void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char*
 
 
 template <class T>
-void BSBuilderPrivate::manupHash(const bhbkey_t& key, const T& valueDef, T* valueWatch)
+void BSBuilderPrivate::manupHash(const bhbkey_t& key, const T& valueDef, T* valueWatch, bool ptrIsLocal)
 {
   if (key != bhbkey_emptyvalue<bhbkey_t>())
   {
@@ -1566,6 +1568,9 @@ void BSBuilderPrivate::manupHash(const bhbkey_t& key, const T& valueDef, T* valu
       elem.writedesc = bhbkey_pack(key);
 //      elem.onRemoteWrite = onfillptr_fnarg_t(nullptr, nullptr);
 //      elem.onRemoteRead = onfillvrt_fnarg_t(nullptr, nullptr);
+      
+      elem.ptrupdater_func = fillptr_fn<T>;
+      elem.ptrupdater_address = ptrIsLocal ? nullptr : valueWatch;
       if (valueWatch)  *valueWatch = elem.data.value<T>();
     }
     else
@@ -1580,8 +1585,9 @@ void BSBuilderPrivate::manupHash(const bhbkey_t& key, const T& valueDef, T* valu
       elem.act_remidx = 0;
       elem.restoration_func = nullptr;
       elem.restoration_widget = nullptr;
-      elem.ptrupdater_func = nullptr;
-      elem.ptrupdater_address = nullptr;
+      
+      elem.ptrupdater_func = fillptr_fn<T>;
+      elem.ptrupdater_address = ptrIsLocal ? nullptr : valueWatch;
       
       srswImage.insert(key, elem);
       if (valueWatch)  *valueWatch = valueDef;
@@ -2381,6 +2387,8 @@ const QVariant& BSBuilderManualUpdater::watch() const
 void BSBuilderManualUpdater::updateBool(bool value){   update(value);     }
 void BSBuilderManualUpdater::updateInt(int value){   update(value);     }
 void BSBuilderManualUpdater::updateUInt(unsigned int value){   update(value);     }
+void BSBuilderManualUpdater::updateShort(short value){   update(value);     }
+void BSBuilderManualUpdater::updateUShort(unsigned short value){   update(value);     }
 void BSBuilderManualUpdater::updateFloat(float value){   update(value);     }
 void BSBuilderManualUpdater::updateUFloat(float value){   update(value);     }
 void BSBuilderManualUpdater::updateDouble(double value){   update(value);     }
@@ -2397,6 +2405,8 @@ bool            BSBuilderManualUpdater::watchBool() const { return watch().value
 int             BSBuilderManualUpdater::watchInt() const { return watch().value<int>();  }
 int             BSBuilderManualUpdater::watchHex() const { return watch().value<int>();  }
 unsigned int    BSBuilderManualUpdater::watchUInt() const { return watch().value<unsigned int>();  }
+short           BSBuilderManualUpdater::watchShort() const { return watch().value<short>();  }
+unsigned short  BSBuilderManualUpdater::watchUShort() const { return watch().value<unsigned short>();  }
 float           BSBuilderManualUpdater::watchFloat() const { return watch().value<float>();  }
 float           BSBuilderManualUpdater::watchUFloat() const { return watch().value<float>();  }
 double          BSBuilderManualUpdater::watchDouble() const { return watch().value<double>();  }
