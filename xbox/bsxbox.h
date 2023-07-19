@@ -155,6 +155,38 @@ class XBox: public XBBI, public XBBO {};
 
 
 
+template <class TargetStruct>
+class XOpenInner
+{
+  XBufInner*    in;
+  TargetStruct* ts;
+  int           fc;
+  long          fs;
+public:
+  XOpenInner(XBufInner* inner, int futurecode=0, long futuresize=-1): in(inner), fc(futurecode), fs(futuresize)
+  { char* buffer; in->innerGetMemory(&buffer); ts = (TargetStruct*)buffer; }
+  ~XOpenInner(){ in->innerToOuter(fc, fs == -1? sizeof(TargetStruct) : fs); }
+  TargetStruct* operator->(){ return ts; }
+  const TargetStruct* operator->() const { return ts; }
+  TargetStruct& operator*(){ return *ts; }
+  const TargetStruct& operator*() const { return *ts; }
+};
+template <class TargetStruct>
+class XOpenOuter
+{
+  XBufOuter*    out;
+  TargetStruct* ts;
+public:
+  XOpenOuter(XBufOuter* outer): out(outer) { char* buffer; out->outerGetMemory(&buffer); ts = (TargetStruct*)buffer; }
+  ~XOpenOuter(){ out->outerReleaseMemory(); }
+  TargetStruct* operator->(){ return ts; }
+  const TargetStruct* operator->() const { return ts; }
+  TargetStruct& operator*(){ return *ts; }
+  const TargetStruct& operator*() const { return *ts; }
+};
+
+
+
 template <class Guard>
 class XBox1: public XBox
 {
