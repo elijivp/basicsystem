@@ -48,9 +48,10 @@ public:
   ~BSBuilder();
 public:
   enum BS_WRITEMODE { WRITE_OFF, WRITE_MANUAL, WRITE_IMMEDIATE };
-  void              setSettings(QString fname, QString prefix, QString firstGroup, bool autoread, BS_WRITEMODE, int maxWriteSections=-1);  // own file. if bswritemode == WRITE_OFF, only read is available
-  void              setSettings(QSettings*, QString prefix, QString firstGroup, bool autoread, BS_WRITEMODE, int maxWriteSections=-1);
-  void              setSettings(const BSBuilder* cpy);
+  bool              setSettings(QString fname, QString prefix, QString firstGroup, bool autoread, BS_WRITEMODE, int maxWriteSections=-1);  // own file. if bswritemode == WRITE_OFF, only read is available
+  bool              setSettings(QSettings*, QString prefix, QString firstGroup, bool autoread, BS_WRITEMODE, int maxWriteSections=-1);
+  bool              setSettings(const BSBuilder* cpy);
+  QSettings*        detachSettings();
   
   int               settingsSectionsCount();        // -1 if settings not specified
   int               settingsSectionCurrent() const; // -1 if settings not specified
@@ -58,7 +59,7 @@ public:
   void              settingsSectionsNamesUpdate();
   QStringList       settingsSectionsNames();
 public slots:
-  void              settingsRLoad(int section=-1);  // section -1 means last
+  void              settingsRLoad(int section=-1, bool restorewdgs=true);  // section -1 means last
   bool              settingsWStore();               // -1 if settings not specified
   bool              settingsWStoreNew(QString groupname);  // -1 if settings not specified. Place "" for numerable group name
   void              settingsClear();
@@ -314,17 +315,19 @@ public slots:
   void  detachNotifications();
   void  detachAll();
 private slots:
-  void  locslot_updatedtext(const QString&);
-  void  locslot_updatededit();
-  void  locslot_updatedbool(bool);
-  void  locslot_updatedint(bool);
-  void  locslot_updatedidx(int);
-  void  locslot_updatedidxucx(int);
-  void  locslot_updatedreslider(int);
-  void  locslot_updateddouble(double);
-  void  locslot_splitter(int, int);
+  void  slt_changedtext(const QString&);
+  void  slt_changededit();
+  void  slt_changedbool(bool);
+  void  slt_changedint(bool);
+  void  slt_changedidx(int);
+  void  slt_changedidxucx(int);
+  void  slt_changedreslider(int);
+  void  slt_changeddouble(double);
+  void  slt_changedsplitter(int, int);
 private:
-  void  locfunc_remit(const bhbkey_t &key, bhbelem_t *be, bool massremit=false);
+  void  do_updateView(bhbelem_t *be);
+  void  do_updatePointer(bhbelem_t *be);
+  void  do_updateEmit(const bhbkey_t &key, bhbelem_t *be, bool massremit=false);
 private:
   BSBuilderPrivate*   pImpl;
   Q_DISABLE_COPY(BSBuilder)

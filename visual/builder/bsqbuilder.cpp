@@ -76,6 +76,7 @@ struct bhbelem_t
   
   updatewdg_fn        restoration_func;       // can be null
   QObject*            restoration_widget;     // can be null
+  bool                restoration_locked;
   
   updateptr_fn        ptrupdater_func;
   void*               ptrupdater_address;
@@ -140,7 +141,10 @@ static void updatewdg_btngroup(const QVariant& from, const bhbdataex_t& dex, QOb
 {
   int idchecked = from.toInt() - dex.additiv;
   if (idchecked != ((QButtonGroup*)result)->checkedId())
-    ((QButtonGroup*)result)->button(idchecked)->setChecked(true);
+  {
+//    ((QButtonGroup*)result)->button(idchecked)->setChecked(true);
+    ((QButtonGroup*)result)->button(idchecked)->click();
+  }
 }
 static void updatewdg_spinbox(const QVariant& from, const bhbdataex_t& dex, QObject* result)
 {
@@ -198,7 +202,6 @@ public:
   QStringList                 strCachedSectionPrefs;
 public:
   QSettings*                  fileSets;
-  bool                        bOwnSets;
   int                         setsMode;
   BSBuilder::BS_WRITEMODE     setsModeWrite;
 public:
@@ -366,56 +369,64 @@ BSBuilder::BSBuilder(QObject *parent) : QObject(parent)
 
 BSBuilder::~BSBuilder()
 {
-  if (pImpl->fileSets && pImpl->bOwnSets)    delete pImpl->fileSets;
   delete pImpl;
 }
 
-void BSBuilder::setSettings(QString fname, QString prefix, QString firstGroup, bool autoread, BS_WRITEMODE sm, int maxWriteSections)
+bool BSBuilder::setSettings(QString fname, QString prefix, QString firstGroup, bool autoread, BS_WRITEMODE sm, int maxWriteSections)
 {
-  if (fname.length())
-  {
-    pImpl->fileSets = new QSettings(fname, QSettings::IniFormat);
-    pImpl->bOwnSets = true;
-    pImpl->setsModeWrite = sm;
-    pImpl->maxWrite = maxWriteSections;
-    pImpl->sectionsLoaded = false;
-    pImpl->strSectionPrefix = prefix;
-    if (firstGroup == "")
-      firstGroup = "0";
-    pImpl->strCachedSectionPrefs.append(pImpl->strSectionPrefix + firstGroup + "/");
-    if (autoread) settingsRLoad();
-  }
+  if (fname.isEmpty())
+    return false;
+  return setSettings(new QSettings(fname, QSettings::IniFormat), prefix, firstGroup, autoread, sm, maxWriteSections);
 }
 
-void BSBuilder::setSettings(QSettings *psets, QString prefix, QString firstGroup, bool autoread, BS_WRITEMODE sm, int maxWriteSections)
+bool BSBuilder::setSettings(QSettings *psets, QString prefix, QString firstGroup, bool autoread, BS_WRITEMODE sm, int maxWriteSections)
 {
-  if (psets)
-  {
-    pImpl->fileSets = psets;
-    pImpl->bOwnSets = false;
-    pImpl->setsModeWrite = sm;
-    pImpl->maxWrite = maxWriteSections;
-    pImpl->sectionsLoaded = false;
-    pImpl->strSectionPrefix = prefix;
-    if (firstGroup == "")
-      firstGroup = "0";
-    pImpl->strCachedSectionPrefs.append(pImpl->strSectionPrefix + firstGroup + "/");
-    if (autoread) settingsRLoad();
-  }
+  if (psets == nullptr)
+    return false;
+  if (psets->isWritable() == false)
+    return false;
+  pImpl->fileSets = psets;
+  if (psets->parent() == nullptr)
+    psets->setParent(this);
+  pImpl->setsModeWrite = sm;
+  pImpl->maxWrite = maxWriteSections;
+  pImpl->sectionsLoaded = false;
+  pImpl->strSectionPrefix = prefix;
+//  pImpl->sectionCurrent = 0;
+  pImpl->sectionMaxStored = BSBuilderPrivate::SMS_UNDEFINED;
+  if (firstGroup == "")
+    firstGroup = "0";
+  pImpl->strCachedSectionPrefs.append(pImpl->strSectionPrefix + firstGroup + "/");
+  if (autoread) settingsRLoad();
+  return true;
 }
 
-void BSBuilder::setSettings(const BSBuilder* cpy)
+bool BSBuilder::setSettings(const BSBuilder* cpy)
 {
-  if (cpy->pImpl->fileSets)
+  if (cpy == nullptr)
+    return false;
+  if (cpy->pImpl->fileSets == nullptr)
+    return false;
+  pImpl->fileSets = cpy->pImpl->fileSets;
+  pImpl->setsModeWrite = cpy->pImpl->setsModeWrite;
+  pImpl->maxWrite = cpy->pImpl->maxWrite;
+  pImpl->sectionsLoaded = false;
+  pImpl->strSectionPrefix = cpy->pImpl->strSectionPrefix;
+  pImpl->sectionCurrent = cpy->pImpl->sectionCurrent;
+  pImpl->sectionMaxStored = cpy->pImpl->sectionMaxStored;
+  pImpl->strCachedSectionPrefs.append(cpy->pImpl->strCachedSectionPrefs[0]);
+  return true;
+}
+
+QSettings* BSBuilder::detachSettings()
+{
+  QSettings* result = pImpl->fileSets;
+  if (pImpl->fileSets != nullptr)
   {
-    pImpl->fileSets = cpy->pImpl->fileSets;
-    pImpl->bOwnSets = false;
-    pImpl->setsModeWrite = cpy->pImpl->setsModeWrite;
-    pImpl->maxWrite = cpy->pImpl->maxWrite;
-    pImpl->sectionsLoaded = false;
-    pImpl->strSectionPrefix = cpy->pImpl->strSectionPrefix;
-    pImpl->strCachedSectionPrefs.append(cpy->pImpl->strCachedSectionPrefs[0]);
+    pImpl->fileSets->sync();
+    pImpl->fileSets = nullptr;
   }
+  return result;
 }
 
 bool BSBuilder::settingsWStore()
@@ -553,7 +564,7 @@ QStringList BSBuilder::settingsSectionsNames()
   return result;
 }
 
-void BSBuilder::settingsRLoad(int section)
+void BSBuilder::settingsRLoad(int section, bool restorewdgs)
 {
   if (pImpl->fileSets)
   {
@@ -567,6 +578,8 @@ void BSBuilder::settingsRLoad(int section)
       QStringList childKeys;
       QVariantList childValues;
       
+      pImpl->sectionCurrent = section;
+      
       pImpl->fileSets->beginGroup(pImpl->strCachedSectionPrefs[section]);
       childKeys = pImpl->fileSets->childKeys();
       for (int i=0; i<childKeys.size(); i++)
@@ -576,12 +589,12 @@ void BSBuilder::settingsRLoad(int section)
       for (int i=0; i<childKeys.size(); i++)
       {
         bhbkey_t key = bhbkey_unpack<bhbkey_t>(childKeys[i]);
-        bool doRemit = false;
+        bool updated = false;
         bhbelem_t elem;
         if (pImpl->srswImage.contains(key))
         {
           elem = pImpl->srswImage.value(key);
-          doRemit = true;
+          updated = true;
         }
         else
         {
@@ -594,24 +607,21 @@ void BSBuilder::settingsRLoad(int section)
           
           elem.restoration_func = nullptr;
           elem.restoration_widget = nullptr;
+          elem.restoration_locked = true;
           elem.ptrupdater_func = nullptr;
           elem.ptrupdater_address = nullptr;
         }
         elem.data = childValues[i];
         pImpl->srswImage.insert(key, elem);
-        if (doRemit)
+//        qDebug()<<"Readed: "<<key<<" ["<<pImpl->srswImage.count(key)<<"] "<<elem.data<<";  update = "<<updated<<"        "<<(restorewdgs ? "with update" : "");
+        if (updated)
         {
-          if (elem.restoration_func)
-          {
-            Q_ASSERT(elem.restoration_widget != nullptr);
-            elem.restoration_widget->blockSignals(true);
-            elem.restoration_func(elem.data, elem.dataex, elem.restoration_widget);
-            elem.restoration_widget->blockSignals(false);
-          }
-          locfunc_remit(key, &elem, true);
+          if (restorewdgs)
+            do_updateView(&elem);
+          do_updatePointer(&elem);
+          do_updateEmit(key, &elem, true);
         }
       }
-      pImpl->sectionCurrent = section;
     }
     emit  sectionLoaded(pImpl->sectionCurrent);
     pImpl->sectionsLoaded = true;
@@ -622,14 +632,8 @@ void BSBuilder::settingsClear()
 {
   if (pImpl->fileSets)
   {
-    if (pImpl->bOwnSets)
-      pImpl->fileSets->clear();
-    else
-    {
-      Q_ASSERT(false);
-  //  pImpl->fileSets->beginGroup(prefix);
-  //  pImpl->fileSets->remove();
-    }
+    pImpl->fileSets->clear();
+    
     if (pImpl->strCachedSectionPrefs.count() > 1)
     {
       QString curname = pImpl->strCachedSectionPrefs[pImpl->sectionCurrent];
@@ -1126,19 +1130,16 @@ bool BSBuilder::manualUpdate(const bhbkey_t& key, const QVariant& value, bool wd
 {
   bhbelem_t& be = pImpl->srswImage[key];
   be.data = value;
-  if (wdgSet && be.restoration_func != nullptr)
-  {
-    Q_ASSERT(be.restoration_widget != nullptr);
-    be.restoration_widget->blockSignals(true);
-    be.restoration_func(be.data, be.dataex, be.restoration_widget);
-    be.restoration_widget->blockSignals(false);
-  }
+  if (wdgSet)
+    do_updateView(&be);
   
   if (key != bhbkey_emptyvalue<bhbkey_t>())
   {
     if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
       pImpl->serialize(be);
-    locfunc_remit(key, &be);
+    
+    do_updatePointer(&be);
+    do_updateEmit(key, &be);
   }
   return true;
 }
@@ -1207,6 +1208,7 @@ void BSBuilder::detachWidgets()
     bhbelem_t& elem = pImpl->srswImage[*iter];
     elem.restoration_func = nullptr;
     elem.restoration_widget = nullptr;
+    elem.restoration_locked = true;
   }
 }
 
@@ -1231,6 +1233,7 @@ void BSBuilder::detachAll()
     elem.act_remit = BSE_NONE;
     elem.restoration_func = nullptr;
     elem.restoration_widget = nullptr;
+    elem.restoration_locked = true;
     elem.ptrupdater_func = nullptr;
     elem.ptrupdater_address = nullptr;
   }
@@ -1239,7 +1242,7 @@ void BSBuilder::detachAll()
 
 ////////////////////////////////////////
 
-void BSBuilder::locslot_updatedtext(const QString& text)
+void BSBuilder::slt_changedtext(const QString& text)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
@@ -1248,10 +1251,11 @@ void BSBuilder::locslot_updatedtext(const QString& text)
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
   
-  locfunc_remit(key, &be);
+  do_updatePointer(&be);
+  do_updateEmit(key, &be);
 }
 
-void BSBuilder::locslot_updatededit()
+void BSBuilder::slt_changededit()
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
@@ -1260,10 +1264,11 @@ void BSBuilder::locslot_updatededit()
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
   
-  locfunc_remit(key, &be);
+  do_updatePointer(&be);
+  do_updateEmit(key, &be);
 }
 
-void BSBuilder::locslot_updatedbool(bool checked)
+void BSBuilder::slt_changedbool(bool checked)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
@@ -1272,10 +1277,11 @@ void BSBuilder::locslot_updatedbool(bool checked)
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
   
-  locfunc_remit(key, &be);
+  do_updatePointer(&be);
+  do_updateEmit(key, &be);
 }
 
-void BSBuilder::locslot_updatedint(bool checked)
+void BSBuilder::slt_changedint(bool checked)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
@@ -1284,23 +1290,25 @@ void BSBuilder::locslot_updatedint(bool checked)
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
 
-  locfunc_remit(key, &be);
+  do_updatePointer(&be);
+  do_updateEmit(key, &be);
 }
 
 
-void BSBuilder::locslot_updatedidx(int idx)
+void BSBuilder::slt_changedidx(int idx)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
   be.data = idx + be.dataex.additiv;
-  
+  //qDebug()<<pImpl->strCachedSectionPrefs[pImpl->sectionCurrent]<<"CLICK bg"<<idx<<be.dataex.additiv;
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
 
-  locfunc_remit(key, &be);
+  do_updatePointer(&be);
+  do_updateEmit(key, &be);
 }
 
-void BSBuilder::locslot_updatedidxucx(int idx)
+void BSBuilder::slt_changedidxucx(int idx)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
@@ -1319,10 +1327,11 @@ void BSBuilder::locslot_updatedidxucx(int idx)
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
 
-  locfunc_remit(key, &be);
+  do_updatePointer(&be);
+  do_updateEmit(key, &be);
 }
 
-void BSBuilder::locslot_updatedreslider(int idx)
+void BSBuilder::slt_changedreslider(int idx)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
@@ -1332,10 +1341,11 @@ void BSBuilder::locslot_updatedreslider(int idx)
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
 
-  locfunc_remit(key, &be);
+  do_updatePointer(&be);
+  do_updateEmit(key, &be);
 }
 
-void BSBuilder::locslot_updateddouble(double value)
+void BSBuilder::slt_changeddouble(double value)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
@@ -1344,12 +1354,11 @@ void BSBuilder::locslot_updateddouble(double value)
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
 
-  locfunc_remit(key, &be);
+  do_updatePointer(&be);
+  do_updateEmit(key, &be);
 }
 
-#include <QDebug>
-
-void BSBuilder::locslot_splitter(int /*pos*/, int /*index*/)
+void BSBuilder::slt_changedsplitter(int /*pos*/, int /*index*/)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
@@ -1370,7 +1379,8 @@ void BSBuilder::locslot_splitter(int /*pos*/, int /*index*/)
   }
 }
 
-//void BSBuilder::locslot_updatedscb(int idx)
+
+//void BSBuilder::slt_changedscb(int idx)
 //{
 //  BSUOD_BHB* puod = (BSUOD_BHB*)sender()->userData(12);
 //  bhbelem_t& be = pImpl->srswImage[puod->key];
@@ -1392,11 +1402,25 @@ void BSBuilder::locslot_splitter(int /*pos*/, int /*index*/)
 //  }
 //}
 
-void BSBuilder::locfunc_remit(const bhbkey_t& key, bhbelem_t *be, bool massremit)
+void BSBuilder::do_updateView(bhbelem_t* be)
+{
+  if (be->restoration_func)
+  {
+    Q_ASSERT(be->restoration_widget != nullptr);
+    if (be->restoration_locked)  be->restoration_widget->blockSignals(true);
+    be->restoration_func(be->data, be->dataex, be->restoration_widget);
+    if (be->restoration_locked)  be->restoration_widget->blockSignals(false);
+  }
+}
+
+void BSBuilder::do_updatePointer(bhbelem_t *be)
 {
   if (be->ptrupdater_address)
     be->ptrupdater_func(be->data, be->ptrupdater_address);
+}
 
+void BSBuilder::do_updateEmit(const bhbkey_t &key, bhbelem_t *be, bool massremit)
+{
   if (be->act_remidx < 0)
   {
     if (be->act_remit & BSE_EVENT)         emit sig_event(-be->act_remidx, key);
@@ -1585,6 +1609,7 @@ void BSBuilderPrivate::manupHash(const bhbkey_t& key, const T& valueDef, T* valu
       elem.act_remidx = 0;
       elem.restoration_func = nullptr;
       elem.restoration_widget = nullptr;
+      elem.restoration_locked = true;
       
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueWatch;
@@ -1614,6 +1639,7 @@ void BSBuilderPrivate::connectActionsZero(const bhbkey_t& key)
   elem.act_ignoreSerialize |= bhbelem_t::IGN_NOCARRIER;
   elem.restoration_func = nullptr;
   elem.restoration_widget = nullptr;
+  elem.restoration_locked = true;
 }
 
 template <class T>
@@ -1626,13 +1652,14 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QLineE
   elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
   elem.restoration_func = updatewdg_edit<T>;
   elem.restoration_widget = result;
+  elem.restoration_locked = true;
   
   elem.dataex.cvtFunc = qstr2qvar<T>;
   result->setProperty("bhbkey", QVariant(key));
 #if QT_VERSION >= 0x050000
-  QObject::connect(result, &QLineEdit::editingFinished, pbsb, &BSBuilder::locslot_updatededit);
+  QObject::connect(result, &QLineEdit::editingFinished, pbsb, &BSBuilder::slt_changededit);
 #else
-  QObject::connect(result, SIGNAL(editingFinished()), pbsb, SLOT(locslot_updatededit()));
+  QObject::connect(result, SIGNAL(editingFinished()), pbsb, SLOT(slt_changededit()));
 #endif
 }
 
@@ -1646,14 +1673,15 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QAbstr
   
   elem.dataex.additiv = additiv;
   elem.restoration_widget = result;
+  elem.restoration_locked = true;
   result->setProperty("bhbkey", QVariant(key));
   if (slider_int)
   {
     elem.restoration_func = updatewdg_slider_int;
 #if QT_VERSION >= 0x050000
-    QObject::connect(result, &QAbstractSlider::sliderMoved, pbsb, &BSBuilder::locslot_updatedidx);
+    QObject::connect(result, &QAbstractSlider::sliderMoved, pbsb, &BSBuilder::slt_changedidx);
 #else
-    QObject::connect(result, SIGNAL(sliderMoved(int)), pbsb, SLOT(locslot_updatedidx(int)));
+    QObject::connect(result, SIGNAL(sliderMoved(int)), pbsb, SLOT(slt_changedidx(int)));
 #endif
   }
   else
@@ -1661,9 +1689,9 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QAbstr
     elem.restoration_func = updatewdg_slider_float;
 //    result->setUserData(12, new BSUOD_BHB(key, result->minimum(), result->maximum(), additiv));
 #if QT_VERSION >= 0x050000
-    QObject::connect(result, &QAbstractSlider::sliderMoved, pbsb, &BSBuilder::locslot_updatedreslider);
+    QObject::connect(result, &QAbstractSlider::sliderMoved, pbsb, &BSBuilder::slt_changedreslider);
 #else
-    QObject::connect(result, SIGNAL(sliderMoved(int)), pbsb, SLOT(locslot_updatedreslider(int)));
+    QObject::connect(result, SIGNAL(sliderMoved(int)), pbsb, SLOT(slt_changedreslider(int)));
 #endif
   }
 }
@@ -1679,21 +1707,22 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QAbstr
   
   elem.restoration_func = btnspecs == CA_CLICK? nullptr : btnspecs == CA_CHECKBOOL? updatewdg_abchecked_bool : updatewdg_abchecked_int;
   elem.restoration_widget = result;
+  elem.restoration_locked = true;
   result->setProperty("bhbkey", QVariant(key));
   if (btnspecs == CA_CHECKINT)
   {
 #if QT_VERSION >= 0x050000
-    QObject::connect(result, &QAbstractButton::clicked, pbsb, &BSBuilder::locslot_updatedint);
+    QObject::connect(result, &QAbstractButton::clicked, pbsb, &BSBuilder::slt_changedint);
 #else
-    QObject::connect(result, SIGNAL(clicked(bool)), pbsb, SLOT(locslot_updatedint(bool)));
+    QObject::connect(result, SIGNAL(clicked(bool)), pbsb, SLOT(slt_changedint(bool)));
 #endif
   }
   else
   {
 #if QT_VERSION >= 0x050000
-    QObject::connect(result, &QAbstractButton::clicked, pbsb, &BSBuilder::locslot_updatedbool);
+    QObject::connect(result, &QAbstractButton::clicked, pbsb, &BSBuilder::slt_changedbool);
 #else
-    QObject::connect(result, SIGNAL(clicked(bool)), pbsb, SLOT(locslot_updatedbool(bool)));
+    QObject::connect(result, SIGNAL(clicked(bool)), pbsb, SLOT(slt_changedbool(bool)));
 #endif
   }
 }
@@ -1708,11 +1737,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QSpinB
   
   elem.restoration_func = updatewdg_spinbox;
   elem.restoration_widget = result;
+  elem.restoration_locked = true;
   result->setProperty("bhbkey", QVariant(key));
 #if QT_VERSION >= 0x050000
-  QObject::connect(result, static_cast<void (QSpinBox::*)(int)>(&QSpinBox::valueChanged), pbsb, &BSBuilder::locslot_updatedidx);
+  QObject::connect(result, static_cast<void (QSpinBox::*)(int)>(&QSpinBox::valueChanged), pbsb, &BSBuilder::slt_changedidx);
 #else
-  QObject::connect(result, SIGNAL(valueChanged(int)), pbsb, SLOT(locslot_updatedidx(int)));
+  QObject::connect(result, SIGNAL(valueChanged(int)), pbsb, SLOT(slt_changedidx(int)));
 #endif
 }
 
@@ -1726,11 +1756,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QDoubl
   
   elem.restoration_func = updatewdg_doublespinbox;
   elem.restoration_widget = result;
+  elem.restoration_locked = true;
   result->setProperty("bhbkey", QVariant(key));
 #if QT_VERSION >= 0x050000
-  QObject::connect(result, static_cast<void (QDoubleSpinBox::*)(double)>(&QDoubleSpinBox::valueChanged), pbsb, &BSBuilder::locslot_updateddouble);
+  QObject::connect(result, static_cast<void (QDoubleSpinBox::*)(double)>(&QDoubleSpinBox::valueChanged), pbsb, &BSBuilder::slt_changeddouble);
 #else
-  QObject::connect(result, SIGNAL(valueChanged(double)), pbsb, SLOT(locslot_updateddouble(double)));
+  QObject::connect(result, SIGNAL(valueChanged(double)), pbsb, SLOT(slt_changeddouble(double)));
 #endif
 }
 
@@ -1745,26 +1776,27 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QButto
   elem.dataex.additiv = additiv;
   elem.restoration_func = updatewdg_btngroup;
   elem.restoration_widget = result;
+  elem.restoration_locked = false;
   result->setProperty("bhbkey", QVariant(key));
   
   if (uncheckable == false)
   {
 #if QT_VERSION >= 0x060000
-    QObject::connect(result, &QButtonGroup::idPressed, pbsb, &BSBuilder::locslot_updatedidx);
+    QObject::connect(result, &QButtonGroup::idPressed, pbsb, &BSBuilder::slt_changedidx);
 #elif QT_VERSION >= 0x050000
-    QObject::connect(result, static_cast<void (QButtonGroup::*)(int)>(&QButtonGroup::buttonPressed), pbsb, &BSBuilder::locslot_updatedidx);
+    QObject::connect(result, static_cast<void (QButtonGroup::*)(int)>(&QButtonGroup::buttonPressed), pbsb, &BSBuilder::slt_changedidx);
 #else
-    QObject::connect(result, SIGNAL(buttonPressed(int)), pbsb, SLOT(locslot_updatedidx(int)));
+    QObject::connect(result, SIGNAL(buttonPressed(int)), pbsb, SLOT(slt_changedidx(int)));
 #endif
   }
   else
   {
 #if QT_VERSION >= 0x060000
-    QObject::connect(result, &QButtonGroup::idPressed, pbsb, &BSBuilder::locslot_updatedidxucx);
+    QObject::connect(result, &QButtonGroup::idPressed, pbsb, &BSBuilder::slt_changedidxucx);
 #elif QT_VERSION >= 0x050000
-    QObject::connect(result, static_cast<void (QButtonGroup::*)(int)>(&QButtonGroup::buttonPressed), pbsb, &BSBuilder::locslot_updatedidxucx);
+    QObject::connect(result, static_cast<void (QButtonGroup::*)(int)>(&QButtonGroup::buttonPressed), pbsb, &BSBuilder::slt_changedidxucx);
 #else
-    QObject::connect(result, SIGNAL(buttonPressed(int)), pbsb, SLOT(locslot_updatedidxucx(int)));
+    QObject::connect(result, SIGNAL(buttonPressed(int)), pbsb, SLOT(slt_changedidxucx(int)));
 #endif
   }
 }
@@ -1779,12 +1811,13 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QCombo
   
   elem.restoration_func = updatewdg_combobox;
   elem.restoration_widget = result;
+  elem.restoration_locked = true;
   elem.dataex.additiv = additiv;
   result->setProperty("bhbkey", QVariant(key));
 #if QT_VERSION >= 0x050000
-  QObject::connect(result, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), pbsb, &BSBuilder::locslot_updatedidx);
+  QObject::connect(result, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), pbsb, &BSBuilder::slt_changedidx);
 #else
-  QObject::connect(result, SIGNAL(currentIndexChanged(int)), pbsb, SLOT(locslot_updatedidx(int)));
+  QObject::connect(result, SIGNAL(currentIndexChanged(int)), pbsb, SLOT(slt_changedidx(int)));
 #endif
 }
 
@@ -1798,12 +1831,13 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QTabBa
   
   elem.restoration_func = updatewdg_tabbar;
   elem.restoration_widget = result;
+  elem.restoration_locked = false;
   elem.dataex.additiv = additiv;
   result->setProperty("bhbkey", QVariant(key));
 #if QT_VERSION >= 0x050000
-  QObject::connect(result, &QTabBar::currentChanged, pbsb, &BSBuilder::locslot_updatedidx);
+  QObject::connect(result, &QTabBar::currentChanged, pbsb, &BSBuilder::slt_changedidx);
 #else
-  QObject::connect(result, SIGNAL(currentChanged(int)), pbsb, SLOT(locslot_updatedidx(int)));
+  QObject::connect(result, SIGNAL(currentChanged(int)), pbsb, SLOT(slt_changedidx(int)));
 #endif
 }
 
@@ -1817,12 +1851,13 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QTabWi
   
   elem.restoration_func = updatewdg_tabwidget;
   elem.restoration_widget = result;
+  elem.restoration_locked = false;
   elem.dataex.additiv = additiv;
   result->setProperty("bhbkey", QVariant(key));
 #if QT_VERSION >= 0x050000
-  QObject::connect(result, &QTabWidget::currentChanged, pbsb, &BSBuilder::locslot_updatedidx);
+  QObject::connect(result, &QTabWidget::currentChanged, pbsb, &BSBuilder::slt_changedidx);
 #else
-  QObject::connect(result, SIGNAL(currentChanged(int)), pbsb, SLOT(locslot_updatedidx(int)));
+  QObject::connect(result, SIGNAL(currentChanged(int)), pbsb, SLOT(slt_changedidx(int)));
 #endif
 }
 
@@ -1836,12 +1871,13 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QSplit
   
   elem.restoration_func = updatewdg_splitter;
   elem.restoration_widget = result;
+  elem.restoration_locked = true;
   elem.dataex.splittersize = splitcount;
   result->setProperty("bhbkey", QVariant(key));
 #if QT_VERSION >= 0x050000
-  QObject::connect(result, &QSplitter::splitterMoved, pbsb, &BSBuilder::locslot_splitter);
+  QObject::connect(result, &QSplitter::splitterMoved, pbsb, &BSBuilder::slt_changedsplitter);
 #else
-  QObject::connect(result, SIGNAL(splitterMoved(int, int)), pbsb, SLOT(locslot_splitter(int, int)));
+  QObject::connect(result, SIGNAL(splitterMoved(int, int)), pbsb, SLOT(slt_changedsplitter(int, int)));
 #endif
 }
 
@@ -2365,9 +2401,9 @@ void BSBuilderManualUpdater::update(const QVariant& value)
     if (upWdg && be.restoration_func != nullptr)
     {
       Q_ASSERT(be.restoration_widget != nullptr);
-      be.restoration_widget->blockSignals(true);
+      if (be.restoration_locked)  be.restoration_widget->blockSignals(true);
       be.restoration_func(be.data, be.dataex, be.restoration_widget);
-      be.restoration_widget->blockSignals(false);
+      if (be.restoration_locked)  be.restoration_widget->blockSignals(false);
     }
     if (pImpl->setsModeWrite == BSBuilder::WRITE_IMMEDIATE)
       pImpl->serialize(be);
