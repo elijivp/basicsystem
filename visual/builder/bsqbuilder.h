@@ -35,6 +35,13 @@ class QAbstractSlider;
 class QTabBar;
 class QTabWidget;
 class QSplitter;
+class QxPairsLV;
+class QxPairsS;
+
+//struct reinterpret_pair_ii_t{  int   a,b;         enum { mode=0 };  typedef int first_type; typedef int second_type;  };
+//struct reinterpret_pair_if_t{  int   a; float b;  enum { mode=1 };  typedef int first_type; typedef float second_type;  };
+//struct reinterpret_pair_fi_t{  float a; int b;    enum { mode=2 };  typedef float first_type; typedef int second_type;  };
+//struct reinterpret_pair_ff_t{  float a; float b;  enum { mode=3 };  typedef float first_type; typedef float second_type;  };
 
 struct bhbelem_t;
 class BSBuilderManualUpdater;
@@ -238,6 +245,26 @@ public:
   
   QSplitter*        connectSplitter(QSplitter*, const bhbkey_t& key);
 public:
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLV* =NULL);
+  
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLV* =NULL);
+  
+  QxPairsS*         addPairsS(const bhbkey_t& key, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
+  QxPairsS*         addPairsS(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
+  QxPairsS*         addPairsS(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
+  QxPairsS*         addPairsS(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
+  
+  QxPairsS*         addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
+  QxPairsS*         addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
+  QxPairsS*         addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
+  QxPairsS*         addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
+public:
   bool              watchBool(const bhbkey_t& key, bool value);
   int               watchInt(const bhbkey_t& key, int value);
   int               watchHex(const bhbkey_t& key, int value);
@@ -324,6 +351,11 @@ private slots:
   void  slt_changedreslider(int);
   void  slt_changeddouble(double);
   void  slt_changedsplitter(int, int);
+  
+  void  slt_changedpairs_lv_local(int row);
+  void  slt_changedpairs_lv_global();
+  void  slt_changedpairs_s_local(int row);
+  void  slt_changedpairs_s_global();
 private:
   void  do_updateView(bhbelem_t *be);
   void  do_updatePointer(bhbelem_t *be);

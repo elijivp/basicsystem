@@ -24,6 +24,43 @@
 #include <QDoubleSpinBox>
 #include <stdarg.h>
 
+#include "bswpairs.h"
+
+#define REG_PAIR(metaname, type_1, type_2) \
+    using metaname=QPair<type_1,type_2>; \
+    Q_DECLARE_METATYPE(metaname); \
+    QDataStream& operator<<(QDataStream& out, const metaname& v){ out<<v.first<<v.second; return out; } \
+    QDataStream& operator>>(QDataStream& in, metaname& v){  in >> v.first;  in >> v.second; return in; }
+
+
+REG_PAIR(p_ii_t, int, int)
+REG_PAIR(p_if_t, int, float)
+REG_PAIR(p_fi_t, float, int)
+REG_PAIR(p_ff_t, float, float)
+
+//QDataStream& operator<<(QDataStream& out, const p_ii_t& v){    out << QString("[ %1 %2 ]").arg(v.first).arg(v.second);   return out;   }
+//QDataStream& operator>>(QDataStream& in, p_ii_t& v){  
+//  QChar skip; 
+//  in >> skip;
+//  QString s1,s2; 
+//  in >> s1;
+//  in >> s2;
+//  qDebug()<<s1<<s2;
+//  in >> skip;
+  
+//  v.first = s1.toInt();
+//  v.second = s2.toInt();
+  
+//  return in;
+//}
+
+//// for qDebug logs
+//QDebug operator<<(QDebug debug, const p_ii_t &p)
+//{
+//    debug<<p.first<<", "<<p.second;
+//    return debug;
+//}
+
 //#include <QDebug>
 
 #ifndef BHBKEY_OWNPACK
@@ -57,8 +94,8 @@ union bhbdataex_t
 };
 
 typedef void  (*updateptr_fn)(const QVariant& src, void* dst);
-typedef void  (*fillvrt_fn_t)(const void* src, QVariant* dst);
 typedef void  (*updatewdg_fn)(const QVariant& from, const bhbdataex_t&, QObject* result);
+typedef void  (*updatevar_fn)(const void* src, QVariant* dst);
 
 struct bhbelem_t
 {
@@ -86,10 +123,12 @@ struct bhbelem_t
 Q_DECLARE_TYPEINFO(bhbelem_t, Q_MOVABLE_TYPE);
 
 
+
 template <class T>                     void  fillptr_fn(const QVariant& src, void* dst);
-template <class T>                     void  fillvrt_fn(const void* src, QVariant* dst);
-#define FILLPTR_FN(type, Type)  template <>   void  fillptr_fn<type>(const QVariant& src, void* dst){  *(type*)dst = src.to##Type(); } \
-                                template <>   void  fillvrt_fn<type>(const void* src, QVariant* dst){  *dst = QVariant::fromValue(*(const type*)src); }
+
+
+#define FILLPTR_FN(type, Type)  template <>   void  fillptr_fn<type>(const QVariant& src, void* dst){  *(type*)dst = src.to##Type(); }
+template <>   void  fillptr_fn<char*>(const QVariant& src, void* dst){  strcpy((char*)dst, src.toByteArray().data()); }
 
 FILLPTR_FN(int, Int)
 FILLPTR_FN(unsigned, UInt)
@@ -106,8 +145,135 @@ FILLPTR_FN(QRect, Rect)
 FILLPTR_FN(QPoint, Point)
 FILLPTR_FN(QSize, Size)
 
-template <>   void  fillptr_fn<char*>(const QVariant& src, void* dst){  strcpy((char*)dst, src.toByteArray().data()); }
-template <>   void  fillvrt_fn<char*>(const void* src, QVariant* dst){  dst->setValue(QByteArray((const char*)src)); }
+#define FILLPTR_QVP_FN(type_1, type_2)    template <class T>  void  fillvar_lv_fn(const void* src, QVariant* dst); \
+                                          template <>    void fillvar_lv_fn<QVector<QPair<type_1, type_2>>>(const void* src, QVariant* dst) \
+                                          { \
+                                            const QVector<QPair<type_1, type_2>>* casted_src = (const QVector<QPair<type_1, type_2>>*)src; \
+                                            int count = casted_src->count(); \
+                                            QList<QVariant> list; \
+                                            list.reserve(count); \
+                                            for (int i=0; i<count; i++) \
+                                              list.push_back(paircast_forward_lv((*casted_src)[i].first, (*casted_src)[i].second)); \
+                                            dst->setValue(list); \
+                                          } \
+                                          template <class T>  void  fillptr_lv_fn(const QVariant& src, void* dst); \
+                                          template <>  void  fillptr_lv_fn<QVector<QPair<type_1, type_2>>>(const QVariant& src, void* dst) \
+                                          { \
+                                            QList<QVariant> list = src.toList(); \
+                                            int count = list.count(); \
+                                            QVector<QPair<type_1, type_2>>* casted_dst = (QVector<QPair<type_1, type_2>>*)dst; \
+                                            casted_dst->resize(count); \
+                                            for (int i=0; i<count; i++) \
+                                              paircast_backward_lv(list[i], &(*casted_dst)[i]); \
+                                          } \
+                                          template <class T>  void  fillvar_s_fn(const void* src, QVariant* dst); \
+                                          template <>    void fillvar_s_fn<QVector<QPair<type_1, type_2>>>(const void* src, QVariant* dst) \
+                                          { \
+                                            const QVector<QPair<type_1, type_2>>* casted_src = (const QVector<QPair<type_1, type_2>>*)src; \
+                                            int count = casted_src->count(); \
+                                            QStringList list; \
+                                            list.reserve(count); \
+                                            for (int i=0; i<count; i++) \
+                                              list.push_back(paircast_forward_s((*casted_src)[i].first, (*casted_src)[i].second)); \
+                                            dst->setValue(list); \
+                                          } \
+                                          template <class T>  void  fillptr_s_fn(const QVariant& src, void* dst); \
+                                          template <>  void  fillptr_s_fn<QVector<QPair<type_1, type_2>>>(const QVariant& src, void* dst) \
+                                          { \
+                                            QStringList list = src.toStringList(); \
+                                            int count = list.count(); \
+                                            QVector<QPair<type_1, type_2>>* casted_dst = (QVector<QPair<type_1, type_2>>*)dst; \
+                                            casted_dst->resize(count); \
+                                            for (int i=0; i<count; i++) \
+                                              paircast_backward_s(list[i], &(*casted_dst)[i]);  \
+                                          } \
+
+FILLPTR_QVP_FN(int,int)
+FILLPTR_QVP_FN(int,float)
+FILLPTR_QVP_FN(float,int)
+FILLPTR_QVP_FN(float,float)
+
+
+
+
+//typedef void  (*fill_forward_fn_t)(const void* src, int count, QVariant* dst);
+//typedef void  (*fill_backward_fn_t)(const QVariant& src, void* dst);
+
+//#define FILLPTR_REPP_FN(type_1, type_2)   template <class T>  void  fill_forward_lv_fn(const void* src, int count, QVariant* dst); \
+//                                          template <>    void fill_forward_lv_fn<std::pair<type_1, type_2>>(const void* src, int count, QVariant* dst) \
+//                                          { \
+//                                            QList<QVariant> list; \
+//                                            list.resize(count); \
+//                                            const QVector<QPair<type_1, type_2>>* casted_src = (const QVector<QPair<type_1, type_2>*)src; \
+//                                            for (int i=0; i<count; i++) \
+//                                              list[i] = paircast_forward_lv(casted_src[i].first, casted_src[i].second); \
+//                                            dst->setValue(list); \
+//                                          } \
+//                                          template <class T>  void  fill_backward_lv_fn(const QVariant& src, void* dst); \
+//                                          template <>  void  fill_backward_lv_fn<std::pair<type_1, type_2>>(const QVariant& src, void* dst) \
+//                                          { \
+//                                            QList<QVariant> list = src.toList(); \
+//                                            int count = list.count(); \
+//                                            std::pair<type_1, type_2>* casted_dst = (std::pair<type_1, type_2>*)dst; \
+//                                            for (int i=0; i<count; i++) \
+//                                              paircast_backward_lv(list[i], &casted_dst[i]); \
+//                                          } \
+//                                          template <class T>  void  fill_forward_s_fn(const void* src, int count, QVariant* dst); \
+//                                          template <>    void fill_forward_s_fn<std::pair<type_1, type_2>>(const void* src, int count, QVariant* dst) \
+//                                          { \
+//                                            QStringList list; \
+//                                            list.resize(count); \
+//                                            const QVector<QPair<type_1, type_2>* casted_src = (const QVector<QPair<type_1, type_2>*)src; \
+//                                            for (int i=0; i<count; i++) \
+//                                              list[i] = paircast_forward_s(casted_src[i].first, casted_src[i].second); \
+//                                            dst->setValue(list); \
+//                                          } \
+//                                          template <class T>  void  fill_backward_s_fn(const QVariant& src, void* dst); \
+//                                          template <>  void  fill_backward_s_fn<std::pair<type_1, type_2>>(const QVariant& src, void* dst) \
+//                                          { \
+//                                            QStringList list = src.toStringList(); \
+//                                            int count = list.count(); \
+//                                            std::pair<type_1, type_2>* casted_dst = (std::pair<type_1, type_2>*)dst; \
+//                                            for (int i=0; i<count; i++) \
+//                                              paircast_backward_s(list[i], &casted_dst[i]);  \
+//                                          } \
+
+//FILLPTR_REPP_FN(int,int);
+//FILLPTR_REPP_FN(int,float);
+//FILLPTR_REPP_FN(float,int);
+//FILLPTR_REPP_FN(float,float);
+
+/*
+ * 
+ * template <class T>  void  fillptr_s_fn(const QVariant& src, void* dst); \
+                                          template <>   void  fillptr_s_fn<std::pair<type_1, type_2>*>(const QVariant& src, void* dst) \
+                                          { \
+                                            QStringList list = src.toStringList(); \
+                                            std::pair<type_1, type_2>*  pairs = (std::pair<type_1, type_2>*)dst; \
+                                            for (int i=0; i<list.count(); i++) \
+                                            { \
+                                              paircast_backward_s(list[i], &casted_dst[i]); \
+                                              QPair<type_1, type_2> v(list[i].value<QPair<type_1, type_2>>()); \
+                                              pairs[i].first = v.first; \
+                                              pairs[i].second = v.second; \
+                                            } \
+                                          } \
+                                          
+template <class T>  void  fillptr_lv_fn(const QVariant& src, void* dst); \
+                                          template <>   void  fillptr_lv_fn<std::pair<type_1, type_2>*>(const QVariant& src, void* dst) \
+                                          { \
+                                            QList<QVariant> list = src.toList(); \
+                                            std::pair<type_1, type_2>*  pairs = (std::pair<type_1, type_2>*)dst; \
+                                            for (int i=0; i<list.count(); i++) \
+                                            { \
+                                              QPair<type_1, type_2> v(list[i].value<QPair<type_1, type_2>>()); \
+                                              pairs[i].first = v.first; \
+                                              pairs[i].second = v.second; \
+                                            } \
+                                          } \
+*/
+
+
 
 template <class T>      void   qstr2qvar(const QString& src, QVariant* dst);
 template <class T>      void   updatewdg_edit(const QVariant& src, const bhbdataex_t&, QObject* dst){  ((QLineEdit*)dst)->setText(src.toString()); }
@@ -124,9 +290,18 @@ template <>   void    qstr2qvar<QString>(const QString& src, QVariant* dst){  ds
 
 struct hexfake_t{  int value; };
 template <>   void  qstr2qvar<hexfake_t>(const QString& src, QVariant* dst){  bool good; unsigned int result = src.toUInt(&good, 16); if (good) dst->setValue(result); }
-template <>   void  updatewdg_edit<hexfake_t>(const QVariant& from, const bhbdataex_t&, QObject* result){ ((QLineEdit*)result)->setText(QString("%1X").arg(from.toInt(), 8, 16, QChar('0'))); }
+
+template <>   void  updatewdg_edit<hexfake_t>(const QVariant& from, const bhbdataex_t&, QObject* result)
+{
+  ((QLineEdit*)result)->setText(QString("%1X").arg(from.toInt(), 8, 16, QChar('0')));
+}
+
 template <>   void  qstr2qvar<char*>(const QString& src, QVariant* dst){  dst->setValue(src.toUtf8()); }
-template <>   void  updatewdg_edit<char*>(const QVariant& from, const bhbdataex_t&, QObject* result){ ((QLineEdit*)result)->setText(from.toByteArray().data()); }
+
+template <>   void  updatewdg_edit<char*>(const QVariant& from, const bhbdataex_t&, QObject* result)
+{
+  ((QLineEdit*)result)->setText(from.toByteArray().data());
+}
 
 
 static void updatewdg_abchecked_bool(const QVariant& from, const bhbdataex_t&, QObject* result)
@@ -190,6 +365,15 @@ static void updatewdg_splitter(const QVariant& from, const bhbdataex_t& /*dex*/,
   ((QSplitter*)result)->setSizes(slist);
 }
 
+static void updatewdg_pairs_lv(const QVariant& from, const bhbdataex_t& /*dex*/, QObject* result)
+{
+  ((QxPairsLV*)result)->setPairs(from.toList());
+}
+static void updatewdg_pairs_s(const QVariant& from, const bhbdataex_t& /*dex*/, QObject* result)
+{
+  ((QxPairsS*)result)->setPairs(from.toStringList());
+}
+
 #define FLAGFALSE(flag)  ((flag) == 0)
 
 class BSBuilderPrivate
@@ -240,6 +424,10 @@ public:
   void    connectHash(const bhbkey_t &key, T* value, T* valueRemote, bool dropToDefault, bool ptrIsLocal);
   template <class T>
   void    connectHash(const bhbkey_t &key, T* value, T* valueRemote, const T& vdiapMin, const T& vdiapMax, bool dropToDefault, bool ptrIsLocal);
+  template <class T>
+  void    connectHashPairlist(const bhbkey_t &key, T* value, T* valueRemote, 
+                              updatevar_fn upvar_fn, updateptr_fn upptr_fn, bool dropToDefault, bool ptrIsLocal);
+  
   void    connectHashString(const bhbkey_t &key, char* value, char* valueRemote, int maxlen, bool dropToDefault, bool ptrIsLocal);
   template <class T>
   void    manupHash(const bhbkey_t &key, const T& valueDef, T* valueWatch, bool ptrIsLocal);
@@ -260,6 +448,9 @@ public:
   void    connectActions(const bhbkey_t &key, int bs_action, QTabBar* result, int group, int additiv=0);
   void    connectActions(const bhbkey_t &key, int bs_action, QTabWidget* result, int group, int additiv=0);
   void    connectActions(const bhbkey_t &key, int bs_action, QSplitter* result, int splitcount=0);
+  
+  void    connectActions(const bhbkey_t &key, int bs_action, QxPairsLV* result, int group);
+  void    connectActions(const bhbkey_t &key, int bs_action, QxPairsS* result, int group);
 public:
   void    serialize(const bhbelem_t& bhb)
   {
@@ -357,6 +548,13 @@ public:
   QButtonGroup* addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int bs_action, int sigidx, QButtonGroup *result);
   template <class T>
   QButtonGroup* addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int bs_action, int sigidx, QButtonGroup *result);
+  
+  template <typename T1, typename T2, class R>
+  R* addPairs(const bhbkey_t& key, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, 
+                                QVector<QPair<T1, T2>>* pvalue, int bs_action, int sigidx, R *result);
+  template <typename T1, typename T2, class R>
+  R* addPairs(const bhbkey_t& key, int mincount, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, 
+                                QVector<QPair<T1, T2>> value, QVector<QPair<T1, T2>>* pvalue, int bs_action, int sigidx, R *result);
 };
 
 
@@ -1107,6 +1305,43 @@ QSplitter* BSBuilder::connectSplitter(QSplitter* result, const bhbkey_t& key)
   return result;
 }
 
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
+
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
+
+QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
+{   return (QxPairsS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
+QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
+{   return (QxPairsS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
+QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
+{   return (QxPairsS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
+QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
+{   return (QxPairsS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
+
+QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
+{   return (QxPairsS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
+QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
+{   return (QxPairsS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
+QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
+{   return (QxPairsS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
+QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
+{   return (QxPairsS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
+
+
 //////////////////////////////////////////////////////////////
 
 bool BSBuilder::watchBool(const bhbkey_t& key, bool value){ return pImpl->watchHash(key, value); }
@@ -1379,6 +1614,59 @@ void BSBuilder::slt_changedsplitter(int /*pos*/, int /*index*/)
   }
 }
 
+void BSBuilder::slt_changedpairs_lv_local(int row)
+{
+  const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
+  bhbelem_t& be = pImpl->srswImage[key];
+  be.data = ((QxPairsLV*)sender())->pairs();
+  if (key != bhbkey_emptyvalue<bhbkey_t>())
+  {
+    if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
+      pImpl->serialize(be);
+//    locfunc_remit(puod->key, &be);
+  }
+}
+
+void BSBuilder::slt_changedpairs_lv_global()
+{
+  const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
+  bhbelem_t& be = pImpl->srswImage[key];
+  be.data = ((QxPairsLV*)sender())->pairs();
+  
+  if (key != bhbkey_emptyvalue<bhbkey_t>())
+  {
+    if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
+      pImpl->serialize(be);
+//    locfunc_remit(puod->key, &be);
+  }
+}
+
+void BSBuilder::slt_changedpairs_s_local(int row)
+{
+  const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
+  bhbelem_t& be = pImpl->srswImage[key];
+  be.data = ((QxPairsS*)sender())->pairs();
+  if (key != bhbkey_emptyvalue<bhbkey_t>())
+  {
+    if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
+      pImpl->serialize(be);
+//    locfunc_remit(puod->key, &be);
+  }
+}
+
+void BSBuilder::slt_changedpairs_s_global()
+{
+  const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
+  bhbelem_t& be = pImpl->srswImage[key];
+  be.data = ((QxPairsS*)sender())->pairs();
+  
+  if (key != bhbkey_emptyvalue<bhbkey_t>())
+  {
+    if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
+      pImpl->serialize(be);
+//    locfunc_remit(puod->key, &be);
+  }
+}
 
 //void BSBuilder::slt_changedscb(int idx)
 //{
@@ -1547,6 +1835,48 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
   
   if (valueRemote != nullptr)
     *valueRemote = *value;
+}
+
+template <class T>
+void BSBuilderPrivate::connectHashPairlist(const bhbkey_t& key, T* value, T* valueRemote, 
+                                            updatevar_fn upvar_fn, 
+                                            updateptr_fn upptr_fn, bool dropToDefault, bool ptrIsLocal)
+{ 
+  if (key != bhbkey_emptyvalue<bhbkey_t>())
+  {
+    if (srswImage.contains(key))
+    {
+      bhbelem_t& elem = srswImage[key];
+      elem.writedesc = bhbkey_pack(key);
+//      elem.ptrupdater_func = upptr_fn;//fillptr_fn<T*>;
+      elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
+      
+      if (dropToDefault)
+        upvar_fn(value, &elem.data);
+      else
+        upptr_fn(elem.data, value);
+      if (valueRemote != nullptr)
+        *valueRemote = *value;
+    }
+    else
+    {
+//      Q_ASSERT(vdiapMin <= *value && *value < vdiapMax);
+      bhbelem_t elem;
+      elem.writedesc = bhbkey_pack(key);
+      upvar_fn(value, &elem.data);
+      memset(&elem.dataex, 0, sizeof(bhbdataex_t));
+      elem.ptrupdater_func = upptr_fn; //fillptr_fn<T*>;
+      elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
+      elem.act_ignoreSerialize = bhbelem_t::IGN_NOCARRIER;
+      
+      if (valueRemote != nullptr)
+        *valueRemote = *value;
+//      if (valueRemote != nullptr)
+//        fillptr_fn<T*>(elem.data, valueRemote);
+      
+      srswImage.insert(key, elem);
+    }
+  }
 }
 
 void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char* valueRemote, int maxlen, bool dropToDefault, bool ptrIsLocal)
@@ -1878,6 +2208,48 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QSplit
   QObject::connect(result, &QSplitter::splitterMoved, pbsb, &BSBuilder::slt_changedsplitter);
 #else
   QObject::connect(result, SIGNAL(splitterMoved(int, int)), pbsb, SLOT(slt_changedsplitter(int, int)));
+#endif
+}
+
+void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxPairsLV* result, int group)
+{
+  bhbelem_t& elem = srswImage[key];
+  elem.act_conseqidx = counterConseq++;
+  elem.act_remit = bs_action;
+  elem.act_remidx = group;
+  elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  
+  elem.restoration_func = updatewdg_pairs_lv;
+  elem.restoration_widget = result;
+  elem.restoration_locked = false;
+  result->setProperty("bhbkey", QVariant(key));
+#if QT_VERSION >= 0x050000
+  QObject::connect(result, &QxPairsLV::localChanged, pbsb, &BSBuilder::slt_changedpairs_lv_local);
+  QObject::connect(result, &QxPairsLV::globalChanged, pbsb, &BSBuilder::slt_changedpairs_lv_global);
+#else
+  QObject::connect(result, SIGNAL(localChanged(int)), pbsb, SLOT(slt_changedpairs_lv_local(int)));
+  QObject::connect(result, SIGNAL(globalChanged()), pbsb, SLOT(slt_changedpairs_lv_global()));
+#endif
+}
+
+void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxPairsS* result, int group)
+{
+  bhbelem_t& elem = srswImage[key];
+  elem.act_conseqidx = counterConseq++;
+  elem.act_remit = bs_action;
+  elem.act_remidx = group;
+  elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  
+  elem.restoration_func = updatewdg_pairs_s;
+  elem.restoration_widget = result;
+  elem.restoration_locked = false;
+  result->setProperty("bhbkey", QVariant(key));
+#if QT_VERSION >= 0x050000
+  QObject::connect(result, &QxPairsLV::localChanged, pbsb, &BSBuilder::slt_changedpairs_s_local);
+  QObject::connect(result, &QxPairsLV::globalChanged, pbsb, &BSBuilder::slt_changedpairs_s_global);
+#else
+  QObject::connect(result, SIGNAL(localChanged(int)), pbsb, SLOT(slt_changedpairs_s_local(int)));
+  QObject::connect(result, SIGNAL(globalChanged()), pbsb, SLOT(slt_changedpairs_s_global()));
 #endif
 }
 
@@ -2377,6 +2749,63 @@ QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, 
     if ((int)value - startsfrom > 0)
     result->button((int)value - startsfrom - 1)->setChecked(true);
   connectActions(key, bs_action, result, sigidx, startsfrom, true);
+  return result;
+}
+
+
+//template <typename T> class PairTypeTraits;
+//template <> class PairTypeTraits<std::pair<int, int>> { public: enum { corresponding_mode = PM_II }; };
+//template <> class PairTypeTraits<std::pair<int, float>> { public: enum { corresponding_mode = PM_IF }; };
+//template <> class PairTypeTraits<std::pair<float, int>>{ public: enum { corresponding_mode = PM_FI }; };
+//template <> class PairTypeTraits<std::pair<float, float>>{ public: enum { corresponding_mode = PM_FF }; };
+//template <typename T> class PairClassTraits;
+//template <> class PairClassTraits<QxPairsLV> { public: 
+//                                               template <typename T> static fill_forward_fn_t get_fffn(){ return fill_forward_lv_fn<T>; } 
+//                                               template <typename T> static fill_backward_fn_t get_fbfn(){ return fill_backward_lv_fn<T>; } 
+//};
+//template <> class PairClassTraits<QxPairsS>  { public: 
+//                                               template <typename T> static fill_forward_fn_t get_fffn(){ return fill_forward_s_fn<T>; } 
+//                                               template <typename T> static fill_backward_fn_t get_fbfn(){ return fill_backward_s_fn<T>; } 
+//};
+
+template <typename T> class PairClassTraits;
+template <> class PairClassTraits<QxPairsLV> { public:
+                                               template <typename TX> static updatevar_fn get_updatevar_fn(){ return fillvar_lv_fn<TX>; } 
+                                               template <typename TX> static updateptr_fn get_updateptr_fn(){ return fillptr_lv_fn<TX>; } 
+};
+template <> class PairClassTraits<QxPairsS> { public:
+                                               template <typename TX> static updatevar_fn get_updatevar_fn(){ return fillvar_s_fn<TX>; } 
+                                               template <typename TX> static updateptr_fn get_updateptr_fn(){ return fillptr_s_fn<TX>; } 
+};
+
+template<typename T1, typename T2, class R>
+R* BSBuilderPrivate::addPairs(const bhbkey_t& key, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, QVector<QPair<T1, T2>>* pvalue, int bs_action, int sigidx, R* result)
+{
+  if (result == NULL)
+    result = new R(min1, max1, min2, max2, 0, maxcount);
+  
+  QVector<QPair<T1, T2>>  value;
+  connectHashPairlist(key, &value, pvalue, 
+                      PairClassTraits<R>::template get_updatevar_fn<QVector<QPair<T1,T2>>>(), 
+                      PairClassTraits<R>::template get_updateptr_fn<QVector<QPair<T1,T2>>>(), 
+                      bs_action & BSBuilder::BSE_GOTODEFAULT, bs_action & BSBuilder::BSE_PTRLOCAL);
+  result->setPairs(value.size(), value.data());
+  connectActions(key, bs_action, result, sigidx);
+  return result;
+}
+
+template<typename T1, typename T2, class R>
+R* BSBuilderPrivate::addPairs(const bhbkey_t& key, int mincount, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, QVector<QPair<T1, T2>> value, QVector<QPair<T1, T2>>* pvalue, int bs_action, int sigidx, R* result)
+{
+  if (result == NULL)
+    result = new R(min1, max1, min2, max2, mincount, maxcount);
+  
+  connectHashPairlist(key, &value, pvalue, 
+                      PairClassTraits<R>::template get_updatevar_fn<QVector<QPair<T1,T2>>>(), 
+                      PairClassTraits<R>::template get_updateptr_fn<QVector<QPair<T1,T2>>>(), 
+                      bs_action & BSBuilder::BSE_GOTODEFAULT, bs_action & BSBuilder::BSE_PTRLOCAL);
+  result->setPairs(value.size(), value.data());
+  connectActions(key, bs_action, result, sigidx);
   return result;
 }
 

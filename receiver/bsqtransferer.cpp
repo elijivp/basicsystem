@@ -139,7 +139,7 @@ void		BSTTransferer::run()
         L2G_("Thread need to be waitreinitialized.. Starting wait and reinitialization..\n");
         msleep(m_nWaitReinit);
       }
-      errcode = m_pReceiver->initReceiver(forcedInit);
+      errcode = m_pReceiver->initReceiver(forcedInit ? IM_FORCED : IM_DEFAULT);
       forcedInit = true;
       bSelfFinish = errcode == PDR_SOCKERR_BADINIT;
     }
