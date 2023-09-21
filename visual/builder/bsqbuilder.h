@@ -36,7 +36,7 @@ class QTabBar;
 class QTabWidget;
 class QSplitter;
 class QxPairsLV;
-class QxPairsS;
+class QxPairsLS;
 
 //struct reinterpret_pair_ii_t{  int   a,b;         enum { mode=0 };  typedef int first_type; typedef int second_type;  };
 //struct reinterpret_pair_if_t{  int   a; float b;  enum { mode=1 };  typedef int first_type; typedef float second_type;  };
@@ -55,21 +55,28 @@ public:
   ~BSBuilder();
 public:
   enum BS_WRITEMODE { WRITE_OFF, WRITE_MANUAL, WRITE_IMMEDIATE };
-  bool              setSettings(QString fname, QString prefix, QString firstGroup, bool autoread, BS_WRITEMODE, int maxWriteSections=-1);  // own file. if bswritemode == WRITE_OFF, only read is available
-  bool              setSettings(QSettings*, QString prefix, QString firstGroup, bool autoread, BS_WRITEMODE, int maxWriteSections=-1);
-  bool              setSettings(const BSBuilder* cpy);
+  enum  { READ_LAST=-1  };
+  bool              setSettings(QString fname, QString prefix, QString firstGroup, BS_WRITEMODE, int section_to_read=READ_LAST, bool directwrite=false);  // own file. if bswritemode == WRITE_OFF, only read is available
+  bool              setSettingsNoLoad(QString fname, QString prefix, QString firstGroup, BS_WRITEMODE, bool directwrite=false);  // own file. if bswritemode == WRITE_OFF, only read is available
+  bool              setSettings(QSettings*, QString prefix, QString firstGroup, BS_WRITEMODE, int section_to_read=READ_LAST, bool directwrite=false);
+  bool              setSettingsNoLoad(QSettings*, QString prefix, QString firstGroup, BS_WRITEMODE, bool directwrite=false);
+//  bool              setSettings(const BSBuilder* cpy, bool autoread, BS_WRITEMODE, bool directwrite=false);
   QSettings*        detachSettings();
   
-  int               settingsSectionsCount();        // -1 if settings not specified
+  int               settingsSectionsCount() const;        // -1 if settings not specified
   int               settingsSectionCurrent() const; // -1 if settings not specified
   const QString&    settingsSectionPrefix() const;
-  void              settingsSectionsNamesUpdate();
+  void              settingsSectionsReview();
   QStringList       settingsSectionsNames();
+  int               settingsSectionIndex(QString groupname);  //  -1 if not found
 public slots:
-  void              settingsRLoad(int section=-1, bool restorewdgs=true);  // section -1 means last
+  bool              settingsLoadLast(bool restorewdgs=true);
+  bool              settingsLoad(QString groupname, bool restorewdgs=true);
+  bool              settingsLoad(int section_index, bool restorewdgs=true);
   bool              settingsWStore();               // -1 if settings not specified
-  bool              settingsWStoreNew(QString groupname);  // -1 if settings not specified. Place "" for numerable group name
-  void              settingsClear();
+  bool              settingsWStoreNew(QString groupname);  // Place "" for numerable group name
+//  int               settingsDelete(int section);    // returns current section
+  void              settingsClearAll();
 public:
   QString           settingsRepresent(int section);
   QStringList       settingsRepresent();
@@ -244,7 +251,7 @@ public:
   QTabWidget*       connectTabWidget(QTabWidget*, const bhbkey_t& key, unsigned int value, unsigned int *pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0);
   
   QSplitter*        connectSplitter(QSplitter*, const bhbkey_t& key);
-public:
+public: 
   QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLV* =NULL);
   QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLV* =NULL);
   QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLV* =NULL);
@@ -255,15 +262,33 @@ public:
   QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLV* =NULL);
   QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLV* =NULL);
   
-  QxPairsS*         addPairsS(const bhbkey_t& key, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
-  QxPairsS*         addPairsS(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
-  QxPairsS*         addPairsS(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
-  QxPairsS*         addPairsS(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* =NULL);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* =NULL, int precision1=1, int singlesteporder1=1, int precision2=1, int singlesteporder2=1);
+  template <int P, int S=0>
+  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* ptr=NULL)
+  { return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P, S); }
+  template <int P, int S=0>
+  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* ptr=NULL)
+  { return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P, S); }
+  template <int P1, int S1, int P2, int S2>
+  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* ptr=NULL)
+  { return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P1, S1, P2, S2); }
   
-  QxPairsS*         addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
-  QxPairsS*         addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
-  QxPairsS*         addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
-  QxPairsS*         addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsS* =NULL);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* =NULL);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* =NULL, int precision1=1, int singlesteporder1=1, int precision2=1, int singlesteporder2=1);
+  template <int P, int S=0>
+  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* ptr=NULL)
+  { return addPairsLS(key, minpairs, maxpairs, min0, max0, min1, max1, value, pvalue, bs_action, sigidx, ptr, P, S); }
+  template <int P, int S=0>
+  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* ptr=NULL)
+  { return addPairsLS(key, minpairs, maxpairs, min0, max0, min1, max1, value, pvalue, bs_action, sigidx, ptr, P, S); }
+  template <int P1, int S1, int P2, int S2>
+  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>> value, QVector<QPair<float,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* ptr=NULL)
+  { return addPairsLS(key, minpairs, maxpairs, min0, max0, min1, max1, value, pvalue, bs_action, sigidx, ptr, P1, S1, P2, S2); }
 public:
   bool              watchBool(const bhbkey_t& key, bool value);
   int               watchInt(const bhbkey_t& key, int value);
@@ -354,8 +379,8 @@ private slots:
   
   void  slt_changedpairs_lv_local(int row);
   void  slt_changedpairs_lv_global();
-  void  slt_changedpairs_s_local(int row);
-  void  slt_changedpairs_s_global();
+  void  slt_changedpairs_ls_local(int row);
+  void  slt_changedpairs_ls_global();
 private:
   void  do_updateView(bhbelem_t *be);
   void  do_updatePointer(bhbelem_t *be);
@@ -415,3 +440,16 @@ public:
 };
 
 #endif // BSHASHBUILDER_H
+/*
+#define _DEF_1F_PAIRS1(P)     QxPairsLS*        addPairsLS_P##P(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P, 0); } \
+                              QxPairsLS*        addPairsLS_P##P(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P, 0); }
+#define _DEF_1F_PAIRS2(P, S)  QxPairsLS*        addPairsLS_P##P##S(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P, S); } \
+                              QxPairsLS*        addPairsLS_P##P##S(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P, S); }
+#define _DEF_2F_PAIRS1(P1, P2)          QxPairsLS*        addPairsLS_P##P1##P##P2(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P1, 0, P2, 0); }
+#define _DEF_2F_PAIRS2(P1, S1, P2, S2)  QxPairsLS*        addPairsLS_P##P1##S1##P##P2##S2(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>>*  pvalue=NULL, int bs_action=BSE_NONE, int sigidx=0, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P1, S1, P2, S2); }
+//  _DEF_1F_PAIRS1(1) _DEF_1F_PAIRS2(1, 1) _DEF_1F_PAIRS2(1, 2)       _DEF_2F_PAIRS1(1, 2)  _DEF_2F_PAIRS1(2, 1)  _DEF_2F_PAIRS1(1, 3)  _DEF_2F_PAIRS1(3, 1)  _DEF_2F_PAIRS1(2, 3)  _DEF_2F_PAIRS1(3, 2)
+//  _DEF_1F_PAIRS1(2) _DEF_1F_PAIRS2(2, 1) _DEF_1F_PAIRS2(2, 2)       _DEF_2F_PAIRS2(1,1,2,1) _DEF_2F_PAIRS2(1,1,2,2) _DEF_2F_PAIRS2(2,1,1,1) _DEF_2F_PAIRS2(2,2,1,1) _DEF_2F_PAIRS2(2,1,2,1) _DEF_2F_PAIRS2(2,2,2,2)
+//  _DEF_1F_PAIRS1(3) _DEF_1F_PAIRS2(3, 2) _DEF_1F_PAIRS2(3, 3)       _DEF_2F_PAIRS2(1,1,3,2) _DEF_2F_PAIRS2(1,1,3,3) _DEF_2F_PAIRS2(2,1,3,2) _DEF_2F_PAIRS2(2,2,3,3)
+//  _DEF_1F_PAIRS1(4) _DEF_1F_PAIRS2(4, 2) _DEF_1F_PAIRS2(4, 3)       _DEF_2F_PAIRS2(3,2,1,1) _DEF_2F_PAIRS2(3,3,1,1) _DEF_2F_PAIRS2(3,2,2,1) _DEF_2F_PAIRS2(3,3,2,2)
+//  _DEF_1F_PAIRS1(5) _DEF_1F_PAIRS2(5, 3) _DEF_1F_PAIRS2(5, 4)
+*/

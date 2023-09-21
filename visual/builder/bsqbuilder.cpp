@@ -16,6 +16,7 @@
 #include <QTabBar>
 #include <QTabWidget>
 #include <QSplitter>
+#include <QFile>
 
 #include <QVariant>
 #include <QValidator>
@@ -38,29 +39,6 @@ REG_PAIR(p_if_t, int, float)
 REG_PAIR(p_fi_t, float, int)
 REG_PAIR(p_ff_t, float, float)
 
-//QDataStream& operator<<(QDataStream& out, const p_ii_t& v){    out << QString("[ %1 %2 ]").arg(v.first).arg(v.second);   return out;   }
-//QDataStream& operator>>(QDataStream& in, p_ii_t& v){  
-//  QChar skip; 
-//  in >> skip;
-//  QString s1,s2; 
-//  in >> s1;
-//  in >> s2;
-//  qDebug()<<s1<<s2;
-//  in >> skip;
-  
-//  v.first = s1.toInt();
-//  v.second = s2.toInt();
-  
-//  return in;
-//}
-
-//// for qDebug logs
-//QDebug operator<<(QDebug debug, const p_ii_t &p)
-//{
-//    debug<<p.first<<", "<<p.second;
-//    return debug;
-//}
-
 //#include <QDebug>
 
 #ifndef BHBKEY_OWNPACK
@@ -78,6 +56,7 @@ template <> int       bhbkey_emptyvalue<int>()
 template <> int       bhbkey_fromproperty(const QVariant& var){ return var.toInt(); }
 
 // QString
+//template <> QString   bhbkey_pack<QString>(const QString& key){ return key; }
 template <> QString   bhbkey_pack<QString>(const QString& key){ return key; }
 template <> QString   bhbkey_unpack<QString>(const QString& str){ return str; }
 template <> QString   bhbkey_emptyvalue<QString>(){ return ""; }
@@ -90,7 +69,7 @@ union bhbdataex_t
 {
   int           additiv;
   qstr2qvar_fn  cvtFunc;
-  int           splittersize;
+  int           limit;
 };
 
 typedef void  (*updateptr_fn)(const QVariant& src, void* dst);
@@ -105,8 +84,10 @@ struct bhbelem_t
   int                 act_conseqidx;
   int                 act_remit;
   int                 act_remidx;
+  
   /// 0 - no, 1 - yes, 2 - only yes (example: click buttons)
-  int                 act_ignoreSerialize;
+  enum  { BANNED_BY_NOWIDGET=0x1, BANNED_MANUAL=0x2 }; // ign_true in use as bitmask
+  int                 serialize_banned;
   
   QVariant            data;
   bhbdataex_t         dataex;
@@ -117,11 +98,24 @@ struct bhbelem_t
   
   updateptr_fn        ptrupdater_func;
   void*               ptrupdater_address;
-  enum  { IGN_FALSE, IGN_NOCARRIER, IGN_TRUE=2 }; // ign_true in use as bitmask
 };
 
 Q_DECLARE_TYPEINFO(bhbelem_t, Q_MOVABLE_TYPE);
 
+
+
+template <typename T>   class BSBcaster
+{
+public:  
+  typedef T       variant_type;
+  static  T       cast(const T& value){ return value;  }
+};
+template <>             class BSBcaster<float>
+{
+public:    
+  typedef double  variant_type;
+  static  double  cast(const float& value){ return (double)value;  }
+};
 
 
 template <class T>                     void  fillptr_fn(const QVariant& src, void* dst);
@@ -166,8 +160,8 @@ FILLPTR_FN(QSize, Size)
                                             for (int i=0; i<count; i++) \
                                               paircast_backward_lv(list[i], &(*casted_dst)[i]); \
                                           } \
-                                          template <class T>  void  fillvar_s_fn(const void* src, QVariant* dst); \
-                                          template <>    void fillvar_s_fn<QVector<QPair<type_1, type_2>>>(const void* src, QVariant* dst) \
+                                          template <class T>  void  fillvar_ls_fn(const void* src, QVariant* dst); \
+                                          template <>    void fillvar_ls_fn<QVector<QPair<type_1, type_2>>>(const void* src, QVariant* dst) \
                                           { \
                                             const QVector<QPair<type_1, type_2>>* casted_src = (const QVector<QPair<type_1, type_2>>*)src; \
                                             int count = casted_src->count(); \
@@ -177,8 +171,8 @@ FILLPTR_FN(QSize, Size)
                                               list.push_back(paircast_forward_s((*casted_src)[i].first, (*casted_src)[i].second)); \
                                             dst->setValue(list); \
                                           } \
-                                          template <class T>  void  fillptr_s_fn(const QVariant& src, void* dst); \
-                                          template <>  void  fillptr_s_fn<QVector<QPair<type_1, type_2>>>(const QVariant& src, void* dst) \
+                                          template <class T>  void  fillptr_ls_fn(const QVariant& src, void* dst); \
+                                          template <>  void  fillptr_ls_fn<QVector<QPair<type_1, type_2>>>(const QVariant& src, void* dst) \
                                           { \
                                             QStringList list = src.toStringList(); \
                                             int count = list.count(); \
@@ -194,87 +188,6 @@ FILLPTR_QVP_FN(float,int)
 FILLPTR_QVP_FN(float,float)
 
 
-
-
-//typedef void  (*fill_forward_fn_t)(const void* src, int count, QVariant* dst);
-//typedef void  (*fill_backward_fn_t)(const QVariant& src, void* dst);
-
-//#define FILLPTR_REPP_FN(type_1, type_2)   template <class T>  void  fill_forward_lv_fn(const void* src, int count, QVariant* dst); \
-//                                          template <>    void fill_forward_lv_fn<std::pair<type_1, type_2>>(const void* src, int count, QVariant* dst) \
-//                                          { \
-//                                            QList<QVariant> list; \
-//                                            list.resize(count); \
-//                                            const QVector<QPair<type_1, type_2>>* casted_src = (const QVector<QPair<type_1, type_2>*)src; \
-//                                            for (int i=0; i<count; i++) \
-//                                              list[i] = paircast_forward_lv(casted_src[i].first, casted_src[i].second); \
-//                                            dst->setValue(list); \
-//                                          } \
-//                                          template <class T>  void  fill_backward_lv_fn(const QVariant& src, void* dst); \
-//                                          template <>  void  fill_backward_lv_fn<std::pair<type_1, type_2>>(const QVariant& src, void* dst) \
-//                                          { \
-//                                            QList<QVariant> list = src.toList(); \
-//                                            int count = list.count(); \
-//                                            std::pair<type_1, type_2>* casted_dst = (std::pair<type_1, type_2>*)dst; \
-//                                            for (int i=0; i<count; i++) \
-//                                              paircast_backward_lv(list[i], &casted_dst[i]); \
-//                                          } \
-//                                          template <class T>  void  fill_forward_s_fn(const void* src, int count, QVariant* dst); \
-//                                          template <>    void fill_forward_s_fn<std::pair<type_1, type_2>>(const void* src, int count, QVariant* dst) \
-//                                          { \
-//                                            QStringList list; \
-//                                            list.resize(count); \
-//                                            const QVector<QPair<type_1, type_2>* casted_src = (const QVector<QPair<type_1, type_2>*)src; \
-//                                            for (int i=0; i<count; i++) \
-//                                              list[i] = paircast_forward_s(casted_src[i].first, casted_src[i].second); \
-//                                            dst->setValue(list); \
-//                                          } \
-//                                          template <class T>  void  fill_backward_s_fn(const QVariant& src, void* dst); \
-//                                          template <>  void  fill_backward_s_fn<std::pair<type_1, type_2>>(const QVariant& src, void* dst) \
-//                                          { \
-//                                            QStringList list = src.toStringList(); \
-//                                            int count = list.count(); \
-//                                            std::pair<type_1, type_2>* casted_dst = (std::pair<type_1, type_2>*)dst; \
-//                                            for (int i=0; i<count; i++) \
-//                                              paircast_backward_s(list[i], &casted_dst[i]);  \
-//                                          } \
-
-//FILLPTR_REPP_FN(int,int);
-//FILLPTR_REPP_FN(int,float);
-//FILLPTR_REPP_FN(float,int);
-//FILLPTR_REPP_FN(float,float);
-
-/*
- * 
- * template <class T>  void  fillptr_s_fn(const QVariant& src, void* dst); \
-                                          template <>   void  fillptr_s_fn<std::pair<type_1, type_2>*>(const QVariant& src, void* dst) \
-                                          { \
-                                            QStringList list = src.toStringList(); \
-                                            std::pair<type_1, type_2>*  pairs = (std::pair<type_1, type_2>*)dst; \
-                                            for (int i=0; i<list.count(); i++) \
-                                            { \
-                                              paircast_backward_s(list[i], &casted_dst[i]); \
-                                              QPair<type_1, type_2> v(list[i].value<QPair<type_1, type_2>>()); \
-                                              pairs[i].first = v.first; \
-                                              pairs[i].second = v.second; \
-                                            } \
-                                          } \
-                                          
-template <class T>  void  fillptr_lv_fn(const QVariant& src, void* dst); \
-                                          template <>   void  fillptr_lv_fn<std::pair<type_1, type_2>*>(const QVariant& src, void* dst) \
-                                          { \
-                                            QList<QVariant> list = src.toList(); \
-                                            std::pair<type_1, type_2>*  pairs = (std::pair<type_1, type_2>*)dst; \
-                                            for (int i=0; i<list.count(); i++) \
-                                            { \
-                                              QPair<type_1, type_2> v(list[i].value<QPair<type_1, type_2>>()); \
-                                              pairs[i].first = v.first; \
-                                              pairs[i].second = v.second; \
-                                            } \
-                                          } \
-*/
-
-
-
 template <class T>      void   qstr2qvar(const QString& src, QVariant* dst);
 template <class T>      void   updatewdg_edit(const QVariant& src, const bhbdataex_t&, QObject* dst){  ((QLineEdit*)dst)->setText(src.toString()); }
 #define TEXT2VAR_FN(type, Type) \
@@ -284,6 +197,7 @@ TEXT2VAR_FN(int, Int)
 TEXT2VAR_FN(unsigned, UInt)
 TEXT2VAR_FN(short, Int)
 TEXT2VAR_FN(unsigned short, UInt)
+TEXT2VAR_FN(float, Float) //TEXT2VAR_FN(Bool)
 TEXT2VAR_FN(double, Double) //TEXT2VAR_FN(Bool)
 
 template <>   void    qstr2qvar<QString>(const QString& src, QVariant* dst){  dst->setValue(src);  }
@@ -371,7 +285,7 @@ static void updatewdg_pairs_lv(const QVariant& from, const bhbdataex_t& /*dex*/,
 }
 static void updatewdg_pairs_s(const QVariant& from, const bhbdataex_t& /*dex*/, QObject* result)
 {
-  ((QxPairsS*)result)->setPairs(from.toStringList());
+  ((QxPairsLS*)result)->setPairs(from.toStringList());
 }
 
 #define FLAGFALSE(flag)  ((flag) == 0)
@@ -383,18 +297,17 @@ public:
   QHash<bhbkey_t, bhbelem_t>  srswImage;
   typedef QList<bhbkey_t>     bhblist_t;
   QString                     strSectionPrefix;
+  QString                     strInitialSectionPref;
   QStringList                 strCachedSectionPrefs;
 public:
   QSettings*                  fileSets;
   int                         setsMode;
   BSBuilder::BS_WRITEMODE     setsModeWrite;
+  bool                        setsDirectWrite;
 public:
   int                   counterConseq;
-  int                   sectionCurrent;
-  int                   sectionMaxStored;
+  int                   sectionIndexCurrent;
   enum  { SMS_UNDEFINED=-2, SMS_BEFORE=-1 };
-  int                   maxWrite;
-  bool                  sectionsLoaded;
   
   enum  { CA_CLICK, CA_CHECKBOOL, CA_CHECKINT };
 public:
@@ -404,7 +317,7 @@ public:
 //  QSignalMapper         mapperEvent;
 //  QObject* parent;
   BSBuilderPrivate(BSBuilder* father, QObject *): pbsb(father), fileSets(NULL), 
-    counterConseq(0), sectionCurrent(0), sectionMaxStored(SMS_UNDEFINED), sectionsLoaded(false)
+    counterConseq(0), sectionIndexCurrent(0)
   {
     QLocale locale(QLocale::C);
     locale.setNumberOptions(QLocale::RejectGroupSeparator);
@@ -450,54 +363,26 @@ public:
   void    connectActions(const bhbkey_t &key, int bs_action, QSplitter* result, int splitcount=0);
   
   void    connectActions(const bhbkey_t &key, int bs_action, QxPairsLV* result, int group);
-  void    connectActions(const bhbkey_t &key, int bs_action, QxPairsS* result, int group);
+  void    connectActions(const bhbkey_t &key, int bs_action, QxPairsLS* result, int group);
 public:
   void    serialize(const bhbelem_t& bhb)
   {
-    if (bhb.act_ignoreSerialize == bhbelem_t::IGN_FALSE)
-    {
-      fileSets->setValue(strCachedSectionPrefs[sectionCurrent] + bhb.writedesc, bhb.data);
-      if (sectionMaxStored == SMS_BEFORE) sectionMaxStored = sectionCurrent;
-    }
+    if (fileSets && !bhb.serialize_banned)
+      fileSets->setValue(strCachedSectionPrefs[sectionIndexCurrent] + bhb.writedesc, bhb.data);
   }
-  void    serializeAll()
+  void    reserializeCurrentSection()
   {
     bhblist_t   bhblist(srswImage.keys());
     for (bhblist_t::const_iterator iter = bhblist.begin(); iter != bhblist.end(); iter++)
     {
-//#ifdef BHBKEY_EMPTY
       if (*iter == bhbkey_emptyvalue<bhbkey_t>())
         continue;
-//#endif
       bhbelem_t& elem = srswImage[*iter];
-      if (elem.act_ignoreSerialize == bhbelem_t::IGN_FALSE)
-        fileSets->setValue(strCachedSectionPrefs[sectionCurrent] + elem.writedesc, elem.data);
+      if (!elem.serialize_banned)
+        fileSets->setValue(strCachedSectionPrefs[sectionIndexCurrent] + elem.writedesc, elem.data);
     }
-    if (sectionMaxStored == SMS_BEFORE) sectionMaxStored = sectionCurrent;
     fileSets->sync();
   }
-//  void    updateReadonlies(int sigidx)
-//  {
-//    bhblist_t   bhblist(srswImage.keys());
-//    for (bhblist_t::const_iterator iter = bhblist.begin(); iter != bhblist.end(); iter++)
-//    {
-//      bhbelem_t& elem = srswImage[*iter];
-//      if (elem.act_remit == BSBuilder::BSE_READONLY_FROMPTR && elem.act_remidx == sigidx)
-//      {
-//        if (elem.onRemoteRead.second)
-//          elem.onRemoteRead.first(elem.onRemoteRead.second, &elem.data);
-//        if (elem.act_onRestore.first)
-//#ifdef BSB_CONNECTDISCONNECT
-//          elem.act_onRestore.first(elem.data, elem.act_onRestore.second, pbsb);
-//#else
-//          elem.act_onRestore.first(elem.data, elem.act_onRestore.second);
-//#endif
-        
-//        if (*iter != bhbkey_emptyvalue<bhbkey_t>())
-//          serialize(elem);
-//      }
-//    }
-//  }
 public:  
   QAbstractButton* addButton(const bhbkey_t& key, const QString &text, int bs_action, int sigidx, QAbstractButton *result, bool applysets);
   
@@ -551,10 +436,11 @@ public:
   
   template <typename T1, typename T2, class R>
   R* addPairs(const bhbkey_t& key, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, 
-                                QVector<QPair<T1, T2>>* pvalue, int bs_action, int sigidx, R *result);
+                                QVector<QPair<T1, T2>>* pvalue, int bs_action, int sigidx, R *result, QxPairsPrecision pps1, QxPairsPrecision pps2);
   template <typename T1, typename T2, class R>
   R* addPairs(const bhbkey_t& key, int mincount, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, 
-                                QVector<QPair<T1, T2>> value, QVector<QPair<T1, T2>>* pvalue, int bs_action, int sigidx, R *result);
+                                QVector<QPair<T1, T2>> value, QVector<QPair<T1, T2>>* pvalue, int bs_action, int sigidx, R *result, 
+                                                                                                      QxPairsPrecision pps1, QxPairsPrecision pps2);
 };
 
 
@@ -570,14 +456,23 @@ BSBuilder::~BSBuilder()
   delete pImpl;
 }
 
-bool BSBuilder::setSettings(QString fname, QString prefix, QString firstGroup, bool autoread, BS_WRITEMODE sm, int maxWriteSections)
+bool BSBuilder::setSettingsNoLoad(QString fname, QString prefix, QString firstGroup, BS_WRITEMODE writemode, bool directwrite)
 {
   if (fname.isEmpty())
     return false;
-  return setSettings(new QSettings(fname, QSettings::IniFormat), prefix, firstGroup, autoread, sm, maxWriteSections);
+  return setSettingsNoLoad(new QSettings(fname, QSettings::IniFormat), prefix, firstGroup, writemode, directwrite);
 }
 
-bool BSBuilder::setSettings(QSettings *psets, QString prefix, QString firstGroup, bool autoread, BS_WRITEMODE sm, int maxWriteSections)
+bool BSBuilder::setSettings(QString fname, QString prefix, QString firstGroup, BS_WRITEMODE writemode, int section_to_read, bool directwrite)
+{
+  if (fname.isEmpty())
+    return false;
+  return setSettings(new QSettings(fname, QSettings::IniFormat), prefix, firstGroup, writemode, section_to_read, directwrite);
+}
+
+#include <QDebug>
+
+bool BSBuilder::setSettingsNoLoad(QSettings *psets, QString prefix, QString firstGroup, BS_WRITEMODE writemode, bool directwrite)
 {
   if (psets == nullptr)
     return false;
@@ -586,35 +481,56 @@ bool BSBuilder::setSettings(QSettings *psets, QString prefix, QString firstGroup
   pImpl->fileSets = psets;
   if (psets->parent() == nullptr)
     psets->setParent(this);
-  pImpl->setsModeWrite = sm;
-  pImpl->maxWrite = maxWriteSections;
-  pImpl->sectionsLoaded = false;
+  pImpl->setsModeWrite = writemode;
+  pImpl->setsDirectWrite = directwrite;
   pImpl->strSectionPrefix = prefix;
-//  pImpl->sectionCurrent = 0;
-  pImpl->sectionMaxStored = BSBuilderPrivate::SMS_UNDEFINED;
-  if (firstGroup == "")
-    firstGroup = "0";
-  pImpl->strCachedSectionPrefs.append(pImpl->strSectionPrefix + firstGroup + "/");
-  if (autoread) settingsRLoad();
+  
+  pImpl->strInitialSectionPref = pImpl->strSectionPrefix == "" && firstGroup == ""? "initial/" : 
+                                          pImpl->strSectionPrefix + firstGroup + "/";
+  
+  pImpl->sectionIndexCurrent = 0;
+  settingsSectionsReview();
+  qDebug()<<pImpl->strCachedSectionPrefs;
+  if (pImpl->strCachedSectionPrefs.isEmpty())
+  {
+    pImpl->strCachedSectionPrefs.append(pImpl->strInitialSectionPref);
+    if (directwrite)
+      pImpl->reserializeCurrentSection();
+  }
   return true;
 }
 
-bool BSBuilder::setSettings(const BSBuilder* cpy)
+bool BSBuilder::setSettings(QSettings *psets, QString prefix, QString firstGroup, BS_WRITEMODE writemode, int section_to_read, bool directwrite)
 {
-  if (cpy == nullptr)
+  if (setSettingsNoLoad(psets, prefix, firstGroup, writemode, directwrite) == false)
     return false;
-  if (cpy->pImpl->fileSets == nullptr)
-    return false;
-  pImpl->fileSets = cpy->pImpl->fileSets;
-  pImpl->setsModeWrite = cpy->pImpl->setsModeWrite;
-  pImpl->maxWrite = cpy->pImpl->maxWrite;
-  pImpl->sectionsLoaded = false;
-  pImpl->strSectionPrefix = cpy->pImpl->strSectionPrefix;
-  pImpl->sectionCurrent = cpy->pImpl->sectionCurrent;
-  pImpl->sectionMaxStored = cpy->pImpl->sectionMaxStored;
-  pImpl->strCachedSectionPrefs.append(cpy->pImpl->strCachedSectionPrefs[0]);
+  if (pImpl->strCachedSectionPrefs.isEmpty() == false)
+  {
+    if (section_to_read == READ_LAST)
+      settingsLoadLast();
+    else if (section_to_read >= 0 && section_to_read < pImpl->strCachedSectionPrefs.count())
+      settingsLoad(section_to_read);
+  }
   return true;
 }
+
+//bool BSBuilder::setSettings(const BSBuilder* cpy, bool autoread, BS_WRITEMODE sm, bool directwrite)
+//{
+//  if (cpy == nullptr)
+//    return false;
+//  if (cpy->pImpl->fileSets == nullptr)
+//    return false;
+//  pImpl->fileSets = cpy->pImpl->fileSets;
+//  pImpl->setsModeWrite = sm;
+//  pImpl->setsDirectWrite = directwrite;
+//  pImpl->strSectionPrefix = cpy->pImpl->strSectionPrefix;
+//  pImpl->sectionIndexCurrent = cpy->pImpl->sectionIndexCurrent;
+//  pImpl->sectionMaxStored = cpy->pImpl->sectionMaxStored;
+//  pImpl->strCachedSectionPrefs.append(cpy->pImpl->strCachedSectionPrefs[0]);
+// asdasdv settingsSectionsReview();
+//  if (autoread) settingsLoad();
+//  return true;
+//}
 
 QSettings* BSBuilder::detachSettings()
 {
@@ -629,93 +545,122 @@ QSettings* BSBuilder::detachSettings()
 
 bool BSBuilder::settingsWStore()
 {
-  if (pImpl->fileSets && pImpl->setsModeWrite != WRITE_OFF)
-  {
-    pImpl->serializeAll();
-    if (pImpl->sectionMaxStored == BSBuilderPrivate::SMS_BEFORE)
-      pImpl->sectionMaxStored = 0;
-    return true;
-  }
-  return false;
+  if (pImpl->fileSets == NULL || pImpl->setsModeWrite == WRITE_OFF)
+    return false;
+  pImpl->reserializeCurrentSection();
+  return true;
 }
 
 bool BSBuilder::settingsWStoreNew(QString groupname)
 {
-  if (pImpl->fileSets && pImpl->setsModeWrite != WRITE_OFF)
+  if (pImpl->fileSets == NULL || pImpl->setsModeWrite == WRITE_OFF)
+    return false;
+  
+  pImpl->reserializeCurrentSection();
+  int indexof = settingsSectionIndex(groupname);
+  if (indexof != -1)
   {
-    int nextMaxStored = settingsSectionsCount();
-    if (groupname.length() != 0)
-    {
-      int indexof = pImpl->strCachedSectionPrefs.indexOf(pImpl->strSectionPrefix + groupname + "/");
-      if (indexof != -1)
-      {
-        pImpl->serializeAll();
-        settingsRLoad(indexof);
-        return true;
-      }
-    }
-
-    if (pImpl->sectionMaxStored == BSBuilderPrivate::SMS_BEFORE)
-    {
-      pImpl->serializeAll();
-      pImpl->sectionCurrent = pImpl->sectionMaxStored = nextMaxStored;
-    }
-    else
-    {
-      if (pImpl->maxWrite != -1 && nextMaxStored >= pImpl->maxWrite)
-        nextMaxStored = 0;
-      else if (nextMaxStored) // 0 is created by default
-        pImpl->strCachedSectionPrefs.append(pImpl->strSectionPrefix + (groupname.length() == 0 ? QString::number(nextMaxStored) : groupname) + "/");
-      
-      pImpl->serializeAll();
-      pImpl->sectionCurrent = pImpl->sectionMaxStored = nextMaxStored;
-      pImpl->serializeAll();
-    }
+    settingsLoad(indexof);
     return true;
   }
-  return false;
+  pImpl->strCachedSectionPrefs.append(pImpl->strSectionPrefix + groupname + "/");
+  pImpl->sectionIndexCurrent = pImpl->strCachedSectionPrefs.count()-1;
+  pImpl->reserializeCurrentSection();
+  return true;
 }
+
+//int BSBuilder::settingsDelete(int section)
+//{
+//  if (pImpl->fileSets == NULL)
+//    return -1;
+//  int scount = settingsSectionsCount();
+//  if (scount == 1)
+//    return -1;
+//  if (section == -1 || section >= scount)
+//    return -1;
+  
+//  pImpl->fileSets->sync();
+//  if (scount != 0)
+//  {
+//    QStringList childKeys;
+//    QVariantList childValues;
+    
+//    pImpl->fileSets->beginGroup(pImpl->strCachedSectionPrefs[section]);
+//    pImpl->fileSets->remove("");
+//    pImpl->fileSets->endGroup();
+//    pImpl->fileSets->sync();
+    
+//    {
+//      QFile f(pImpl->fileSets->fileName());
+//      if (f.open(QFile::ReadWrite))
+//      {
+//        char line[2048];
+//        const int maxs = sizeof(line);
+//        while (true)
+//        {
+//          int readed = f.read(line, maxs);
+          
+          
+//          if (readed < maxs)
+//            break;
+//        }
+//      }
+//    }
+    
+//    pImpl->strCachedSectionPrefs.pop_back();  /// !!! not remove at
+    
+//    bool rload = pImpl->sectionCurrent == section;
+//    if (pImpl->sectionCurrent < section)
+//      ;
+//    else if (pImpl->sectionCurrent == section)
+//      settingsLoad(pImpl->sectionCurrent, false);
+//    else if (pImpl->sectionCurrent == scount - 1)
+      
+//  }
+//}
 
 /// CONTRACT:
 /// -1 if filesets not specified
 /// else result is >= 0
-int BSBuilder::settingsSectionsCount()
+int BSBuilder::settingsSectionsCount() const
 {
   if (pImpl->fileSets == NULL)
     return -1;
+  
+  return pImpl->strCachedSectionPrefs.count();
 
-  if (pImpl->sectionMaxStored == BSBuilderPrivate::SMS_UNDEFINED)
-  {
-    QStringList qsl = pImpl->fileSets->childGroups();
-    int maxvalue = -1;
-    QString first = pImpl->strCachedSectionPrefs.front();
-    pImpl->strCachedSectionPrefs.clear();
-    for (QStringList::iterator iter=qsl.begin(); iter != qsl.end(); ++iter)
-      if (iter->startsWith(pImpl->strSectionPrefix))
-      {
-        pImpl->strCachedSectionPrefs.append(*iter + "/");
-        maxvalue++;
-      }
-    if (maxvalue == -1)
-    {
-      pImpl->strCachedSectionPrefs.append(first);
-      pImpl->sectionCurrent = 0;
-      pImpl->sectionMaxStored = BSBuilderPrivate::SMS_BEFORE;
-    }
-    else
-    {
-      pImpl->sectionCurrent = maxvalue;
-      pImpl->sectionMaxStored = maxvalue;
-    }
-  }
-  return pImpl->sectionMaxStored + 1; // for SMS_BEFORE this cause -1+1= 0
+//  if (pImpl->sectionIndexStoredMax == BSBuilderPrivate::SMS_UNDEFINED)
+//  {
+//    QStringList qsl = pImpl->fileSets->childGroups();
+//    int maxvalue = -1;
+//    QString first = pImpl->strCachedSectionPrefs.front();
+//    pImpl->strCachedSectionPrefs.clear();
+//    for (QStringList::iterator iter=qsl.begin(); iter != qsl.end(); ++iter)
+//      if (iter->startsWith(pImpl->strSectionPrefix))
+//      {
+//        pImpl->strCachedSectionPrefs.append(*iter + "/");
+//        maxvalue++;
+//      }
+//    if (maxvalue == -1)
+//    {
+//      pImpl->strCachedSectionPrefs.append(first);
+//      pImpl->sectionIndexCurrent = 0;
+//      pImpl->sectionIndexStoredMax = BSBuilderPrivate::SMS_BEFORE;
+//    }
+//    else
+//    {
+//      pImpl->sectionIndexCurrent = maxvalue;
+//      pImpl->sectionIndexStoredMax = maxvalue;
+//    }
+//  }
+//  return pImpl->sectionIndexStoredMax + 1; // for SMS_BEFORE this cause -1+1= 0
 }
 
 int BSBuilder::settingsSectionCurrent() const
 {
   if (pImpl->fileSets == NULL)
     return -1;
-  return pImpl->sectionCurrent;
+  return pImpl->sectionIndexCurrent;
 }
 
 const QString&    BSBuilder::settingsSectionPrefix() const
@@ -723,28 +668,18 @@ const QString&    BSBuilder::settingsSectionPrefix() const
   return pImpl->strSectionPrefix;
 }
 
-void BSBuilder::settingsSectionsNamesUpdate()
+void BSBuilder::settingsSectionsReview()
 {
   if (pImpl->fileSets == NULL)
     return;
 
   QStringList qsl = pImpl->fileSets->childGroups();
-  int maxvalue = -1;
-  QString first = pImpl->strCachedSectionPrefs.front();
+  //QString first = pImpl->strCachedSectionPrefs.front();
   pImpl->strCachedSectionPrefs.clear();
+  //pImpl->strCachedSectionPrefs.append(first);
   for (QStringList::iterator iter=qsl.begin(); iter != qsl.end(); ++iter)
     if (iter->startsWith(pImpl->strSectionPrefix))
-    {
       pImpl->strCachedSectionPrefs.append(*iter + "/");
-      maxvalue++;
-    }
-  if (maxvalue == -1)
-  {
-    pImpl->strCachedSectionPrefs.append(first);
-    pImpl->sectionMaxStored = BSBuilderPrivate::SMS_BEFORE;
-  }
-  else
-    pImpl->sectionMaxStored = maxvalue;
 }
 
 QStringList BSBuilder::settingsSectionsNames()
@@ -762,84 +697,113 @@ QStringList BSBuilder::settingsSectionsNames()
   return result;
 }
 
-void BSBuilder::settingsRLoad(int section, bool restorewdgs)
+int BSBuilder::settingsSectionIndex(QString groupname)
 {
-  if (pImpl->fileSets)
-  {
-    pImpl->fileSets->sync();
-    
-    int scount = settingsSectionsCount();
-    if (scount != 0)
-    {
-      if (section == -1 || section >= scount)
-        section = scount - 1;
-      QStringList childKeys;
-      QVariantList childValues;
-      
-      pImpl->sectionCurrent = section;
-      
-      pImpl->fileSets->beginGroup(pImpl->strCachedSectionPrefs[section]);
-      childKeys = pImpl->fileSets->childKeys();
-      for (int i=0; i<childKeys.size(); i++)
-        childValues.append(pImpl->fileSets->value(childKeys[i]));
-      pImpl->fileSets->endGroup();
-
-      for (int i=0; i<childKeys.size(); i++)
-      {
-        bhbkey_t key = bhbkey_unpack<bhbkey_t>(childKeys[i]);
-        bool updated = false;
-        bhbelem_t elem;
-        if (pImpl->srswImage.contains(key))
-        {
-          elem = pImpl->srswImage.value(key);
-          updated = true;
-        }
-        else
-        {
-          elem.act_conseqidx = 0;
-          elem.act_ignoreSerialize = bhbelem_t::IGN_NOCARRIER;
-          elem.act_remit = BSE_NONE;
-          elem.act_remidx = 0;
-          
-          elem.dataex.additiv = 0;
-          
-          elem.restoration_func = nullptr;
-          elem.restoration_widget = nullptr;
-          elem.restoration_locked = true;
-          elem.ptrupdater_func = nullptr;
-          elem.ptrupdater_address = nullptr;
-        }
-        elem.data = childValues[i];
-        pImpl->srswImage.insert(key, elem);
-//        qDebug()<<"Readed: "<<key<<" ["<<pImpl->srswImage.count(key)<<"] "<<elem.data<<";  update = "<<updated<<"        "<<(restorewdgs ? "with update" : "");
-        if (updated)
-        {
-          if (restorewdgs)
-            do_updateView(&elem);
-          do_updatePointer(&elem);
-          do_updateEmit(key, &elem, true);
-        }
-      }
-    }
-    emit  sectionLoaded(pImpl->sectionCurrent);
-    pImpl->sectionsLoaded = true;
-  }
+  if (pImpl->fileSets != NULL && groupname.length() != 0)
+    return pImpl->strCachedSectionPrefs.indexOf(pImpl->strSectionPrefix + groupname + "/");
+  return -1;
 }
 
-void BSBuilder::settingsClear()
+bool BSBuilder::settingsLoadLast(bool restorewdgs)
+{
+  int count = settingsSectionsCount();
+  return settingsLoad(count-1, restorewdgs);
+}
+
+bool BSBuilder::settingsLoad(QString groupname, bool restorewdgs)
+{
+  return settingsLoad(settingsSectionIndex(groupname), restorewdgs);
+}
+
+//bool BSBuilder::settingsLoad(QString groupname, bool restorewdgs)
+//{
+//  int scount = settingsSectionsCount();
+//  if (scount > 0)
+//  {
+//    int split = pImpl->strSectionPrefix.length();
+////    for (QStringList::const_iterator iter=pImpl->strCachedSectionPrefs.begin(); iter != pImpl->strCachedSectionPrefs.end(); ++iter)
+//    for (int i=0; i<scount; i++)
+//    {
+//      const QString& str = pImpl->strCachedSectionPrefs[i];
+//      int curlength = str.length();
+//      if (str.mid(split, curlength - split - 1) == groupname)
+//        return settingsLoad(i, restorewdgs);
+//    }
+//  }
+//  return false;
+//}
+
+
+
+bool BSBuilder::settingsLoad(int section_index, bool restorewdgs)
+{
+  if (pImpl->fileSets == NULL)
+    return false;
+  int scount = settingsSectionsCount();
+  if (section_index < 0 || scount == 0 || section_index >= scount)
+    return false;
+  
+  pImpl->fileSets->sync();
+  
+  pImpl->sectionIndexCurrent = section_index;
+  
+  QStringList childKeys;
+  QVariantList childValues;
+  pImpl->fileSets->beginGroup(pImpl->strCachedSectionPrefs[section_index]);
+  childKeys = pImpl->fileSets->childKeys();
+  childValues.reserve(childKeys.count());
+  for (int i=0; i<childKeys.size(); i++)
+    childValues.append(pImpl->fileSets->value(childKeys[i]));
+  pImpl->fileSets->endGroup();
+
+  for (int i=0; i<childKeys.size(); i++)
+  {
+    bhbkey_t key = bhbkey_unpack<bhbkey_t>(childKeys[i]);
+    bool updated = false;
+    bhbelem_t elem;
+    if (pImpl->srswImage.contains(key))
+    {
+      elem = pImpl->srswImage.value(key);
+      updated = true;
+    }
+    else
+    {
+      elem.act_conseqidx = 0;
+      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
+      elem.act_remit = BSE_NONE;
+      elem.act_remidx = 0;
+      
+      elem.dataex.additiv = 0;
+      
+      elem.restoration_func = nullptr;
+      elem.restoration_widget = nullptr;
+      elem.restoration_locked = true;
+      elem.ptrupdater_func = nullptr;
+      elem.ptrupdater_address = nullptr;
+    }
+    elem.data = childValues[i];
+    pImpl->srswImage.insert(key, elem);
+//        qDebug()<<"Readed: "<<key<<" ["<<pImpl->srswImage.count(key)<<"] "<<elem.data<<";  update = "<<updated<<"        "<<(restorewdgs ? "with update" : "");
+    if (updated)
+    {
+      if (restorewdgs)
+        do_updateView(&elem);
+      do_updatePointer(&elem);
+      do_updateEmit(key, &elem, true);
+    }
+  }
+  emit  sectionLoaded(pImpl->sectionIndexCurrent);
+  return true;
+}
+
+void BSBuilder::settingsClearAll()
 {
   if (pImpl->fileSets)
   {
     pImpl->fileSets->clear();
-    
-    if (pImpl->strCachedSectionPrefs.count() > 1)
-    {
-      QString curname = pImpl->strCachedSectionPrefs[pImpl->sectionCurrent];
-      pImpl->strCachedSectionPrefs.clear();
-      pImpl->strCachedSectionPrefs.append(curname);
-    }
-    pImpl->sectionCurrent = 0;
-    pImpl->sectionMaxStored = BSBuilderPrivate::SMS_BEFORE;
+    pImpl->strCachedSectionPrefs.clear();
+    pImpl->strCachedSectionPrefs.append(pImpl->strInitialSectionPref);
+    pImpl->sectionIndexCurrent = 0;
   }
 }
 
@@ -913,15 +877,15 @@ QObject*  BSBuilder::getValueLinkedObject(const bhbkey_t& key)
 
 bool BSBuilder::isIgnoredOnWrite(const bhbkey_t &key) const
 {
-  return pImpl->srswImage[key].act_ignoreSerialize != bhbelem_t::IGN_FALSE;
+  return pImpl->srswImage[key].serialize_banned != 0;
 }
 
 void BSBuilder::setIgnoredOnWrite(const bhbkey_t &key, bool ignored)
 {
   if (ignored)
-    pImpl->srswImage[key].act_ignoreSerialize |= bhbelem_t::IGN_TRUE;
+    pImpl->srswImage[key].serialize_banned |= bhbelem_t::BANNED_MANUAL;
   else
-    pImpl->srswImage[key].act_ignoreSerialize &= ~bhbelem_t::IGN_TRUE;
+    pImpl->srswImage[key].serialize_banned &= ~bhbelem_t::BANNED_MANUAL;
 }
 
 ////////////////////////////////////////
@@ -938,25 +902,25 @@ QComboBox*  BSBuilder::addStaticSettingsBox(QComboBox* result, unsigned int minW
     QStringList names = settingsSectionsNames();
     for (QStringList::const_iterator iter = names.begin(); iter != names.end(); ++iter)
       result->addItem(*iter);
-    if (preselectedIdx != -1 && preselectedIdx < curcount)
+    if (preselectedIdx >= 0 && preselectedIdx < curcount)
     {
-      settingsRLoad(preselectedIdx);
+      settingsLoad(preselectedIdx);
       result->setCurrentIndex(preselectedIdx);
     }
     else
     {
-      int value = pImpl->sectionsLoaded ? settingsSectionCurrent() : -1;
-      result->setCurrentIndex(value);
+      int cur = settingsSectionCurrent();
+      result->setCurrentIndex(cur < 0 ? -1 : cur);
     }
   }
-  QObject::connect(result, SIGNAL(currentIndexChanged(int)), this, SLOT(settingsRLoad(int)));
+  QObject::connect(result, SIGNAL(currentIndexChanged(int)), this, SLOT(settingsLoad(int)));
   return result;  
 }
 
 bool BSBuilder::updateStaticSettingsBox(QComboBox* qcb, bool doSectionNamesUpdate)
 {
   if (doSectionNamesUpdate)
-    settingsSectionsNamesUpdate();
+    settingsSectionsReview();
   
   bool blckd = qcb->blockSignals(true), result = false;
   qcb->clear();
@@ -964,7 +928,8 @@ bool BSBuilder::updateStaticSettingsBox(QComboBox* qcb, bool doSectionNamesUpdat
   if (curcount != -1)
   {
     qcb->addItems(settingsSectionsNames());
-    qcb->setCurrentIndex(pImpl->sectionsLoaded? settingsSectionCurrent() : -1);
+    int cur = settingsSectionCurrent();
+    qcb->setCurrentIndex(cur < 0 ? -1 : cur);
     result = true;
   }
   qcb->blockSignals(blckd);
@@ -1306,40 +1271,40 @@ QSplitter* BSBuilder::connectSplitter(QSplitter* result, const bhbkey_t& key)
 }
 
 QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
+{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result, QxPairsPrecision(0,0), QxPairsPrecision(0,0)); }
 QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
+{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result, QxPairsPrecision(0,0), QxPairsPrecision(1,1)); }
 QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
+{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result, QxPairsPrecision(1,1), QxPairsPrecision(0,0)); }
 QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
+{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result, QxPairsPrecision(1,1), QxPairsPrecision(1,1)); }
 
 QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
+{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result, QxPairsPrecision(0,0), QxPairsPrecision(0,0)); }
 QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
+{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result, QxPairsPrecision(0,0), QxPairsPrecision(1,1)); }
 QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
+{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result, QxPairsPrecision(1,1), QxPairsPrecision(0,0)); }
 QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue, int bs_action, int sigidx, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
+{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result, QxPairsPrecision(1,1), QxPairsPrecision(1,1)); }
 
-QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
-{   return (QxPairsS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
-QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
-{   return (QxPairsS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
-QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
-{   return (QxPairsS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
-QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
-{   return (QxPairsS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>>*  pvalue, int bs_action, int sigidx, QxPairsLS* result)
+{   return (QxPairsLS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result, QxPairsPrecision(0,0), QxPairsPrecision(0,0)); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>>*  pvalue, int bs_action, int sigidx, QxPairsLS* result, int precision, int singlesteporder)
+{   return (QxPairsLS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result, QxPairsPrecision(0,0), QxPairsPrecision(precision, singlesteporder)); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>>*  pvalue, int bs_action, int sigidx, QxPairsLS* result, int precision, int singlesteporder)
+{   return (QxPairsLS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result, QxPairsPrecision(precision, singlesteporder), QxPairsPrecision(0,0)); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>>*  pvalue, int bs_action, int sigidx, QxPairsLS* result, int precision1, int singlesteporder1, int precision2, int singlesteporder2)
+{   return (QxPairsLS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigidx, result, QxPairsPrecision(precision1, singlesteporder1), QxPairsPrecision(precision2, singlesteporder2)); }
 
-QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
-{   return (QxPairsS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
-QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
-{   return (QxPairsS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
-QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
-{   return (QxPairsS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
-QxPairsS* BSBuilder::addPairsS(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue, int bs_action, int sigidx, QxPairsS* result)
-{   return (QxPairsS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue, int bs_action, int sigidx, QxPairsLS* result)
+{   return (QxPairsLS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result, QxPairsPrecision(0,0), QxPairsPrecision(0,0)); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue, int bs_action, int sigidx, QxPairsLS* result, int precision, int singlesteporder)
+{   return (QxPairsLS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result, QxPairsPrecision(0,0), QxPairsPrecision(precision, singlesteporder)); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue, int bs_action, int sigidx, QxPairsLS* result, int precision, int singlesteporder)
+{   return (QxPairsLS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result, QxPairsPrecision(precision, singlesteporder), QxPairsPrecision(0,0)); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue, int bs_action, int sigidx, QxPairsLS* result, int precision1, int singlesteporder1, int precision2, int singlesteporder2)
+{   return (QxPairsLS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigidx, result, QxPairsPrecision(precision1, singlesteporder1), QxPairsPrecision(precision2, singlesteporder2)); }
 
 
 //////////////////////////////////////////////////////////////
@@ -1394,14 +1359,14 @@ BSBuilderManualUpdater*   BSBuilder::createManualUpdater(const bhbkey_t& key, bo
     return NULL;
   
   bhbelem_t& be = pImpl->srswImage[key];
-  be.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  be.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   
   BSBuilderManualUpdater* result = new BSBuilderManualUpdater(pImpl, key, false, false, parent);
   return result;
 }
 
 #define BSB_RETEMPLATE_CBMU   pImpl->manupHash(key, value, pvalue, ptrlocal); \
-  bhbelem_t& be = pImpl->srswImage[key];  be.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER; \
+  bhbelem_t& be = pImpl->srswImage[key];  be.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET; \
   BSBuilderManualUpdater* result = new BSBuilderManualUpdater(pImpl, key, false, false, parent); return result;
 
 BSBuilderManualUpdater*  BSBuilder::createManualUpdaterBool(const bhbkey_t& key, bool value, bool* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
@@ -1507,7 +1472,7 @@ void BSBuilder::slt_changedbool(bool checked)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
-  be.data = checked;
+  be.data = BSBcaster<bool>::variant_type(checked);
   
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
@@ -1520,7 +1485,7 @@ void BSBuilder::slt_changedint(bool checked)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
-  be.data = checked? 1 : 0;
+  be.data = BSBcaster<int>::variant_type(checked? 1 : 0);
   
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
@@ -1534,7 +1499,7 @@ void BSBuilder::slt_changedidx(int idx)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
-  be.data = idx + be.dataex.additiv;
+  be.data = BSBcaster<int>::variant_type(idx + be.dataex.additiv);
   //qDebug()<<pImpl->strCachedSectionPrefs[pImpl->sectionCurrent]<<"CLICK bg"<<idx<<be.dataex.additiv;
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
@@ -1571,7 +1536,7 @@ void BSBuilder::slt_changedreslider(int idx)
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
 //  be.data = (idx - puod->c_rmin)/float(puod->c_rmax - puod->c_rmin);
-  be.data = idx/float(be.dataex.additiv);
+  be.data = BSBcaster<float>::variant_type(idx/float(be.dataex.additiv));
   
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
@@ -1584,7 +1549,7 @@ void BSBuilder::slt_changeddouble(double value)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
-  be.data = value;
+  be.data = BSBcaster<double>::variant_type(value);
   
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
@@ -1606,12 +1571,10 @@ void BSBuilder::slt_changedsplitter(int /*pos*/, int /*index*/)
   case 4: be.data = QLine(sizes[0], sizes[1], sizes[2], sizes[3]); break;
   default: break;
   }
-  if (key != bhbkey_emptyvalue<bhbkey_t>())
-  {
-    if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
-      pImpl->serialize(be);
-//    locfunc_remit(puod->key, &be);
-  }
+  if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
+    pImpl->serialize(be);
+  do_updatePointer(&be);
+  do_updateEmit(key, &be);    /// ???
 }
 
 void BSBuilder::slt_changedpairs_lv_local(int row)
@@ -1619,12 +1582,10 @@ void BSBuilder::slt_changedpairs_lv_local(int row)
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
   be.data = ((QxPairsLV*)sender())->pairs();
-  if (key != bhbkey_emptyvalue<bhbkey_t>())
-  {
-    if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
-      pImpl->serialize(be);
-//    locfunc_remit(puod->key, &be);
-  }
+  if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
+    pImpl->serialize(be);
+  do_updatePointer(&be);
+  do_updateEmit(key, &be);
 }
 
 void BSBuilder::slt_changedpairs_lv_global()
@@ -1632,40 +1593,32 @@ void BSBuilder::slt_changedpairs_lv_global()
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
   be.data = ((QxPairsLV*)sender())->pairs();
-  
-  if (key != bhbkey_emptyvalue<bhbkey_t>())
-  {
-    if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
-      pImpl->serialize(be);
-//    locfunc_remit(puod->key, &be);
-  }
+  if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
+    pImpl->serialize(be);
+  do_updatePointer(&be);
+  do_updateEmit(key, &be);
 }
 
-void BSBuilder::slt_changedpairs_s_local(int row)
+void BSBuilder::slt_changedpairs_ls_local(int row)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
-  be.data = ((QxPairsS*)sender())->pairs();
-  if (key != bhbkey_emptyvalue<bhbkey_t>())
-  {
-    if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
-      pImpl->serialize(be);
-//    locfunc_remit(puod->key, &be);
-  }
+  be.data = ((QxPairsLS*)sender())->pairs();
+  if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
+    pImpl->serialize(be);
+  do_updatePointer(&be);    /// nto nto nto
+  do_updateEmit(key, &be);
 }
 
-void BSBuilder::slt_changedpairs_s_global()
+void BSBuilder::slt_changedpairs_ls_global()
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
-  be.data = ((QxPairsS*)sender())->pairs();
-  
-  if (key != bhbkey_emptyvalue<bhbkey_t>())
-  {
-    if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
-      pImpl->serialize(be);
-//    locfunc_remit(puod->key, &be);
-  }
+  be.data = ((QxPairsLS*)sender())->pairs();
+  if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
+    pImpl->serialize(be);
+  do_updatePointer(&be);
+  do_updateEmit(key, &be);
 }
 
 //void BSBuilder::slt_changedscb(int idx)
@@ -1678,7 +1631,7 @@ void BSBuilder::slt_changedpairs_s_global()
 //    if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
 //      pImpl->serialize(be);
   
-//  settingsRLoad(idx);
+//  settingsLoad(idx);
   
 //  be.data = true;
   
@@ -1773,7 +1726,7 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
       if (dropToDefault)
-        elem.data.setValue(*value);
+        elem.data = typename BSBcaster<T>::variant_type(*value);
       else
         *value = elem.data.value<T>();
     }
@@ -1781,12 +1734,14 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
     {
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
-      elem.data.setValue(*value);
+      elem.data = typename BSBcaster<T>::variant_type(*value);
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
-      elem.act_ignoreSerialize = bhbelem_t::IGN_NOCARRIER;
+      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
       srswImage.insert(key, elem);
+      if (fileSets && setsDirectWrite)
+        serialize(elem);
     }
   }
   
@@ -1809,13 +1764,13 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
       if (dropToDefault)
       {
 //        Q_ASSERT(vdiapMin <= *value && *value < vdiapMax);
-        elem.data.setValue(*value);
+        elem.data = typename BSBcaster<T>::variant_type(*value);
       }
       else
       {
         T svalue = elem.data.value<T>();
-        if (svalue < vdiapMin){       svalue = vdiapMin;  elem.data.setValue(svalue);   }     // economy!!
-        else if (svalue >= vdiapMax){ svalue = vdiapMax;  elem.data.setValue(svalue);   }     // waw, hes programmist
+        if (svalue < vdiapMin){       svalue = vdiapMin;  elem.data = typename BSBcaster<T>::variant_type(svalue);  }     // economy!!
+        else if (svalue >= vdiapMax){ svalue = vdiapMax;  elem.data = typename BSBcaster<T>::variant_type(svalue);  }     // waw, hes programmist
         *value = svalue;
       }
     }
@@ -1824,12 +1779,14 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
 //      Q_ASSERT(vdiapMin <= *value && *value < vdiapMax);
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
-      elem.data.setValue(*value);
+      elem.data = typename BSBcaster<T>::variant_type(*value);
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
-      elem.act_ignoreSerialize = bhbelem_t::IGN_NOCARRIER;
+      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
       srswImage.insert(key, elem);
+      if (fileSets && setsDirectWrite)
+        serialize(elem);
     }
   }
   
@@ -1848,7 +1805,7 @@ void BSBuilderPrivate::connectHashPairlist(const bhbkey_t& key, T* value, T* val
     {
       bhbelem_t& elem = srswImage[key];
       elem.writedesc = bhbkey_pack(key);
-//      elem.ptrupdater_func = upptr_fn;//fillptr_fn<T*>;
+      elem.ptrupdater_func = upptr_fn;//fillptr_fn<T*>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
       
       if (dropToDefault)
@@ -1867,7 +1824,7 @@ void BSBuilderPrivate::connectHashPairlist(const bhbkey_t& key, T* value, T* val
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
       elem.ptrupdater_func = upptr_fn; //fillptr_fn<T*>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
-      elem.act_ignoreSerialize = bhbelem_t::IGN_NOCARRIER;
+      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
       
       if (valueRemote != nullptr)
         *valueRemote = *value;
@@ -1875,6 +1832,8 @@ void BSBuilderPrivate::connectHashPairlist(const bhbkey_t& key, T* value, T* val
 //        fillptr_fn<T*>(elem.data, valueRemote);
       
       srswImage.insert(key, elem);
+      if (fileSets && setsDirectWrite)
+        serialize(elem);
     }
   }
 }
@@ -1887,6 +1846,7 @@ void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char*
     {
       bhbelem_t& elem = srswImage[key];
       elem.writedesc = bhbkey_pack(key);
+      elem.dataex.limit = maxlen;
       elem.ptrupdater_func = fillptr_fn<char*>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
       if (dropToDefault == false)
@@ -1898,10 +1858,13 @@ void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char*
       elem.writedesc = bhbkey_pack(key);
       elem.data.setValue(QByteArray(value, maxlen));
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
+      elem.dataex.limit = maxlen;
       elem.ptrupdater_func = fillptr_fn<char*>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
-      elem.act_ignoreSerialize = bhbelem_t::IGN_NOCARRIER;
+      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
       srswImage.insert(key, elem);
+      if (fileSets && setsDirectWrite)
+        serialize(elem);
     }
   }
   
@@ -1931,9 +1894,9 @@ void BSBuilderPrivate::manupHash(const bhbkey_t& key, const T& valueDef, T* valu
     {
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
-      elem.data = QVariant(valueDef);
+      elem.data = typename BSBcaster<T>::variant_type(valueDef);
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
-      elem.act_ignoreSerialize = bhbelem_t::IGN_NOCARRIER;
+      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
       elem.act_conseqidx = 0;
       elem.act_remit = BSBuilder::BSE_NONE;
       elem.act_remidx = 0;
@@ -1945,6 +1908,9 @@ void BSBuilderPrivate::manupHash(const bhbkey_t& key, const T& valueDef, T* valu
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueWatch;
       
       srswImage.insert(key, elem);
+      if (fileSets && setsDirectWrite)
+        serialize(elem);
+      
       if (valueWatch)  *valueWatch = valueDef;
     }
   }
@@ -1962,11 +1928,14 @@ T BSBuilderPrivate::watchHash(const bhbkey_t& key, const T& valueDef)
 
 void BSBuilderPrivate::connectActionsZero(const bhbkey_t& key)
 {
+  if (key == bhbkey_emptyvalue<bhbkey_t>())
+    return;
+    
   bhbelem_t& elem = srswImage[key];
   elem.act_conseqidx = 0;
   elem.act_remit = BSBuilder::BSE_NONE;
   elem.act_remidx = 0;
-  elem.act_ignoreSerialize |= bhbelem_t::IGN_NOCARRIER;
+  elem.serialize_banned |= bhbelem_t::BANNED_BY_NOWIDGET;
   elem.restoration_func = nullptr;
   elem.restoration_widget = nullptr;
   elem.restoration_locked = true;
@@ -1975,11 +1944,14 @@ void BSBuilderPrivate::connectActionsZero(const bhbkey_t& key)
 template <class T>
 void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QLineEdit* result, int group)
 {
+  if (key == bhbkey_emptyvalue<bhbkey_t>())
+    return;
+  
   bhbelem_t& elem = srswImage[key];
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   elem.restoration_func = updatewdg_edit<T>;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
@@ -1995,11 +1967,14 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QLineE
 
 void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QAbstractSlider* result, int group, bool slider_int, int additiv)
 {
+  if (key == bhbkey_emptyvalue<bhbkey_t>())
+    return;
+  
   bhbelem_t& elem = srswImage[key];
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   
   elem.dataex.additiv = additiv;
   elem.restoration_widget = result;
@@ -2028,11 +2003,14 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QAbstr
 
 void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QAbstractButton* result, int btnspecs, int group, int additiv)
 {
+  if (key == bhbkey_emptyvalue<bhbkey_t>())
+    return;
+  
   bhbelem_t& elem = srswImage[key];
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.act_ignoreSerialize = btnspecs == CA_CLICK? bhbelem_t::IGN_TRUE : (elem.act_ignoreSerialize & ~bhbelem_t::IGN_NOCARRIER);
+  elem.serialize_banned = btnspecs == CA_CLICK? bhbelem_t::BANNED_MANUAL : (elem.serialize_banned & ~bhbelem_t::BANNED_BY_NOWIDGET);
   elem.dataex.additiv = additiv;
   
   elem.restoration_func = btnspecs == CA_CLICK? nullptr : btnspecs == CA_CHECKBOOL? updatewdg_abchecked_bool : updatewdg_abchecked_int;
@@ -2059,11 +2037,14 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QAbstr
 
 void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QSpinBox *result, int group)
 {
+  if (key == bhbkey_emptyvalue<bhbkey_t>())
+    return;
+  
   bhbelem_t& elem = srswImage[key];
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   
   elem.restoration_func = updatewdg_spinbox;
   elem.restoration_widget = result;
@@ -2078,11 +2059,14 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QSpinB
 
 void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QDoubleSpinBox* result, int group)
 {
+  if (key == bhbkey_emptyvalue<bhbkey_t>())
+    return;
+  
   bhbelem_t& elem = srswImage[key];
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   
   elem.restoration_func = updatewdg_doublespinbox;
   elem.restoration_widget = result;
@@ -2097,11 +2081,14 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QDoubl
 
 void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QButtonGroup *result, int group, int additiv, bool uncheckable)
 {
+  if (key == bhbkey_emptyvalue<bhbkey_t>())
+    return;
+  
   bhbelem_t& elem = srswImage[key];
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   
   elem.dataex.additiv = additiv;
   elem.restoration_func = updatewdg_btngroup;
@@ -2133,11 +2120,14 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QButto
 
 void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QComboBox *result, int group, int additiv)
 {
+  if (key == bhbkey_emptyvalue<bhbkey_t>())
+    return;
+  
   bhbelem_t& elem = srswImage[key];
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   
   elem.restoration_func = updatewdg_combobox;
   elem.restoration_widget = result;
@@ -2153,11 +2143,14 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QCombo
 
 void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QTabBar *result, int group, int additiv)
 {
+  if (key == bhbkey_emptyvalue<bhbkey_t>())
+    return;
+  
   bhbelem_t& elem = srswImage[key];
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   
   elem.restoration_func = updatewdg_tabbar;
   elem.restoration_widget = result;
@@ -2173,11 +2166,14 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QTabBa
 
 void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QTabWidget *result, int group, int additiv)
 {
+  if (key == bhbkey_emptyvalue<bhbkey_t>())
+    return;
+  
   bhbelem_t& elem = srswImage[key];
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   
   elem.restoration_func = updatewdg_tabwidget;
   elem.restoration_widget = result;
@@ -2193,16 +2189,19 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QTabWi
 
 void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QSplitter* result, int splitcount)
 {
+  if (key == bhbkey_emptyvalue<bhbkey_t>())
+    return;
+  
   bhbelem_t& elem = srswImage[key];
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = 0;
-  elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   
   elem.restoration_func = updatewdg_splitter;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
-  elem.dataex.splittersize = splitcount;
+  elem.dataex.limit = splitcount;
   result->setProperty("bhbkey", QVariant(key));
 #if QT_VERSION >= 0x050000
   QObject::connect(result, &QSplitter::splitterMoved, pbsb, &BSBuilder::slt_changedsplitter);
@@ -2213,11 +2212,14 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QSplit
 
 void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxPairsLV* result, int group)
 {
+  if (key == bhbkey_emptyvalue<bhbkey_t>())
+    return;
+  
   bhbelem_t& elem = srswImage[key];
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   
   elem.restoration_func = updatewdg_pairs_lv;
   elem.restoration_widget = result;
@@ -2232,24 +2234,27 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxPair
 #endif
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxPairsS* result, int group)
+void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxPairsLS* result, int group)
 {
+  if (key == bhbkey_emptyvalue<bhbkey_t>())
+    return;
+  
   bhbelem_t& elem = srswImage[key];
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.act_ignoreSerialize &= ~bhbelem_t::IGN_NOCARRIER;
+  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   
   elem.restoration_func = updatewdg_pairs_s;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
   result->setProperty("bhbkey", QVariant(key));
 #if QT_VERSION >= 0x050000
-  QObject::connect(result, &QxPairsLV::localChanged, pbsb, &BSBuilder::slt_changedpairs_s_local);
-  QObject::connect(result, &QxPairsLV::globalChanged, pbsb, &BSBuilder::slt_changedpairs_s_global);
+  QObject::connect(result, &QxPairsLV::localChanged, pbsb, &BSBuilder::slt_changedpairs_ls_local);
+  QObject::connect(result, &QxPairsLV::globalChanged, pbsb, &BSBuilder::slt_changedpairs_ls_global);
 #else
-  QObject::connect(result, SIGNAL(localChanged(int)), pbsb, SLOT(slt_changedpairs_s_local(int)));
-  QObject::connect(result, SIGNAL(globalChanged()), pbsb, SLOT(slt_changedpairs_s_global()));
+  QObject::connect(result, SIGNAL(localChanged(int)), pbsb, SLOT(slt_changedpairs_ls_local(int)));
+  QObject::connect(result, SIGNAL(globalChanged()), pbsb, SLOT(slt_changedpairs_ls_global()));
 #endif
 }
 
@@ -2764,8 +2769,8 @@ QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, 
 //                                               template <typename T> static fill_backward_fn_t get_fbfn(){ return fill_backward_lv_fn<T>; } 
 //};
 //template <> class PairClassTraits<QxPairsS>  { public: 
-//                                               template <typename T> static fill_forward_fn_t get_fffn(){ return fill_forward_s_fn<T>; } 
-//                                               template <typename T> static fill_backward_fn_t get_fbfn(){ return fill_backward_s_fn<T>; } 
+//                                               template <typename T> static fill_forward_fn_t get_fffn(){ return fill_forward_ls_fn<T>; } 
+//                                               template <typename T> static fill_backward_fn_t get_fbfn(){ return fill_backward_ls_fn<T>; } 
 //};
 
 template <typename T> class PairClassTraits;
@@ -2773,16 +2778,17 @@ template <> class PairClassTraits<QxPairsLV> { public:
                                                template <typename TX> static updatevar_fn get_updatevar_fn(){ return fillvar_lv_fn<TX>; } 
                                                template <typename TX> static updateptr_fn get_updateptr_fn(){ return fillptr_lv_fn<TX>; } 
 };
-template <> class PairClassTraits<QxPairsS> { public:
-                                               template <typename TX> static updatevar_fn get_updatevar_fn(){ return fillvar_s_fn<TX>; } 
-                                               template <typename TX> static updateptr_fn get_updateptr_fn(){ return fillptr_s_fn<TX>; } 
+template <> class PairClassTraits<QxPairsLS> { public:
+                                               template <typename TX> static updatevar_fn get_updatevar_fn(){ return fillvar_ls_fn<TX>; } 
+                                               template <typename TX> static updateptr_fn get_updateptr_fn(){ return fillptr_ls_fn<TX>; } 
 };
 
 template<typename T1, typename T2, class R>
-R* BSBuilderPrivate::addPairs(const bhbkey_t& key, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, QVector<QPair<T1, T2>>* pvalue, int bs_action, int sigidx, R* result)
+R* BSBuilderPrivate::addPairs(const bhbkey_t& key, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, QVector<QPair<T1, T2>>* pvalue, int bs_action, int sigidx, R* result, QxPairsPrecision pps1, QxPairsPrecision pps2)
 {
   if (result == NULL)
     result = new R(min1, max1, min2, max2, 0, maxcount);
+  result->setPrecisions(pps1, pps2);
   
   QVector<QPair<T1, T2>>  value;
   connectHashPairlist(key, &value, pvalue, 
@@ -2795,10 +2801,11 @@ R* BSBuilderPrivate::addPairs(const bhbkey_t& key, int maxcount, T1 min1, T1 max
 }
 
 template<typename T1, typename T2, class R>
-R* BSBuilderPrivate::addPairs(const bhbkey_t& key, int mincount, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, QVector<QPair<T1, T2>> value, QVector<QPair<T1, T2>>* pvalue, int bs_action, int sigidx, R* result)
+R* BSBuilderPrivate::addPairs(const bhbkey_t& key, int mincount, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, QVector<QPair<T1, T2>> value, QVector<QPair<T1, T2>>* pvalue, int bs_action, int sigidx, R* result, QxPairsPrecision pps1, QxPairsPrecision pps2)
 {
   if (result == NULL)
     result = new R(min1, max1, min2, max2, mincount, maxcount);
+  result->setPrecisions(pps1, pps2);
   
   connectHashPairlist(key, &value, pvalue, 
                       PairClassTraits<R>::template get_updatevar_fn<QVector<QPair<T1,T2>>>(), 

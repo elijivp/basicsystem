@@ -705,6 +705,8 @@ struct  TauSetup
 #define BS_FL_ADD_TT(ssid, text, ssid2, text2)        { TAU_LBL(lbl1, TauSetup(text, ssid));  TAU_LBL(lbl2, TauSetup(text2, ssid2));  _bs_qfl->addRow(lbl1, lbl2); }
 #define BS_FL_ADD_TI(ssid, text, ssid2, text2, lbl)   { TAU_LBL(lbl1, TauSetup(text, ssid));  TAU_LBL(lbl2, TauSetup(text2, ssid2));  _bs_qfl->addRow(lbl1, lbl2); lbl = lbl2; }
 #define BS_FL_ADD_WW(wdg1, wdg2)                      { _bs_qfl->addRow(wdg1, wdg2); }
+#define BS_FL_ADD_SOLOT(ssid, text)                   { TAU_LBL(lbl1, TauSetup(text, ssid));  _bs_qfl->addRow(lbl1); }
+#define BS_FL_ADD_SOLOW(wdg)                          { _bs_qfl->addRow(wdg); }
 #define BS_FL_END                                   BSLAYOUT->addLayout(_bs_qfl); }
 
 #define BS_FL_DISTANCE(count)                         _bs_qfl->setHorizontalSpacing(count);

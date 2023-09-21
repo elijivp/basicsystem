@@ -7,6 +7,12 @@
 class QBoxLayout;
 class QPushButton;
 
+struct QxPairsPrecision
+{
+  int       prec, sso;
+  QxPairsPrecision(int p=0, int s=0): prec(p), sso(s) {}
+};
+
 struct QxPairsView
 {
   struct button_t
@@ -21,6 +27,7 @@ struct QxPairsView
   } spin_first, spin_second;
   int         lbl_tauid;
   QxPairsView(): btn_add {0, "+"}, btns_rm {0, "-"}, spin_first{0, 0, 0}, spin_second{0, 0, 0}, lbl_tauid(0) {}
+//  QxPairsView(int prec1, int sso1, int prec2, int sso2): btn_add {0, "+"}, btns_rm {0, "-"}, spin_first{0, prec1, sso1, 0, 0}, spin_second{0, prec2, sso2, 0, 0}, lbl_tauid(0) {}
   QxPairsView(int tauid_add, const char* title_add, int tauid_rms, const char* title_rms, int tauid_col1, int tauid_col2, int tauid_lbl=0): 
                     btn_add {tauid_add }, btns_rm {tauid_rms}, spin_first{tauid_col1, 0, 0}, spin_second{tauid_col2, 0, 0}, lbl_tauid(tauid_lbl) 
     {
@@ -43,6 +50,7 @@ protected:
     float   as_float[2];
   }                 m_ranges[2];
   
+  QxPairsPrecision  m_pxps[2];
   QxPairsView       m_lview;
   QPushButton*      m_btnadd;
   QBoxLayout*       m_lay;
@@ -60,6 +68,7 @@ public:
   int     minPairs() const { return m_pairlimits[0]; }
   int     maxPairs() const { return m_pairlimits[1]; }
 public:
+  void    setPrecisions(QxPairsPrecision pp1, QxPairsPrecision pp2);  // only for new
   void    applyProperty(QxPairsView qpv);
 protected slots:
   void    int_valueChanged_column0(int);
@@ -116,7 +125,7 @@ void paircast_backward_lv(const QVariant&, QPair<float, int>*);
 void paircast_backward_lv(const QVariant&, QPair<float, float>*);
 
 
-class QxPairsS: public QxPairsBase
+class QxPairsLS: public QxPairsBase
 {
   Q_OBJECT
   struct spl_t
@@ -131,10 +140,10 @@ class QxPairsS: public QxPairsBase
   QVector<spl_t>  m_spls;
   QStringList     m_pairs;
 public:
-  QxPairsS(int min1, int max1, int min2, int max2, int minpairs, int maxpairs, QxPairsView qpxv=QxPairsView(), QWidget* parent=nullptr);
-  QxPairsS(int min1, int max1, float min2, float max2, int minpairs, int maxpairs, QxPairsView qpxv=QxPairsView(), QWidget* parent=nullptr);
-  QxPairsS(float min1, float max1, int min2, int max2, int minpairs, int maxpairs, QxPairsView qpxv=QxPairsView(), QWidget* parent=nullptr);
-  QxPairsS(float min1, float max1, float min2, float max2, int minpairs, int maxpairs, QxPairsView qpxv=QxPairsView(), QWidget* parent=nullptr);
+  QxPairsLS(int min1, int max1, int min2, int max2, int minpairs, int maxpairs, QxPairsView qpxv=QxPairsView(), QWidget* parent=nullptr);
+  QxPairsLS(int min1, int max1, float min2, float max2, int minpairs, int maxpairs, QxPairsView qpxv=QxPairsView(), QWidget* parent=nullptr);
+  QxPairsLS(float min1, float max1, int min2, int max2, int minpairs, int maxpairs, QxPairsView qpxv=QxPairsView(), QWidget* parent=nullptr);
+  QxPairsLS(float min1, float max1, float min2, float max2, int minpairs, int maxpairs, QxPairsView qpxv=QxPairsView(), QWidget* parent=nullptr);
 public:
   const QStringList&      pairs() const { return m_pairs; }
   void                    setPairs(const QStringList& pp);

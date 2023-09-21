@@ -136,6 +136,27 @@ signals:
 };
 
 
+//#include <QDebug>
+
+//class SIGuardSLockTemp: public QObject   /// Critical section
+//{
+//  Q_OBJECT
+//  SLock  mtx;
+//  int    i2oFlags, flagToNotEmit, flagToNotEmitReplace;
+//public:
+//  SIGuardSLockTemp(int i2oFlagToNotEmit=-1, int i2oFlagToNotEmitReplacement=0): 
+//    i2oFlags(0), flagToNotEmit(i2oFlagToNotEmit), flagToNotEmitReplace(i2oFlagToNotEmitReplacement) {}
+//  void  lockIn(){ mtx.lock(); qDebug()<<"inMTX lock+++;"; }
+//  void  unlockIn(int i2oFlags){ this->i2oFlags = i2oFlags == flagToNotEmit ? flagToNotEmitReplace : i2oFlags; 
+//                                qDebug()<<"inMTX unlock---;";
+//                                mtx.unlock(); if (i2oFlags != flagToNotEmit) emit unlocked(); }
+//  int   lockOut(){ mtx.lock(); qDebug()<<"outMTX lock>>>>;"; return i2oFlags; }
+//  void  unlockOut(){ qDebug()<<"outMTX lock<<<<"; mtx.unlock(); }
+//signals:
+//  void  unlocked();
+//};
+
+
 
 
 #endif // BSXBOXSIGNAL_H
