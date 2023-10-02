@@ -75,7 +75,8 @@ public slots:
   bool              settingsLoad(int section_index, bool restorewdgs=true);
   bool              settingsWStore();               // -1 if settings not specified
   bool              settingsWStoreNew(QString groupname);  // Place "" for numerable group name
-//  int               settingsDelete(int section);    // returns current section
+  int               settingsRemove(QString groupname);
+  int               settingsRemove(int section_index);    // returns current section
   void              settingsClearAll();
 public:
   QString           settingsRepresent(int section);

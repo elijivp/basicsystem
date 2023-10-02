@@ -288,6 +288,8 @@ static void updatewdg_pairs_s(const QVariant& from, const bhbdataex_t& /*dex*/, 
   ((QxPairsLS*)result)->setPairs(from.toStringList());
 }
 
+#include <QDebug>
+
 #define FLAGFALSE(flag)  ((flag) == 0)
 
 class BSBuilderPrivate
@@ -372,12 +374,14 @@ public:
   }
   void    reserializeCurrentSection()
   {
+//    qDebug()<<"RCS";
     bhblist_t   bhblist(srswImage.keys());
     for (bhblist_t::const_iterator iter = bhblist.begin(); iter != bhblist.end(); iter++)
     {
       if (*iter == bhbkey_emptyvalue<bhbkey_t>())
         continue;
       bhbelem_t& elem = srswImage[*iter];
+//      qDebug()<<*iter;
       if (!elem.serialize_banned)
         fileSets->setValue(strCachedSectionPrefs[sectionIndexCurrent] + elem.writedesc, elem.data);
     }
@@ -470,8 +474,6 @@ bool BSBuilder::setSettings(QString fname, QString prefix, QString firstGroup, B
   return setSettings(new QSettings(fname, QSettings::IniFormat), prefix, firstGroup, writemode, section_to_read, directwrite);
 }
 
-#include <QDebug>
-
 bool BSBuilder::setSettingsNoLoad(QSettings *psets, QString prefix, QString firstGroup, BS_WRITEMODE writemode, bool directwrite)
 {
   if (psets == nullptr)
@@ -490,12 +492,12 @@ bool BSBuilder::setSettingsNoLoad(QSettings *psets, QString prefix, QString firs
   
   pImpl->sectionIndexCurrent = 0;
   settingsSectionsReview();
-  qDebug()<<pImpl->strCachedSectionPrefs;
+//  qDebug()<<pImpl->strCachedSectionPrefs;
   if (pImpl->strCachedSectionPrefs.isEmpty())
   {
     pImpl->strCachedSectionPrefs.append(pImpl->strInitialSectionPref);
-    if (directwrite)
-      pImpl->reserializeCurrentSection();
+//    if (directwrite)
+//      pImpl->reserializeCurrentSection();
   }
   return true;
 }
@@ -569,27 +571,31 @@ bool BSBuilder::settingsWStoreNew(QString groupname)
   return true;
 }
 
-//int BSBuilder::settingsDelete(int section)
-//{
-//  if (pImpl->fileSets == NULL)
-//    return -1;
-//  int scount = settingsSectionsCount();
-//  if (scount == 1)
-//    return -1;
-//  if (section == -1 || section >= scount)
-//    return -1;
+int BSBuilder::settingsRemove(QString groupname)
+{
+  return settingsRemove(settingsSectionIndex(groupname));
+}
+
+int BSBuilder::settingsRemove(int section_index)
+{
+  if (pImpl->fileSets == NULL)
+    return -1;
+  int scount = settingsSectionsCount();
+  if (scount <= 1)
+    return -1;
+  if (section_index < 0 || section_index >= scount)
+    return -1;
   
-//  pImpl->fileSets->sync();
-//  if (scount != 0)
-//  {
-//    QStringList childKeys;
-//    QVariantList childValues;
-    
-//    pImpl->fileSets->beginGroup(pImpl->strCachedSectionPrefs[section]);
-//    pImpl->fileSets->remove("");
-//    pImpl->fileSets->endGroup();
-//    pImpl->fileSets->sync();
-    
+  pImpl->fileSets->sync();
+  QStringList childKeys;
+  QVariantList childValues;
+  
+  pImpl->fileSets->beginGroup(pImpl->strCachedSectionPrefs[section_index]);
+  pImpl->fileSets->remove("");
+  pImpl->fileSets->endGroup();
+  //pImpl->fileSets->sync();
+  pImpl->strCachedSectionPrefs.removeAt(section_index);
+  
 //    {
 //      QFile f(pImpl->fileSets->fileName());
 //      if (f.open(QFile::ReadWrite))
@@ -599,25 +605,23 @@ bool BSBuilder::settingsWStoreNew(QString groupname)
 //        while (true)
 //        {
 //          int readed = f.read(line, maxs);
-          
-          
 //          if (readed < maxs)
 //            break;
 //        }
 //      }
 //    }
-    
-//    pImpl->strCachedSectionPrefs.pop_back();  /// !!! not remove at
-    
-//    bool rload = pImpl->sectionCurrent == section;
-//    if (pImpl->sectionCurrent < section)
-//      ;
-//    else if (pImpl->sectionCurrent == section)
-//      settingsLoad(pImpl->sectionCurrent, false);
-//    else if (pImpl->sectionCurrent == scount - 1)
-      
-//  }
-//}
+  
+  if (section_index > pImpl->sectionIndexCurrent)
+    ;
+  else
+  {
+    pImpl->sectionIndexCurrent -= 1;
+    if (pImpl->sectionIndexCurrent < 0)
+      pImpl->sectionIndexCurrent = 0;
+    settingsLoad(pImpl->sectionIndexCurrent, true);
+  }
+  return pImpl->sectionIndexCurrent;
+}
 
 /// CONTRACT:
 /// -1 if filesets not specified
@@ -792,6 +796,10 @@ bool BSBuilder::settingsLoad(int section_index, bool restorewdgs)
       do_updateEmit(key, &elem, true);
     }
   }
+  
+  if (pImpl->setsDirectWrite)
+    pImpl->reserializeCurrentSection();
+    
   emit  sectionLoaded(pImpl->sectionIndexCurrent);
   return true;
 }

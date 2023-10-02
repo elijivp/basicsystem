@@ -47,7 +47,7 @@ public:
       distribute_me(ks[k]);
     distribute_end();
   }
-  void    clear(){ m_ondistribution = false; for (int s=0; s<SIZE; s++) m_holcounter_x2[s] = 0;  m_newices_start = m_newices_count = 0; m_corr_orderslot_ctr = 0; }
+  void    clear(){ m_ondistribution = false; for (int s=0; s<SIZE*2; s++) m_holcounter_x2[s] = 0;  m_newices_start = m_newices_count = 0; m_corr_orderslot_ctr = 0; }
   void    manual_distribute(int s, const Key& k)
   {
     /// Manual Assignment #0
@@ -121,25 +121,28 @@ public:
   }
   void    distribute_end()
   {
-    int n=0;
-//    int r_s=SIZE;
-    for (int s=0; s<SIZE; s++)
+    for (int s=0; s<m_newices_start; s++)
       if (m_corr_orderslot_x2[s] == -1)
       {
-        m_holcounter_x2[s] = 0;
-        if (m_reserveds[s] == false)
-          if (n < m_newices_count)
+        if (m_reserveds[s])
+        {
+          m_holcounter_x2[s] = 0;
+          continue;
+        }
+        if (m_newices_count == 0)
+          m_holcounter_x2[s] = 0;
+        else
+        {
+          int sn = m_newices_start++;
+          if (sn != s)
           {
-            /// Assignment to slot #3
-            if (s != m_newices_start + n)
-            {
-              m_holding_x2[s] = m_holding_x2[m_newices_start + n];
-              m_holcounter_x2[s] = m_holcounter_x2[m_newices_start + n];
-              m_corr_orderslot_x2[s] = m_corr_orderslot_x2[m_newices_start + n];
-              m_holcounter_x2[m_newices_start + n] = 0;
-            }
-            n += 1;
+            m_holding_x2[s] = m_holding_x2[sn];
+            m_holcounter_x2[s] = m_holcounter_x2[sn];
+            m_corr_orderslot_x2[s] = m_corr_orderslot_x2[sn];
+            m_corr_orderslot_x2[sn] = -1;
           }
+          m_newices_count -= 1;
+        }
       }
     m_newices_count = 0;
     m_ondistribution = false;
