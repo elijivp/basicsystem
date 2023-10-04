@@ -516,21 +516,66 @@ void QxPairsLV::pairs_remove(int idx)
   m_pairs.removeAt(idx);
 }
 
+
+//void QxPairsLV::pairs_append()
+//{
+//  QList<QVariant> empty;
+//  if (m_mode == PM_II || m_mode == PM_IF) 
+//    empty.append(int(0));
+//  else if (m_mode == PM_FI || m_mode == PM_FF) 
+//    empty.append(float(0));
+  
+//  if (m_mode == PM_II || m_mode == PM_FI)
+//    empty.append(int(0));
+//  else if (m_mode == PM_IF || m_mode == PM_FF)
+//    empty.append(float(0));
+  
+//  m_pairs.push_back(empty);
+//}
+
+
+
+//#define EXPAND_LS_INTAPPEND(SM, type_1, type_2) \
+//                        else if (m_mode == SM) \
+//                        { \
+//                          spl.typed[0].as_##type_1 = m_ranges[0].as_##type_1[0]; \
+//                          spl.pstr[0] = QString::number(spl.typed[0].as_##type_1); \
+//                          spl.typed[1].as_##type_2 = m_ranges[1].as_##type_2[1]; \
+//                          spl.pstr[1] = QString::number(spl.typed[1].as_##type_2); \
+//                        }
+
+
+
+//void QxPairsLS::pairs_append()
+//{
+//  spl_t spl;
+//  if (false) {}
+//  EXPAND_LS_INTAPPEND(PM_II, int, int)
+//  EXPAND_LS_INTAPPEND(PM_IF, int, float)
+//  EXPAND_LS_INTAPPEND(PM_FI, float, int)
+//  EXPAND_LS_INTAPPEND(PM_FF, float, float)
+//  m_spls.push_back(spl);
+//  PAIRS_LS_PUSH_BY(m_spls.count()-1);
+//}
+
+#define EXPAND_LV_INTAPPEND(SM, type_1, type_2) \
+                        else if (m_mode == SM) \
+                        { \
+                          empty = paircast_forward_lv(m_ranges[0].as_##type_1[0], m_ranges[1].as_##type_2[0]); \
+                        }
+
 void QxPairsLV::pairs_append()
 {
-  QList<QVariant> empty;
-  if (m_mode == PM_II || m_mode == PM_IF) 
-    empty.append(int(0));
-  else if (m_mode == PM_FI || m_mode == PM_FF) 
-    empty.append(float(0));
-  
-  if (m_mode == PM_II || m_mode == PM_FI)
-    empty.append(int(0));
-  else if (m_mode == PM_IF || m_mode == PM_FF)
-    empty.append(float(0));
-  
+  QVariant empty;
+  if (false) {}
+  EXPAND_LV_INTAPPEND(PM_II, int, int)
+  EXPAND_LV_INTAPPEND(PM_IF, int, float)
+  EXPAND_LV_INTAPPEND(PM_FI, float, int)
+  EXPAND_LV_INTAPPEND(PM_FF, float, float)
   m_pairs.push_back(empty);
 }
+
+
 
 #define EXPAND_LV_INTCHANGED(PMA, PMB, type, COL) \
                         else if (m_mode == PMA || m_mode == PMB) \
@@ -746,12 +791,36 @@ void QxPairsLS::pairs_remove(int idx)
   m_pairs.removeAt(idx);
 }
 
+//void QxPairsLS::pairs_append()
+//{
+//  spl_t spl;
+//  spl.typed[0].as_int = spl.typed[1].as_int = 0;
+//  spl.pstr[0] = "0";
+//  spl.pstr[1] = "0";
+//  m_spls.push_back(spl);
+//  PAIRS_LS_PUSH_BY(m_spls.count()-1);
+//}
+
+
+#define EXPAND_LS_INTAPPEND(SM, type_1, type_2) \
+                        else if (m_mode == SM) \
+                        { \
+                          spl.typed[0].as_##type_1 = m_ranges[0].as_##type_1[0]; \
+                          spl.pstr[0] = QString::number(spl.typed[0].as_##type_1); \
+                          spl.typed[1].as_##type_2 = m_ranges[1].as_##type_2[1]; \
+                          spl.pstr[1] = QString::number(spl.typed[1].as_##type_2); \
+                        }
+
+
+
 void QxPairsLS::pairs_append()
 {
   spl_t spl;
-  spl.typed[0].as_int = spl.typed[1].as_int = 0;
-  spl.pstr[0] = "0";
-  spl.pstr[1] = "0";
+  if (false) {}
+  EXPAND_LS_INTAPPEND(PM_II, int, int)
+  EXPAND_LS_INTAPPEND(PM_IF, int, float)
+  EXPAND_LS_INTAPPEND(PM_FI, float, int)
+  EXPAND_LS_INTAPPEND(PM_FF, float, float)
   m_spls.push_back(spl);
   PAIRS_LS_PUSH_BY(m_spls.count()-1);
 }
@@ -799,257 +868,3 @@ void QxPairsLS::pairs_change_second(int row, float v)
   EXPAND_LS_INTCHANGED(PM_FI, float, 1)
   EXPAND_LS_INTCHANGED(PM_FF, float, 1)
 }
-
-
-
-
-
-
-
-
-
-
-
-
-/*
-public:
-  void    setRange_column0(int valuemin, int valuemax);
-  void    setRange_column0(float valuemin, float valuemax);
-  void    setRange_column1(int valuemin, int valuemax);
-  void    setRange_column1(float valuemin, float valuemax);
-  
-  
-  
-void QxPairsBase::setRange_column0(int valuemin, int valuemax)
-{
-  for (int i=0; i<m_lay->count(); i++)
-  {
-    QBoxLayout* lay_inside_widget = (QBoxLayout*)m_lay->itemAt(i)->widget()->layout();
-    if (m_mode == PM_II || m_mode == PM_IF)
-      ((QSpinBox*)(lay_inside_widget->itemAt(1 + 0)->widget()))->setRange(valuemin, valuemax);
-    else if (m_mode == PM_FI || m_mode == PM_FF)
-      ((QDoubleSpinBox*)(lay_inside_widget->itemAt(1 + 0)->widget()))->setRange(valuemin, valuemax);
-  }
-}
-
-void QxPairsBase::setRange_column0(float valuemin, float valuemax)
-{
-  for (int i=0; i<m_lay->count(); i++)
-  {
-    QBoxLayout* lay_inside_widget = (QBoxLayout*)m_lay->itemAt(i)->widget()->layout();
-    if (m_mode == PM_II || m_mode == PM_IF)
-      ((QSpinBox*)(lay_inside_widget->itemAt(1 + 0)->widget()))->setRange(valuemin, valuemax);
-    else if (m_mode == PM_FI || m_mode == PM_FF)
-      ((QDoubleSpinBox*)(lay_inside_widget->itemAt(1 + 0)->widget()))->setRange(valuemin, valuemax);
-  }
-}
-
-void QxPairsBase::setRange_column1(int valuemin, int valuemax)
-{
-  for (int i=0; i<m_lay->count(); i++)
-  {
-    QBoxLayout* lay_inside_widget = (QBoxLayout*)m_lay->itemAt(i)->widget()->layout();
-    if (m_mode == PM_II || m_mode == PM_FI)
-      ((QSpinBox*)(lay_inside_widget->itemAt(1 + 1)->widget()))->setRange(valuemin, valuemax);
-    else if (m_mode == PM_IF || m_mode == PM_FF)
-    {
-      QDoubleSpinBox* ptr = ((QDoubleSpinBox*)(lay_inside_widget->itemAt(1 + 1)->widget()));
-      qDebug()<<"MEMMFE"<<ptr->value();
-      ((QDoubleSpinBox*)(lay_inside_widget->itemAt(1 + 1)->widget()))->setRange(valuemin, valuemax);
-    }
-  }
-}
-
-void QxPairsBase::setRange_column1(float valuemin, float valuemax)
-{
-  for (int i=0; i<m_lay->count(); i++)
-  {
-    QBoxLayout* lay_inside_widget = (QBoxLayout*)m_lay->itemAt(i)->widget()->layout();
-    if (m_mode == PM_II || m_mode == PM_FI)
-      ((QSpinBox*)(lay_inside_widget->itemAt(1 + 1)->widget()))->setRange(valuemin, valuemax);
-    else if (m_mode == PM_IF || m_mode == PM_FF)
-      ((QDoubleSpinBox*)(lay_inside_widget->itemAt(1 + 1)->widget()))->setRange(valuemin, valuemax);
-  }
-}
-*/
-
-
-
-/***/
-/*
- * 
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////
-
-
-//#define EXPAND_LV_SETPAIRS(PM, type_1, type_2) \
-//                        else if (m_mode == PM) \
-//                        { \
-//                          const std::pair<type_1, type_2>* ptr = (const std::pair<type_1, type_2>*)nativeptr; \
-//                          for (unsigned int i=0; i<count; i++) \
-//                          { \
-//                            QPair<type_1, type_2>   value = QPair<type_1, type_2>(ptr[i].first, ptr[i].second); \
-//                            m_pairs[i] = QVariant::fromValue(value); \
-//                          } \
-//                        }
-
-
-
-#define EXPAND_LV_PAIRCAST(type_1, type_2) \
-                        QVariant paircast_forward_lv(type_1 first, type_2 second) \
-                        { \
-                          return QVariant::fromValue(QPair<type_1, type_2>(first, second)); \
-                        } \
-                        void paircast_backward_lv(const QVariant& v, QPair<type_1, type_2>* presult) \
-                        { \
-                          *presult = v.value<QPair<type_1, type_2>>(); \
-                        }
-
-EXPAND_LV_PAIRCAST(int, int)
-EXPAND_LV_PAIRCAST(int, float);
-EXPAND_LV_PAIRCAST(float, int);
-EXPAND_LV_PAIRCAST(float, float);
-
-
-QxPairsLV::QxPairsLV(int min1, int max1, int min2, int max2, int minpairs, int maxpairs, QxPairsView qpxv, QWidget* parent): 
-    QxPairsBase(min1, max1, min2, max2, minpairs, maxpairs, qpxv, parent){ m_pairs.reserve(maxpairs); }
-QxPairsLV::QxPairsLV(int min1, int max1, float min2, float max2, int minpairs, int maxpairs, QxPairsView qpxv, QWidget* parent): 
-    QxPairsBase(min1, max1, min2, max2, minpairs, maxpairs, qpxv, parent){ m_pairs.reserve(maxpairs); }
-QxPairsLV::QxPairsLV(float min1, float max1, int min2, int max2, int minpairs, int maxpairs, QxPairsView qpxv, QWidget* parent): 
-    QxPairsBase(min1, max1, min2, max2, minpairs, maxpairs, qpxv, parent){ m_pairs.reserve(maxpairs); }
-QxPairsLV::QxPairsLV(float min1, float max1, float min2, float max2, int minpairs, int maxpairs, QxPairsView qpxv, QWidget* parent): 
-    QxPairsBase(min1, max1, min2, max2, minpairs, maxpairs, qpxv, parent){ m_pairs.reserve(maxpairs); }
-
-void QxPairsLV::setPairs(const QList<QVariant>& pp)
-{
-  m_pairs = pp;
-  inner_updatePairs(true);
-}
-
-void QxPairsLV::setPairs(unsigned int count, const void* nativeptr)
-{
-  m_pairs.clear();
-#define EXPAND_LV_SETPAIRS(PM, type_1, type_2) \
-                        else if (m_mode == PM) \
-                        { \
-                          const std::pair<type_1, type_2>* ptr = (const std::pair<type_1, type_2>*)nativeptr; \
-                          for (unsigned int i=0; i<count; i++) \
-                            m_pairs.push_back(paircast_forward_lv(ptr[i].first, ptr[i].second)); \
-                        }
-  
-  if (false){}
-  EXPAND_LV_SETPAIRS(PM_II, int, int)
-  EXPAND_LV_SETPAIRS(PM_IF, int, float)
-  EXPAND_LV_SETPAIRS(PM_FI, float, int)
-  EXPAND_LV_SETPAIRS(PM_FF, float, float)
-  inner_updatePairs(true);
-}
-
-void QxPairsLV::inner_updatePairs(bool remit)
-{  
-  int count_v = m_pairs.count();
-  {
-    int count_l = m_lay->count();
-    if (count_l > count_v)
-    {
-      for (int i=count_v; i<count_l; i++)
-        m_lay->takeAt(count_v)->widget()->deleteLater();
-    }
-    else if (count_l < count_v)
-    {
-      for (int i=count_l; i<count_v; i++)
-        addUninitializedPair();
-    }
-  }
-  
-  for (int i=0; i<count_v; i++)
-  {
-    QBoxLayout* lay_inside_widget = (QBoxLayout*)m_lay->itemAt(i)->widget()->layout();
-    if (m_mode == PM_II)
-    {
-      QPair<int, int> value = m_pairs[i].value<QPair<int, int>>();
-      ((QSpinBox*)(lay_inside_widget->itemAt(1 + 0)->widget()))->setValue(value.first);
-      ((QSpinBox*)(lay_inside_widget->itemAt(1 + 1)->widget()))->setValue(value.second);
-    }
-    else if (m_mode == PM_IF)
-    {
-      QPair<int, float>   value = m_pairs[i].value<QPair<int, float>>();
-      ((QSpinBox*)(lay_inside_widget->itemAt(1 + 0)->widget()))->setValue(value.first);
-      ((QDoubleSpinBox*)(lay_inside_widget->itemAt(1 + 1)->widget()))->setValue(value.second);
-    }
-    else if (m_mode == PM_FI)
-    {
-      QPair<float, int>   value = m_pairs[i].value<QPair<float, int>>();
-      ((QDoubleSpinBox*)(lay_inside_widget->itemAt(1 + 0)->widget()))->setValue(value.first);
-      ((QSpinBox*)(lay_inside_widget->itemAt(1 + 1)->widget()))->setValue(value.second);
-    }
-    else if (m_mode == PM_FF)
-    {
-      QPair<float, float>   value = m_pairs[i].value<QPair<float, float>>();
-      ((QDoubleSpinBox*)(lay_inside_widget->itemAt(1 + 0)->widget()))->setValue(value.first);
-      ((QDoubleSpinBox*)(lay_inside_widget->itemAt(1 + 1)->widget()))->setValue(value.second);
-    }
-  }
-  
-  if (remit)
-    emit globalChanged();
-}
-
-void QxPairsLV::pairs_remove(int idx)
-{
-  m_pairs.removeAt(idx);
-}
-
-void QxPairsLV::pairs_append()
-{
-  if (m_mode == PM_II)        m_pairs.push_back(QVariant::fromValue(QPair<int,int>()));
-  else if (m_mode == PM_IF)   m_pairs.push_back(QVariant::fromValue(QPair<int,float>()));
-  else if (m_mode == PM_FI)   m_pairs.push_back(QVariant::fromValue(QPair<float,int>()));
-  else if (m_mode == PM_FF)   m_pairs.push_back(QVariant::fromValue(QPair<float,float>()));
-}
-
-#define EXPAND_LV_INTCHANGED(PM, type1, type2, COL) \
-                        else if (m_mode == PM) \
-                        { \
-                          QPair<type1, type2> value = m_pairs[row].value<QPair<type1, type2>>(); \
-                          value.COL = v; \
-                          m_pairs[row] = QVariant::fromValue(value); \
-                        }
-
-void QxPairsLV::pairs_change_first(int row, int v)
-{
-  if (false) {}
-  EXPAND_LV_INTCHANGED(PM_II, int, int, first)
-  EXPAND_LV_INTCHANGED(PM_IF, int, float, first)
-  EXPAND_LV_INTCHANGED(PM_FI, float, int, first)
-  EXPAND_LV_INTCHANGED(PM_FF, float, float, first)
-}
-
-void QxPairsLV::pairs_change_first(int row, float v)
-{
-  if (false) {}
-  EXPAND_LV_INTCHANGED(PM_II, int, int, first)
-  EXPAND_LV_INTCHANGED(PM_IF, int, float, first)
-  EXPAND_LV_INTCHANGED(PM_FI, float, int, first)
-  EXPAND_LV_INTCHANGED(PM_FF, float, float, first)
-}
-
-void QxPairsLV::pairs_change_second(int row, int v)
-{
-  if (false) {}
-  EXPAND_LV_INTCHANGED(PM_II, int, int, second)
-  EXPAND_LV_INTCHANGED(PM_IF, int, float, second)
-  EXPAND_LV_INTCHANGED(PM_FI, float, int, second)
-  EXPAND_LV_INTCHANGED(PM_FF, float, float, second)
-}
-
-void QxPairsLV::pairs_change_second(int row, float v)
-{
-  if (false) {}
-  EXPAND_LV_INTCHANGED(PM_II, int, int, second)
-  EXPAND_LV_INTCHANGED(PM_IF, int, float, second)
-  EXPAND_LV_INTCHANGED(PM_FI, float, int, second)
-  EXPAND_LV_INTCHANGED(PM_FF, float, float, second)
-}
-*/

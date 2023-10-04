@@ -206,6 +206,7 @@ enum    _BS_LAYTYPE {   _BS_BOXED_LAYOUT, _BS_NONBOXED_LAYOUT, _BS_NOLAYOUT, _BS
 #define BS_STACK_CONNECT_MAPPER(pMapper)           QObject::connect(pMapper, SIGNAL(mapped(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
 #define BS_STACK_CONNECT_BGROUP(pBgroup)           QObject::connect(pBgroup, SIGNAL(buttonClicked(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
 #define BS_STACK_CONNECT_COMBOBOX(pCombo)           QObject::connect(pCombo, SIGNAL(currentIndexChanged(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
+#define BS_STACKLAYOUT ((QStackedLayout*)_bs_active)
 
 #define BS_START_GROUP(title, layouttype)  _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QGroupBox(title);  { layouttype*   _bs_active = new layouttype();   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
 #define BS_START_GROUP_HMAX_VMIN(title, layouttype)            BS_START_GROUP(title, layouttype)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
@@ -281,7 +282,8 @@ enum    _BS_LAYTYPE {   _BS_BOXED_LAYOUT, _BS_NONBOXED_LAYOUT, _BS_NOLAYOUT, _BS
 #define BS_START_SCROLL_H_HMIN_VMAX         BS_START_SCROLL_H    _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
 #define BS_START_SCROLL_H_HMAX_VMAX         BS_START_SCROLL_H    _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
-#define BS_NOFRAME_SCROLL     _bs_topScroll->setFrameShape(QFrame::NoFrame);
+#define BS_SCROLL_NOFRAME     _bs_topScroll->setFrameShape(QFrame::NoFrame);
+#define BS_SCROLLAREA         scrollArea
 
 
 class BSFakeEba{  QWidget**  pwdg;  QWidget*  native; public:   
