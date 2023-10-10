@@ -323,7 +323,7 @@ public:
   bool                      manualUpdate(const bhbkey_t& key, const QVariant& value, bool wdgSet=true); /// write&storeptr&remit; only write in sets if not
   bool                      manualUpdateIfContains(const bhbkey_t& key, const QVariant& value, bool wdgSet=true); /// write&storeptr&remit if contains key; only write in sets if not
   
-  BSBuilderManualUpdater*   createManualUpdater(const bhbkey_t& key, bool ptrlocal=true, QObject* parent=NULL); /// not safe!!
+  BSBuilderManualUpdater*   createManualUpdater(const bhbkey_t& key, QObject* parent=NULL); /// not safe!!
   BSBuilderManualUpdater*   createManualUpdaterBool(const bhbkey_t& key, bool value, bool* pvalue, bool ptrlocal=true, QObject* parent=NULL);
   BSBuilderManualUpdater*   createManualUpdaterInt(const bhbkey_t& key, int value, int* pvalue, bool ptrlocal=true, QObject* parent=NULL);
   BSBuilderManualUpdater*   createManualUpdaterHex(const bhbkey_t& key, int value, int* pvalue, bool ptrlocal=true, QObject* parent=NULL);

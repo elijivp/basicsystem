@@ -356,26 +356,41 @@ void QxSinglesLS::setSingles(const QStringList& pp)
   m_spls.resize(pp.count());
   m_singles.clear();  // !!
   
-  int iv;
-  float fv;
+//  int iv;
+//  float fv;
   for (int i=0; i<pp.count(); i++)
   {
-    QString str = pp[i];
-    QTextStream qts(&str);
-    
     if (m_mode == SM_I)
     {
-      qts >> iv;
-      m_spls[i].typed.as_int = iv;
+      m_spls[i].typed.as_int = pp[i].toInt();
+      m_spls[i].pstr = QString::number(m_spls[i].typed.as_int);
     }
     else if (m_mode == SM_F)
     {
-      qts >> fv;
-      m_spls[i].typed.as_float = fv;
+      m_spls[i].typed.as_float = pp[i].toFloat();
+      m_spls[i].pstr = QString::number(m_spls[i].typed.as_float);
     }
-    
     SINGLES_LS_PUSH_BY(i);
   }
+  
+//  for (int i=0; i<pp.count(); i++)
+//  {
+//    QString str = pp[i];
+//    QTextStream qts(&str);
+    
+//    if (m_mode == SM_I)
+//    {
+//      qts >> iv;
+//      m_spls[i].typed.as_int = iv;
+//    }
+//    else if (m_mode == SM_F)
+//    {
+//      qts >> fv;
+//      m_spls[i].typed.as_float = fv;
+//    }
+    
+//    SINGLES_LS_PUSH_BY(i);
+//  }
   inner_updateSingles(true);
 }
 

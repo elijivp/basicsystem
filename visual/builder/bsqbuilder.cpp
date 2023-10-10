@@ -330,6 +330,15 @@ static void updatewdg_splitter(const QVariant& from, const bhbdataex_t& /*dex*/,
   ((QSplitter*)result)->setSizes(slist);
 }
 
+static void updatewdg_singles_lv(const QVariant& from, const bhbdataex_t& /*dex*/, QObject* result)
+{
+  ((QxSinglesLV*)result)->setSingles(from.toList());
+}
+static void updatewdg_singles_s(const QVariant& from, const bhbdataex_t& /*dex*/, QObject* result)
+{
+  ((QxSinglesLS*)result)->setSingles(from.toStringList());
+}
+
 static void updatewdg_pairs_lv(const QVariant& from, const bhbdataex_t& /*dex*/, QObject* result)
 {
   ((QxPairsLV*)result)->setPairs(from.toList());
@@ -1434,7 +1443,7 @@ bool BSBuilder::manualUpdateIfContains(const bhbkey_t& key, const QVariant& valu
   return manualUpdate(key, value, wdgSet);
 }
 
-BSBuilderManualUpdater*   BSBuilder::createManualUpdater(const bhbkey_t& key, bool ptrlocal, QObject* parent)
+BSBuilderManualUpdater*   BSBuilder::createManualUpdater(const bhbkey_t& key, QObject* parent)
 {
   if (pImpl->srswImage.contains(key) == false)
     return NULL;
@@ -1448,8 +1457,10 @@ BSBuilderManualUpdater*   BSBuilder::createManualUpdater(const bhbkey_t& key, bo
   return result;
 }
 
-#define BSB_RETEMPLATE_CBMU   pImpl->manupHash(key, value, pvalue, ptrlocal); \
-  bhbelem_t& be = pImpl->srswImage[key];  be.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET; \
+#define BSB_RETEMPLATE_CBMU \
+  pImpl->manupHash(key, value, pvalue, ptrlocal); \
+  bhbelem_t& be = pImpl->srswImage[key]; \
+  be.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET; \
   BSBuilderManualUpdater* result = new BSBuilderManualUpdater(pImpl, key, false, false, parent); return result;
 
 BSBuilderManualUpdater*  BSBuilder::createManualUpdaterBool(const bhbkey_t& key, bool value, bool* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
@@ -1851,6 +1862,7 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
     {
       bhbelem_t& elem = srswImage[key];
       elem.writedesc = bhbkey_pack(key);
+      elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
       if (dropToDefault)
@@ -1862,11 +1874,11 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
     {
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
+      elem.serialize_banned = 0;
       elem.data = typename BSBcaster<T>::variant_type(*value);
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
-      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
       srswImage.insert(key, elem);
       if (fileSets && setsDirectWrite)
         serialize(elem);
@@ -1886,6 +1898,7 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
     {
       bhbelem_t& elem = srswImage[key];
       elem.writedesc = bhbkey_pack(key);
+      elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
       
@@ -1907,11 +1920,11 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
 //      Q_ASSERT(vdiapMin <= *value && *value < vdiapMax);
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
+      elem.serialize_banned = 0;
       elem.data = typename BSBcaster<T>::variant_type(*value);
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
-      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
       srswImage.insert(key, elem);
       if (fileSets && setsDirectWrite)
         serialize(elem);
@@ -1933,6 +1946,7 @@ void BSBuilderPrivate::connectHashQxList(const bhbkey_t& key, T* value, T* value
     {
       bhbelem_t& elem = srswImage[key];
       elem.writedesc = bhbkey_pack(key);
+      elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
       elem.ptrupdater_func = upptr_fn;//fillptr_fn<T*>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
       
@@ -1948,11 +1962,11 @@ void BSBuilderPrivate::connectHashQxList(const bhbkey_t& key, T* value, T* value
 //      Q_ASSERT(vdiapMin <= *value && *value < vdiapMax);
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
+      elem.serialize_banned = 0;
       upvar_fn(value, &elem.data);
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
       elem.ptrupdater_func = upptr_fn; //fillptr_fn<T*>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
-      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
       
       if (valueRemote != nullptr)
         *valueRemote = *value;
@@ -1974,6 +1988,7 @@ void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char*
     {
       bhbelem_t& elem = srswImage[key];
       elem.writedesc = bhbkey_pack(key);
+      elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
       elem.dataex.limit = maxlen;
       elem.ptrupdater_func = fillptr_fn<char*>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
@@ -1984,12 +1999,12 @@ void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char*
     {
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
+      elem.serialize_banned = 0;
       elem.data.setValue(QByteArray(value, maxlen));
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
       elem.dataex.limit = maxlen;
       elem.ptrupdater_func = fillptr_fn<char*>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
-      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
       srswImage.insert(key, elem);
       if (fileSets && setsDirectWrite)
         serialize(elem);
@@ -2011,6 +2026,7 @@ void BSBuilderPrivate::manupHash(const bhbkey_t& key, const T& valueDef, T* valu
     {
       bhbelem_t& elem = srswImage[key];
       elem.writedesc = bhbkey_pack(key);
+      elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
 //      elem.onRemoteWrite = onfillptr_fnarg_t(nullptr, nullptr);
 //      elem.onRemoteRead = onfillvrt_fnarg_t(nullptr, nullptr);
       
@@ -2022,9 +2038,9 @@ void BSBuilderPrivate::manupHash(const bhbkey_t& key, const T& valueDef, T* valu
     {
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
+      elem.serialize_banned = 0;
       elem.data = typename BSBcaster<T>::variant_type(valueDef);
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
-      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
       elem.act_conseqidx = 0;
       elem.act_remit = BSBuilder::BSE_NONE;
       elem.act_remidx = 0;
@@ -2079,7 +2095,6 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QLineE
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   elem.restoration_func = updatewdg_edit<T>;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
@@ -2102,8 +2117,6 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QAbstr
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
-  
   elem.dataex.additiv = additiv;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
@@ -2138,7 +2151,8 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QAbstr
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.serialize_banned = btnspecs == CA_CLICK? bhbelem_t::BANNED_MANUAL : (elem.serialize_banned & ~bhbelem_t::BANNED_BY_NOWIDGET);
+  if (btnspecs == CA_CLICK)
+    elem.serialize_banned =  bhbelem_t::BANNED_MANUAL;
   elem.dataex.additiv = additiv;
   
   elem.restoration_func = btnspecs == CA_CLICK? nullptr : btnspecs == CA_CHECKBOOL? updatewdg_abchecked_bool : updatewdg_abchecked_int;
@@ -2172,8 +2186,6 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QSpinB
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
-  
   elem.restoration_func = updatewdg_spinbox;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
@@ -2194,8 +2206,6 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QDoubl
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
-  
   elem.restoration_func = updatewdg_doublespinbox;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
@@ -2216,8 +2226,6 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QButto
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
-  
   elem.dataex.additiv = additiv;
   elem.restoration_func = updatewdg_btngroup;
   elem.restoration_widget = result;
@@ -2255,8 +2263,6 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QCombo
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
-  
   elem.restoration_func = updatewdg_combobox;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
@@ -2278,8 +2284,6 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QTabBa
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
-  
   elem.restoration_func = updatewdg_tabbar;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
@@ -2301,8 +2305,6 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QTabWi
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
-  
   elem.restoration_func = updatewdg_tabwidget;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
@@ -2324,8 +2326,6 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QSplit
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = 0;
-  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
-  
   elem.restoration_func = updatewdg_splitter;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
@@ -2347,9 +2347,7 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxSing
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
-  
-  elem.restoration_func = updatewdg_pairs_lv;
+  elem.restoration_func = updatewdg_singles_lv;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
   result->setProperty("bhbkey", QVariant(key));
@@ -2371,9 +2369,7 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxSing
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
-  
-  elem.restoration_func = updatewdg_pairs_s;
+  elem.restoration_func = updatewdg_singles_s;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
   result->setProperty("bhbkey", QVariant(key));
@@ -2395,8 +2391,6 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxPair
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
-  
   elem.restoration_func = updatewdg_pairs_lv;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
@@ -2419,8 +2413,6 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxPair
   elem.act_conseqidx = counterConseq++;
   elem.act_remit = bs_action;
   elem.act_remidx = group;
-  elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
-  
   elem.restoration_func = updatewdg_pairs_s;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
