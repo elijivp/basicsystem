@@ -27,7 +27,7 @@ public:
     msTimeoutDropData(msdropdata), msTimeoutListen(mslisten), 
     isServer(true), port(localport)
   {
-    socketLimit = limitsize;
+    socketLimit = limitsize*4;
   }
   BSSIZESTRICTReceiverTCP(QHostAddress remote_addr, int remote_port, SizeType limitsize, int msdatatodata, int msdropdata, int msconnect=-1, int msindata=10):
     sizeLimit(limitsize),
@@ -35,7 +35,7 @@ public:
     msTimeoutDropData(msdropdata), msTimeoutListen(msconnect),
     isServer(false), addr(remote_addr), port(remote_port)
   {
-    socketLimit = limitsize;
+    socketLimit = limitsize*4;
   }
   
   void  setReadBufferSize(long int size)
