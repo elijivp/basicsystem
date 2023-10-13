@@ -27,8 +27,14 @@ struct QxSinglesView
   } spin;
   int         lbl_tauid;
   QxSinglesView(): btn_add {0, "+"}, btns_rm {0, "-"}, spin{0, 0, 0}, lbl_tauid(0) {}
-  QxSinglesView(int tauid_add, const char* title_add, int tauid_rms, const char* title_rms, int tauid_col, int tauid_lbl=0): 
-                    btn_add {tauid_add }, btns_rm {tauid_rms}, spin{tauid_col, 0, 0}, lbl_tauid(tauid_lbl) 
+  QxSinglesView(int tauid_add, const char* title_add, int tauid_rms, const char* title_rms, int tauid_col): 
+                    btn_add {tauid_add }, btns_rm {tauid_rms}, spin{tauid_col, 0, 0}, lbl_tauid(0) 
+    {
+      strcpy(btn_add.title, title_add);
+      strcpy(btns_rm.title, title_rms);
+    }
+  QxSinglesView(int tauid_add, const char* title_add, int tauid_rms, const char* title_rms, int tauid_col, int minwidth, int tauid_lbl=0): 
+                    btn_add {tauid_add }, btns_rm {tauid_rms}, spin{tauid_col, minwidth, 0}, lbl_tauid(tauid_lbl) 
     {
       strcpy(btn_add.title, title_add);
       strcpy(btns_rm.title, title_rms);
@@ -93,8 +99,8 @@ public:
 public:
   const QList<QVariant>&  singles() const { return m_singles; }
   QList<QVariant>&        singles() { return m_singles; }
-  void                    setSingles(const QList<QVariant>& pp);
-  void                    setSingles(unsigned int count, const void* nativeptr);
+  void                    setSingles(const QList<QVariant>& pp, bool signalafter=true);
+  void                    setSingles(unsigned int count, const void* nativeptr, bool signalafter=true);
 protected:
   void    inner_updateSingles(bool remit);
 protected:
@@ -129,8 +135,8 @@ public:
   QxSinglesLS(float min, float max, int minsingles, int maxsingles, QxSinglesView qpxv=QxSinglesView(), QWidget* parent=nullptr);
 public:
   const QStringList&      singles() const { return m_singles; }
-  void                    setSingles(const QStringList& pp);
-  void                    setSingles(unsigned int count, const void* nativeptr);
+  void                    setSingles(const QStringList& pp, bool signalafter=true);
+  void                    setSingles(unsigned int count, const void* nativeptr, bool signalafter=true);
 protected:
   void    inner_updateSingles(bool remit);
 protected:

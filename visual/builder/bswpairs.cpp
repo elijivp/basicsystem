@@ -430,13 +430,13 @@ QxPairsLV::QxPairsLV(float min1, float max1, int min2, int max2, int minpairs, i
 QxPairsLV::QxPairsLV(float min1, float max1, float min2, float max2, int minpairs, int maxpairs, QxPairsView qpxv, QWidget* parent): 
     QxPairsBase(min1, max1, min2, max2, minpairs, maxpairs, qpxv, parent){ m_pairs.reserve(maxpairs); }
 
-void QxPairsLV::setPairs(const QList<QVariant>& pp)
+void QxPairsLV::setPairs(const QList<QVariant>& pp, bool signalafter)
 {
   m_pairs = pp;
-  inner_updatePairs(true);
+  inner_updatePairs(signalafter);
 }
 
-void QxPairsLV::setPairs(unsigned int count, const void* nativeptr)
+void QxPairsLV::setPairs(unsigned int count, const void* nativeptr, bool signalafter)
 {
   m_pairs.clear();
 #define EXPAND_LV_SETPAIRS(PM, type_1, type_2) \
@@ -452,7 +452,7 @@ void QxPairsLV::setPairs(unsigned int count, const void* nativeptr)
   EXPAND_LV_SETPAIRS(PM_IF, int, float)
   EXPAND_LV_SETPAIRS(PM_FI, float, int)
   EXPAND_LV_SETPAIRS(PM_FF, float, float)
-  inner_updatePairs(true);
+  inner_updatePairs(signalafter);
 }
 
 void QxPairsLV::inner_updatePairs(bool remit)
@@ -652,7 +652,7 @@ QxPairsLS::QxPairsLS(float min1, float max1, float min2, float max2, int minpair
 #define PAIRS_LS_ASSIGN(idx)    m_pairs[idx] = QString("{ " + m_spls[idx].pstr[0] + ", " + m_spls[idx].pstr[1] + " }");
                        
 
-void QxPairsLS::setPairs(const QStringList& pp)
+void QxPairsLS::setPairs(const QStringList& pp, bool signalafter)
 {
   m_spls.resize(pp.count());
   m_pairs.clear();  // !!
@@ -701,10 +701,10 @@ void QxPairsLS::setPairs(const QStringList& pp)
     
     PAIRS_LS_PUSH_BY(i);
   }
-  inner_updatePairs(true);
+  inner_updatePairs(signalafter);
 }
 
-void QxPairsLS::setPairs(unsigned int count, const void* nativeptr)
+void QxPairsLS::setPairs(unsigned int count, const void* nativeptr, bool signalafter)
 {
   m_spls.resize(count);
   m_pairs.clear();
@@ -728,7 +728,7 @@ void QxPairsLS::setPairs(unsigned int count, const void* nativeptr)
   EXPAND_LS_SETPAIRS(PM_IF, int, float)
   EXPAND_LS_SETPAIRS(PM_FI, float, int)
   EXPAND_LS_SETPAIRS(PM_FF, float, float)
-  inner_updatePairs(true);
+  inner_updatePairs(signalafter);
 }
 
 

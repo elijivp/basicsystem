@@ -27,9 +27,14 @@ struct QxPairsView
   } spin_first, spin_second;
   int         lbl_tauid;
   QxPairsView(): btn_add {0, "+"}, btns_rm {0, "-"}, spin_first{0, 0, 0}, spin_second{0, 0, 0}, lbl_tauid(0) {}
-//  QxPairsView(int prec1, int sso1, int prec2, int sso2): btn_add {0, "+"}, btns_rm {0, "-"}, spin_first{0, prec1, sso1, 0, 0}, spin_second{0, prec2, sso2, 0, 0}, lbl_tauid(0) {}
-  QxPairsView(int tauid_add, const char* title_add, int tauid_rms, const char* title_rms, int tauid_col1, int tauid_col2, int tauid_lbl=0): 
-                    btn_add {tauid_add }, btns_rm {tauid_rms}, spin_first{tauid_col1, 0, 0}, spin_second{tauid_col2, 0, 0}, lbl_tauid(tauid_lbl) 
+  QxPairsView(int tauid_add, const char* title_add, int tauid_rms, const char* title_rms, int tauid_col1, int tauid_col2): 
+                    btn_add {tauid_add }, btns_rm {tauid_rms}, spin_first{tauid_col1, 0, 0}, spin_second{tauid_col2, 0, 0}, lbl_tauid(0) 
+    {
+      strcpy(btn_add.title, title_add);
+      strcpy(btns_rm.title, title_rms);
+    }
+  QxPairsView(int tauid_add, const char* title_add, int tauid_rms, const char* title_rms, int tauid_col1, int minwidth1, int tauid_col2, int minwidth2, int tauid_lbl=0): 
+                    btn_add {tauid_add }, btns_rm {tauid_rms}, spin_first{tauid_col1, minwidth1, 0}, spin_second{tauid_col2, minwidth2, 0}, lbl_tauid(tauid_lbl) 
     {
       strcpy(btn_add.title, title_add);
       strcpy(btns_rm.title, title_rms);
@@ -102,8 +107,8 @@ public:
 public:
   const QList<QVariant>&  pairs() const { return m_pairs; }
   QList<QVariant>&        pairs() { return m_pairs; }
-  void                    setPairs(const QList<QVariant>& pp);
-  void                    setPairs(unsigned int count, const void* nativeptr);
+  void                    setPairs(const QList<QVariant>& pp, bool signalafter=true);
+  void                    setPairs(unsigned int count, const void* nativeptr, bool signalafter=true);
 protected:
   void    inner_updatePairs(bool remit);
 protected:
@@ -146,8 +151,8 @@ public:
   QxPairsLS(float min1, float max1, float min2, float max2, int minpairs, int maxpairs, QxPairsView qpxv=QxPairsView(), QWidget* parent=nullptr);
 public:
   const QStringList&      pairs() const { return m_pairs; }
-  void                    setPairs(const QStringList& pp);
-  void                    setPairs(unsigned int count, const void* nativeptr);
+  void                    setPairs(const QStringList& pp, bool signalafter=true);
+  void                    setPairs(unsigned int count, const void* nativeptr, bool signalafter=true);
 protected:
   void    inner_updatePairs(bool remit);
 protected:

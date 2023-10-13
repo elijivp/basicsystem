@@ -222,13 +222,13 @@ QxSinglesLV::QxSinglesLV(int min, int max, int minsingles, int maxsingles, QxSin
 QxSinglesLV::QxSinglesLV(float min, float max, int minsingles, int maxsingles, QxSinglesView qpxv, QWidget* parent): 
     QxSinglesBase(min, max, minsingles, maxsingles, qpxv, parent){ m_singles.reserve(maxsingles); }
 
-void QxSinglesLV::setSingles(const QList<QVariant>& pp)
+void QxSinglesLV::setSingles(const QList<QVariant>& pp, bool signalafter)
 {
   m_singles = pp;
-  inner_updateSingles(true);
+  inner_updateSingles(signalafter);
 }
 
-void QxSinglesLV::setSingles(unsigned int count, const void* nativeptr)
+void QxSinglesLV::setSingles(unsigned int count, const void* nativeptr, bool signalafter)
 {
   m_singles.clear();
 #define EXPAND_LV_SETSINGLES(SM, type) \
@@ -242,7 +242,7 @@ void QxSinglesLV::setSingles(unsigned int count, const void* nativeptr)
   if (false){}
   EXPAND_LV_SETSINGLES(SM_I, int)
   EXPAND_LV_SETSINGLES(SM_F, float)
-  inner_updateSingles(true);
+  inner_updateSingles(signalafter);
 }
 
 void QxSinglesLV::inner_updateSingles(bool remit)
@@ -351,7 +351,7 @@ QxSinglesLS::QxSinglesLS(float min, float max, int minsingles, int maxsingles, Q
 #define SINGLES_LS_ASSIGN(idx)    m_singles[idx] = QString(m_spls[idx].pstr);
                        
 
-void QxSinglesLS::setSingles(const QStringList& pp)
+void QxSinglesLS::setSingles(const QStringList& pp, bool signalafter)
 {
   m_spls.resize(pp.count());
   m_singles.clear();  // !!
@@ -391,10 +391,10 @@ void QxSinglesLS::setSingles(const QStringList& pp)
     
 //    SINGLES_LS_PUSH_BY(i);
 //  }
-  inner_updateSingles(true);
+  inner_updateSingles(signalafter);
 }
 
-void QxSinglesLS::setSingles(unsigned int count, const void* nativeptr)
+void QxSinglesLS::setSingles(unsigned int count, const void* nativeptr, bool signalafter)
 {
   m_spls.resize(count);
   m_singles.clear();
@@ -414,7 +414,7 @@ void QxSinglesLS::setSingles(unsigned int count, const void* nativeptr)
   if (false){}
   EXPAND_LS_SETSINGLES(SM_I, int)
   EXPAND_LS_SETSINGLES(SM_F, float)
-  inner_updateSingles(true);
+  inner_updateSingles(signalafter);
 }
 
 
