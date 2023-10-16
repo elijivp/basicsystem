@@ -99,8 +99,8 @@ public:
 public:
   const QList<QVariant>&  singles() const { return m_singles; }
   QList<QVariant>&        singles() { return m_singles; }
-  void                    setSingles(const QList<QVariant>& pp, bool signalafter=true);
-  void                    setSingles(unsigned int count, const void* nativeptr, bool signalafter=true);
+  void                    setSingles(const QList<QVariant>& pp);
+  void                    setSingles(unsigned int count, const void* nativeptr);
 protected:
   void    inner_updateSingles(bool remit);
 protected:
@@ -135,8 +135,8 @@ public:
   QxSinglesLS(float min, float max, int minsingles, int maxsingles, QxSinglesView qpxv=QxSinglesView(), QWidget* parent=nullptr);
 public:
   const QStringList&      singles() const { return m_singles; }
-  void                    setSingles(const QStringList& pp, bool signalafter=true);
-  void                    setSingles(unsigned int count, const void* nativeptr, bool signalafter=true);
+  void                    setSingles(const QStringList& pp);
+  void                    setSingles(unsigned int count, const void* nativeptr);
 protected:
   void    inner_updateSingles(bool remit);
 protected:

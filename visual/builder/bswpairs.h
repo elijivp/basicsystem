@@ -107,8 +107,8 @@ public:
 public:
   const QList<QVariant>&  pairs() const { return m_pairs; }
   QList<QVariant>&        pairs() { return m_pairs; }
-  void                    setPairs(const QList<QVariant>& pp, bool signalafter=true);
-  void                    setPairs(unsigned int count, const void* nativeptr, bool signalafter=true);
+  void                    setPairs(const QList<QVariant>& pp);
+  void                    setPairs(unsigned int count, const void* nativeptr);
 protected:
   void    inner_updatePairs(bool remit);
 protected:
@@ -151,8 +151,8 @@ public:
   QxPairsLS(float min1, float max1, float min2, float max2, int minpairs, int maxpairs, QxPairsView qpxv=QxPairsView(), QWidget* parent=nullptr);
 public:
   const QStringList&      pairs() const { return m_pairs; }
-  void                    setPairs(const QStringList& pp, bool signalafter=true);
-  void                    setPairs(unsigned int count, const void* nativeptr, bool signalafter=true);
+  void                    setPairs(const QStringList& pp);
+  void                    setPairs(unsigned int count, const void* nativeptr);
 protected:
   void    inner_updatePairs(bool remit);
 protected:
