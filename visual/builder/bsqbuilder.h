@@ -46,6 +46,7 @@ public:
   virtual ~IBSFeedback(){}
   virtual void    block(bool){}
   virtual bool    blocked() const { return false; }
+  virtual void    onValueLoad()=0;    // no params!
   virtual void    onValueUpdate(const bhbkey_t&)=0;
 };
 
@@ -111,200 +112,200 @@ public:
   /// sigidx < 0? sig_event(-sigidx, ...)/sig_consequenced(-sigidx, ...)/sig_simple(-sigidx, ...) will be called
   
   /// Buttons
-  QAbstractButton*  addButton(const bhbkey_t& key, const QString& text, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
-  QAbstractButton*  addCheckButton(const bhbkey_t& key, const QString& text, bool value, bool *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
-  QAbstractButton*  addCheckButton(const bhbkey_t& key, int startsfrom, const QString& text, unsigned int  value, unsigned int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
-  QAbstractButton*  addCheckButton(const bhbkey_t& key, int startsfrom, const QString& text, int  value, int* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
-  QAbstractButton*  addCheckButton(const bhbkey_t& key, int startsfrom, const QString& text, unsigned short value, unsigned short* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
-  QAbstractButton*  addCheckButton(const bhbkey_t& key, int startsfrom, const QString& text, short value, short* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addButton(const bhbkey_t& key, const QString& text, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckButton(const bhbkey_t& key, const QString& text, bool value, bool *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckButton(const bhbkey_t& key, int startsfrom, const QString& text, unsigned int  value, unsigned int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckButton(const bhbkey_t& key, int startsfrom, const QString& text, int  value, int* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckButton(const bhbkey_t& key, int startsfrom, const QString& text, unsigned short value, unsigned short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckButton(const bhbkey_t& key, int startsfrom, const QString& text, short value, short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
   
   /// CheckBoxes
-  QAbstractButton*  addCheckBox(const bhbkey_t& key, const QString &text, bool value, bool* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
-  QAbstractButton*  addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, unsigned int value, unsigned int* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
-  QAbstractButton*  addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, int value, int* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
-  QAbstractButton*  addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, unsigned short value, unsigned short* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
-  QAbstractButton*  addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, short value, short* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckBox(const bhbkey_t& key, const QString &text, bool value, bool* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, unsigned int value, unsigned int* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, int value, int* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, unsigned short value, unsigned short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, short value, short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractButton* =NULL, bool applysets=true);
   
   /// SpinBoxes
-  QSpinBox*         addSpinBox(const bhbkey_t& key, unsigned int value, unsigned int* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
-  QSpinBox*         addSpinBox(const bhbkey_t& key, int value, int* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
-  QSpinBox*         addSpinBox(const bhbkey_t& key, unsigned short value, unsigned short* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
-  QSpinBox*         addSpinBox(const bhbkey_t& key, short value, short* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
-  QSpinBox*         addSpinBox(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, unsigned int range_min, unsigned int range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
-  QSpinBox*         addSpinBox(const bhbkey_t& key, int value, int* pvalue, int range_min, int range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
-  QSpinBox*         addSpinBox(const bhbkey_t& key, unsigned short value, unsigned short* pvalue, unsigned short range_min, unsigned short range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
-  QSpinBox*         addSpinBox(const bhbkey_t& key, short value, short* pvalue, short range_min, short range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
+  QSpinBox*         addSpinBox(const bhbkey_t& key, unsigned int value, unsigned int* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
+  QSpinBox*         addSpinBox(const bhbkey_t& key, int value, int* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
+  QSpinBox*         addSpinBox(const bhbkey_t& key, unsigned short value, unsigned short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
+  QSpinBox*         addSpinBox(const bhbkey_t& key, short value, short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
+  QSpinBox*         addSpinBox(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, unsigned int range_min, unsigned int range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
+  QSpinBox*         addSpinBox(const bhbkey_t& key, int value, int* pvalue, int range_min, int range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
+  QSpinBox*         addSpinBox(const bhbkey_t& key, unsigned short value, unsigned short* pvalue, unsigned short range_min, unsigned short range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
+  QSpinBox*         addSpinBox(const bhbkey_t& key, short value, short* pvalue, short range_min, short range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QSpinBox* =NULL, bool applysets=true);
   
   /// --//-- floating     .. set precision to 0 for autocalc precision by min,max, defaultvalue
   ///                     .. singlesteporder 0-1.0, 1-0.1, 2-0.01, 3-0.001, 4-0.0001
-  QDoubleSpinBox*   addSpinBox(const bhbkey_t& key, float value, float* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true, int precision=1, int singlesteporder=1);
-  QDoubleSpinBox*   addSpinBox(const bhbkey_t& key, double value, double* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true, int precision=1, int singlesteporder=1);
-  QDoubleSpinBox*   addSpinBox(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true, int precision=1, int singlesteporder=1);
-  QDoubleSpinBox*   addSpinBox(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true, int precision=1, int singlesteporder=1);
+  QDoubleSpinBox*   addSpinBox(const bhbkey_t& key, float value, float* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true, int precision=1, int singlesteporder=1);
+  QDoubleSpinBox*   addSpinBox(const bhbkey_t& key, double value, double* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true, int precision=1, int singlesteporder=1);
+  QDoubleSpinBox*   addSpinBox(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true, int precision=1, int singlesteporder=1);
+  QDoubleSpinBox*   addSpinBox(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true, int precision=1, int singlesteporder=1);
   /// --//-- but P is for Precision ^^      first digit is for precision (A=auto); second digit is for singlesteporder
-  QDoubleSpinBox*   addSpinBoxPA(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxPA(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxPA1(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxPA1(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxPA2(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxPA2(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP1(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP1(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP11(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP11(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP12(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP12(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP2(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP2(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP21(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP21(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP22(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP22(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP3(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP3(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP32(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP32(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP33(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP33(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP4(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP4(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP42(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP42(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP43(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP43(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP5(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP5(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP53(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP53(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP54(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
-  QDoubleSpinBox*   addSpinBoxP54(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxPA(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxPA(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxPA1(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxPA1(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxPA2(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxPA2(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP1(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP1(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP11(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP11(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP12(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP12(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP2(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP2(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP21(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP21(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP22(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP22(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP3(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP3(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP32(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP32(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP33(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP33(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP4(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP4(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP42(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP42(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP43(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP43(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP5(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP5(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP53(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP53(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP54(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
+  QDoubleSpinBox*   addSpinBoxP54(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QDoubleSpinBox* =NULL, bool applysets=true);
   
   
   /// text edit
-  QLineEdit*        addEdit(const bhbkey_t& key, QString value, QString *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL);
-  QLineEdit*        addEditIP(const bhbkey_t& key, QString value, QString *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL);
-  QLineEdit*        addEditHex(const bhbkey_t& key, int value, int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
-  QLineEdit*        addEdit(const bhbkey_t& key, const char* value, char* pvalue=NULL, int maxlen=256, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* result =NULL);
+  QLineEdit*        addEdit(const bhbkey_t& key, QString value, QString *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL);
+  QLineEdit*        addEditIP(const bhbkey_t& key, QString value, QString *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL);
+  QLineEdit*        addEditHex(const bhbkey_t& key, int value, int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
+  QLineEdit*        addEdit(const bhbkey_t& key, const char* value, char* pvalue=NULL, int maxlen=256, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* result =NULL);
   
   /// FLOATINGS
-  QLineEdit*        addEdit(const bhbkey_t& key, float value, float *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
-  QLineEdit*        addEditUFloat(const bhbkey_t& key, float value, float *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
-  QLineEdit*        addEdit(const bhbkey_t& key, double value, double *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
-  QLineEdit*        addEditUDouble(const bhbkey_t& key, double value, double *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
+  QLineEdit*        addEdit(const bhbkey_t& key, float value, float *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
+  QLineEdit*        addEditUFloat(const bhbkey_t& key, float value, float *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
+  QLineEdit*        addEdit(const bhbkey_t& key, double value, double *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
+  QLineEdit*        addEditUDouble(const bhbkey_t& key, double value, double *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
   
   /// INTEGRALS
-  QLineEdit*        addEdit(const bhbkey_t& key, unsigned int value, unsigned int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
-  QLineEdit*        addEdit(const bhbkey_t& key, int value, int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
-  QLineEdit*        addEdit(const bhbkey_t& key, unsigned short value, unsigned short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
-  QLineEdit*        addEdit(const bhbkey_t& key, short value, short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
+  QLineEdit*        addEdit(const bhbkey_t& key, unsigned int value, unsigned int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
+  QLineEdit*        addEdit(const bhbkey_t& key, int value, int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
+  QLineEdit*        addEdit(const bhbkey_t& key, unsigned short value, unsigned short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
+  QLineEdit*        addEdit(const bhbkey_t& key, short value, short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
   
   /// Slider
-  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, unsigned int value, unsigned int *pvalue=NULL, unsigned int minvalue=0, unsigned int maxvalue=100, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractSlider* =NULL, bool applysets=true);
-  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, int value, int *pvalue=NULL, int minvalue=0, int maxvalue=100, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractSlider* =NULL, bool applysets=true);
-  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, unsigned short value, unsigned short* pvalue=NULL, unsigned short minvalue=0, unsigned short maxvalue=100, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractSlider* =NULL, bool applysets=true);
-  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, short value, short* pvalue=NULL, short minvalue=0, short maxvalue=100, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractSlider* =NULL, bool applysets=true);
-  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, float value, float* pvalue=NULL, float minvalue=0.0f, float maxvalue=1.0f, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractSlider* =NULL, bool applysets=true, int precision=2);
-  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, double value, double* pvalue=NULL, double minvalue=0.0, double maxvalue=1.0, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractSlider* =NULL, bool applysets=true, int precision=2);
+  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, unsigned int value, unsigned int *pvalue=NULL, unsigned int minvalue=0, unsigned int maxvalue=100, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractSlider* =NULL, bool applysets=true);
+  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, int value, int *pvalue=NULL, int minvalue=0, int maxvalue=100, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractSlider* =NULL, bool applysets=true);
+  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, unsigned short value, unsigned short* pvalue=NULL, unsigned short minvalue=0, unsigned short maxvalue=100, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractSlider* =NULL, bool applysets=true);
+  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, short value, short* pvalue=NULL, short minvalue=0, short maxvalue=100, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractSlider* =NULL, bool applysets=true);
+  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, float value, float* pvalue=NULL, float minvalue=0.0f, float maxvalue=1.0f, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractSlider* =NULL, bool applysets=true, int precision=2);
+  QAbstractSlider*  addSlider(const bhbkey_t& key, bool horizontal, double value, double* pvalue=NULL, double minvalue=0.0, double maxvalue=1.0, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QAbstractSlider* =NULL, bool applysets=true, int precision=2);
   
   /// ComboBox
-  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, const QStringList& items, unsigned int value, unsigned int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
-  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, const QStringList& items, int value, int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
-  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, const QStringList& items, unsigned short value, unsigned short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
-  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, const QStringList& items, short value, short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
-  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
-  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
-  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
-  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
-  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, QComboBox*, unsigned int value, unsigned int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
-  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, QComboBox*, int value, int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
-  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, QComboBox*, unsigned short value, unsigned short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
-  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, QComboBox*, short value, short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
+  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, const QStringList& items, unsigned int value, unsigned int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
+  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, const QStringList& items, int value, int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
+  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, const QStringList& items, unsigned short value, unsigned short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
+  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, const QStringList& items, short value, short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
+  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
+  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
+  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
+  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QComboBox* =NULL, bool applysets=true);
+  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, QComboBox*, unsigned int value, unsigned int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
+  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, QComboBox*, int value, int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
+  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, QComboBox*, unsigned short value, unsigned short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
+  QComboBox*        addComboBox(const bhbkey_t& key, int startsfrom, QComboBox*, short value, short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
   
   /// Groups
-//  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int value, int *pvalue, int bs_action, int sigidx, int count, ...);
-  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned int value, unsigned int* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
-  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, int value, int* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
-  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned short value, unsigned short* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
-  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, short value, short* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
-  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
-  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
-  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
-  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
+//  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int value, int *pvalue, int flags, int sigidx, int count, ...);
+  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned int value, unsigned int* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
+  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, int value, int* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
+  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned short value, unsigned short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
+  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, short value, short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
+  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
+  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
+  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
+  QButtonGroup*     addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
 
-  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned int value, unsigned int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, int value, int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned short value, unsigned short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, short value, short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned int value, unsigned int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, int value, int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned short value, unsigned short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList& names, short value, short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
   /// startsfrom = off value, buttons enumerated from 0.., independent of startsfrom
-  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned int value, unsigned int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList& names, int value, int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned short value, unsigned short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList& names, short value, short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
-  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned int value, unsigned int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList& names, int value, int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned short value, unsigned short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList& names, short value, short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
+  QButtonGroup*     addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QButtonGroup* =NULL);
   
-//  QListWidget*      addListWidget(const bhbkey_t& key, const QStringList& items, unsigned int index, unsigned int *pindex=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QListWidget* =NULL, bool applysets=true);
-  QTabBar*          addTabBar(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned int value, unsigned int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QTabBar* =NULL, bool applysets=true);
-  QTabBar*          addTabBar(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QTabBar* =NULL, bool applysets=true);
-  QTabWidget*       connectTabWidget(QTabWidget*, const bhbkey_t& key, unsigned int value, unsigned int *pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
+//  QListWidget*      addListWidget(const bhbkey_t& key, const QStringList& items, unsigned int index, unsigned int *pindex=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QListWidget* =NULL, bool applysets=true);
+  QTabBar*          addTabBar(const bhbkey_t& key, int startsfrom, const QStringList& names, unsigned int value, unsigned int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QTabBar* =NULL, bool applysets=true);
+  QTabBar*          addTabBar(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QTabBar* =NULL, bool applysets=true);
+  QTabWidget*       connectTabWidget(QTabWidget*, const bhbkey_t& key, unsigned int value, unsigned int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr);
   
   QSplitter*        connectSplitter(QSplitter*, const bhbkey_t& key, IBSFeedback* sigup=nullptr);
 public:
-  QxSinglesLS*        addSinglesLS(const bhbkey_t& key, int maxpairs, int min, int max, QVector<int>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* =NULL);
-  QxSinglesLS*        addSinglesLS(const bhbkey_t& key, int maxpairs, float min, float max, QVector<float>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* =NULL, int precision=1, int singlesteporder=1);
+  QxSinglesLS*        addSinglesLS(const bhbkey_t& key, int maxpairs, int min, int max, QVector<int>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* =NULL);
+  QxSinglesLS*        addSinglesLS(const bhbkey_t& key, int maxpairs, float min, float max, QVector<float>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* =NULL, int precision=1, int singlesteporder=1);
   template <int P, int S=0>
-  QxSinglesLS*        addSinglesLSP(const bhbkey_t& key, int maxpairs, float min, float max, QVector<float>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* ptr=NULL)
-  { return addSinglesLS(key, maxpairs, min, max, pvalue, bs_action, sigup, ptr, P, S); }
+  QxSinglesLS*        addSinglesLSP(const bhbkey_t& key, int maxpairs, float min, float max, QVector<float>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* ptr=NULL)
+  { return addSinglesLS(key, maxpairs, min, max, pvalue, flags, sigup, ptr, P, S); }
 
-  QxSinglesLS*        addSinglesLS(const bhbkey_t& key, int minpairs, int maxpairs, int min, int max, QVector<int> value, QVector<int>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* =NULL);
-  QxSinglesLS*        addSinglesLS(const bhbkey_t& key, int minpairs, int maxpairs, float min, float max, QVector<float> value, QVector<float>* pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* =NULL, int precision=1, int singlesteporder=1);
+  QxSinglesLS*        addSinglesLS(const bhbkey_t& key, int minpairs, int maxpairs, int min, int max, QVector<int> value, QVector<int>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* =NULL);
+  QxSinglesLS*        addSinglesLS(const bhbkey_t& key, int minpairs, int maxpairs, float min, float max, QVector<float> value, QVector<float>* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* =NULL, int precision=1, int singlesteporder=1);
   template <int P, int S=0>
-  QxSinglesLS*        addSinglesLSP(const bhbkey_t& key, int minpairs, int maxpairs, float min, float max, QVector<float> value, QVector<float>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* ptr=NULL)
-  { return addSinglesLS(key, minpairs, maxpairs, min, max, value, pvalue, bs_action, sigup, ptr, P, S); }
+  QxSinglesLS*        addSinglesLSP(const bhbkey_t& key, int minpairs, int maxpairs, float min, float max, QVector<float> value, QVector<float>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* ptr=NULL)
+  { return addSinglesLS(key, minpairs, maxpairs, min, max, value, pvalue, flags, sigup, ptr, P, S); }
 public: 
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
   
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
+  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
   
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL);
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision1=1, int singlesteporder1=1, int precision2=1, int singlesteporder2=1);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision1=1, int singlesteporder1=1, int precision2=1, int singlesteporder2=1);
   template <int P, int S=0>
-  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
-  { return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigup, ptr, P, S); }
+  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
+  { return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, flags, sigup, ptr, P, S); }
   template <int P, int S=0>
-  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
-  { return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigup, ptr, P, S); }
+  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
+  { return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, flags, sigup, ptr, P, S); }
   template <int P1, int S1, int P2, int S2>
-  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
-  { return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigup, ptr, P1, S1, P2, S2); }
+  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
+  { return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, flags, sigup, ptr, P1, S1, P2, S2); }
   
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL);
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision1=1, int singlesteporder1=1, int precision2=1, int singlesteporder2=1);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
+  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision1=1, int singlesteporder1=1, int precision2=1, int singlesteporder2=1);
   template <int P, int S=0>
-  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
-  { return addPairsLS(key, minpairs, maxpairs, min0, max0, min1, max1, value, pvalue, bs_action, sigup, ptr, P, S); }
+  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
+  { return addPairsLS(key, minpairs, maxpairs, min0, max0, min1, max1, value, pvalue, flags, sigup, ptr, P, S); }
   template <int P, int S=0>
-  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
-  { return addPairsLS(key, minpairs, maxpairs, min0, max0, min1, max1, value, pvalue, bs_action, sigup, ptr, P, S); }
+  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
+  { return addPairsLS(key, minpairs, maxpairs, min0, max0, min1, max1, value, pvalue, flags, sigup, ptr, P, S); }
   template <int P1, int S1, int P2, int S2>
-  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>> value, QVector<QPair<float,float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
-  { return addPairsLS(key, minpairs, maxpairs, min0, max0, min1, max1, value, pvalue, bs_action, sigup, ptr, P1, S1, P2, S2); }
+  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>> value, QVector<QPair<float,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
+  { return addPairsLS(key, minpairs, maxpairs, min0, max0, min1, max1, value, pvalue, flags, sigup, ptr, P1, S1, P2, S2); }
 public:
   bool              watchBool(const bhbkey_t& key, bool value);
   int               watchInt(const bhbkey_t& key, int value);
@@ -324,23 +325,23 @@ public:
   bool                      manualUpdate(const bhbkey_t& key, const QVariant& value, bool wdgSet=true); /// write&storeptr&remit; only write in sets if not
   bool                      manualUpdateIfContains(const bhbkey_t& key, const QVariant& value, bool wdgSet=true); /// write&storeptr&remit if contains key; only write in sets if not
   
-  BSBuilderManualUpdater*   createManualUpdater(const bhbkey_t& key, QObject* parent=NULL); /// not safe!!
-  BSBuilderManualUpdater*   createManualUpdaterBool(const bhbkey_t& key, bool value, bool* pvalue, bool ptrlocal=true, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterInt(const bhbkey_t& key, int value, int* pvalue, bool ptrlocal=true, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterHex(const bhbkey_t& key, int value, int* pvalue, bool ptrlocal=true, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterUInt(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, bool ptrlocal=true, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterShort(const bhbkey_t& key, short value, short* pvalue, bool ptrlocal=true, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterUShort(const bhbkey_t& key, unsigned short value, unsigned short* pvalue, bool ptrlocal=true, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterFloat(const bhbkey_t& key, float value, float* pvalue, bool ptrlocal=true, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterUFloat(const bhbkey_t& key, float value, float* pvalue, bool ptrlocal=true, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterDouble(const bhbkey_t& key, double value, double* pvalue, bool ptrlocal=true, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterText(const bhbkey_t& key, const QString& value, QString* pvalue, bool ptrlocal=true, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterStrings(const bhbkey_t& key, const QStringList& value, QStringList* pvalue, bool ptrlocal=true, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterBytes(const bhbkey_t& key, const QByteArray& value, QByteArray* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+//  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, QObject* parent=NULL); /// not safe!!
+  BSBuilderManualUpdater*   addManualUpdaterBool(const bhbkey_t& key, bool value, bool* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterInt(const bhbkey_t& key, int value, int* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterHex(const bhbkey_t& key, int value, int* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterUInt(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterShort(const bhbkey_t& key, short value, short* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterUShort(const bhbkey_t& key, unsigned short value, unsigned short* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterFloat(const bhbkey_t& key, float value, float* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterUFloat(const bhbkey_t& key, float value, float* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterDouble(const bhbkey_t& key, double value, double* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterString(const bhbkey_t& key, const QString& value, QString* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterStrings(const bhbkey_t& key, const QStringList& value, QStringList* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterBytes(const bhbkey_t& key, const QByteArray& value, QByteArray* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
   
-  BSBuilderManualUpdater*   createManualUpdaterRect(const bhbkey_t& key, QRect value, QRect* pvalue, bool ptrlocal=true, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterPoint(const bhbkey_t& key, QPoint value, QPoint* pvalue, bool ptrlocal=true, QObject* parent=NULL);
-  BSBuilderManualUpdater*   createManualUpdaterSize(const bhbkey_t& key, QSize value, QSize* pvalue, bool ptrlocal=true, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterRect(const bhbkey_t& key, QRect value, QRect* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterPoint(const bhbkey_t& key, QPoint value, QPoint* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdaterSize(const bhbkey_t& key, QSize value, QSize* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
 signals:
   
   void  sectionLoaded(int);
@@ -404,6 +405,7 @@ public slots:
   void            updateUFloat(float value);
   void            updateDouble(double value);
   void            updateText(const QString& value);
+  void            updateString(const QString& value);
   void            updateStrings(const QStringList& value);
   void            updateBytes(const QByteArray& value);
   
@@ -431,12 +433,12 @@ public:
 
 #endif // BSHASHBUILDER_H
 /*
-#define _DEF_1F_PAIRS1(P)     QxPairsLS*        addPairsLS_P##P(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P, 0); } \
-                              QxPairsLS*        addPairsLS_P##P(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P, 0); }
-#define _DEF_1F_PAIRS2(P, S)  QxPairsLS*        addPairsLS_P##P##S(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P, S); } \
-                              QxPairsLS*        addPairsLS_P##P##S(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P, S); }
-#define _DEF_2F_PAIRS1(P1, P2)          QxPairsLS*        addPairsLS_P##P1##P##P2(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P1, 0, P2, 0); }
-#define _DEF_2F_PAIRS2(P1, S1, P2, S2)  QxPairsLS*        addPairsLS_P##P1##S1##P##P2##S2(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>>*  pvalue=NULL, int bs_action=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, bs_action, sigidx, ptr, P1, S1, P2, S2); }
+#define _DEF_1F_PAIRS1(P)     QxPairsLS*        addPairsLS_P##P(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, flags, sigidx, ptr, P, 0); } \
+                              QxPairsLS*        addPairsLS_P##P(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, flags, sigidx, ptr, P, 0); }
+#define _DEF_1F_PAIRS2(P, S)  QxPairsLS*        addPairsLS_P##P##S(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, flags, sigidx, ptr, P, S); } \
+                              QxPairsLS*        addPairsLS_P##P##S(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, flags, sigidx, ptr, P, S); }
+#define _DEF_2F_PAIRS1(P1, P2)          QxPairsLS*        addPairsLS_P##P1##P##P2(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, flags, sigidx, ptr, P1, 0, P2, 0); }
+#define _DEF_2F_PAIRS2(P1, S1, P2, S2)  QxPairsLS*        addPairsLS_P##P1##S1##P##P2##S2(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL){ return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, flags, sigidx, ptr, P1, S1, P2, S2); }
 //  _DEF_1F_PAIRS1(1) _DEF_1F_PAIRS2(1, 1) _DEF_1F_PAIRS2(1, 2)       _DEF_2F_PAIRS1(1, 2)  _DEF_2F_PAIRS1(2, 1)  _DEF_2F_PAIRS1(1, 3)  _DEF_2F_PAIRS1(3, 1)  _DEF_2F_PAIRS1(2, 3)  _DEF_2F_PAIRS1(3, 2)
 //  _DEF_1F_PAIRS1(2) _DEF_1F_PAIRS2(2, 1) _DEF_1F_PAIRS2(2, 2)       _DEF_2F_PAIRS2(1,1,2,1) _DEF_2F_PAIRS2(1,1,2,2) _DEF_2F_PAIRS2(2,1,1,1) _DEF_2F_PAIRS2(2,2,1,1) _DEF_2F_PAIRS2(2,1,2,1) _DEF_2F_PAIRS2(2,2,2,2)
 //  _DEF_1F_PAIRS1(3) _DEF_1F_PAIRS2(3, 2) _DEF_1F_PAIRS2(3, 3)       _DEF_2F_PAIRS2(1,1,3,2) _DEF_2F_PAIRS2(1,1,3,3) _DEF_2F_PAIRS2(2,1,3,2) _DEF_2F_PAIRS2(2,2,3,3)

@@ -1,29 +1,41 @@
 #ifndef BSSORT_H
 #define BSSORT_H
 
-
-template<class T>
-void BSQuickD(T* a, int index_of_last) 
+template <class T>
+int _BSQuickD_partition(T* a, int start, int end)
 {
-  long i = 0, j = index_of_last;
-  T* p = &a[ index_of_last>>1 ];
-  
-  do
-  {
-    while ( a[i] > *p ) i++;
-    while ( a[j] < *p ) j--;
-    
-    if (i <= j)
-    {
-      T temp = a[i]; a[i] = a[j]; a[j] = temp;
-      i++; j--;
+  T temp;
+  const T& pivot = a[end];    // Выбираем крайний правый элемент в качестве опорного элемента массива
+  int pIndex = start;   // элементы, меньшие точки поворота, будут перемещены влево от `pIndex`
+                        // элементы больше, чем точка поворота, будут сдвинуты вправо от `pIndex` 
+                        // равные элементы могут идти в любом направлении
+  for (int i=start; i<end; i++)
+    if (a[i] < pivot == false)    // каждый раз, когда мы находим элемент, меньший или равный опорному, `pIndex`
+    {                             // увеличивается, и этот элемент будет помещен перед опорной точкой.
+      temp = a[i]; a[i] = a[pIndex]; a[pIndex] = temp;
+      pIndex++;
     }
-  }
-  while ( i<=j );
-  
-  if ( j > 0 ) BSQuickD(a, j);
-  if ( index_of_last > i ) BSQuickD(a+i, index_of_last-i);
+  temp = a[end]; a[end] = a[pIndex]; a[pIndex] = temp;  // поменять местами `pIndex` с пивотом
+  return pIndex;    // вернуть `pIndex` (индекс опорного элемента)
 }
+ 
+template <class T>
+void BSQuickD(T* a, int start, int end)
+{
+  if (start >= end)
+    return;
+  int pivot = _BSQuickD_partition(a, start, end);
+  BSQuickD(a, start, pivot - 1);
+  BSQuickD(a, pivot + 1, end);
+}
+
+/***************/
+template <class T>
+void BSQuickD(T* a, int index_of_last)
+{
+  BSQuickD(a, 0, index_of_last);
+}
+/***************/
 
 template<class T>
 void BSQuickD(T& a)
@@ -48,51 +60,53 @@ int BSFindOnD(const T& elem, const T* a, int count)
   return ibeg + ival;
 }
 
-//template<class T>
-//int BSPosOnD(const T& elem, const T* a, int N)
-//{
-//    const T* p = &a[ N>>1 ];
-//    int ival = N>>1, ibeg = N>>1;
-//    while (true)
-//    {
-//        ival = ival >> 1;
-//        if (!(*p > elem))
-//            ibeg = ibeg - ival;
-//        p = &a[ibeg + ival];
-//        if (ival == 0)
-//            break;
-//    }
-//    return ibeg + ival;
-//}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-
-template<class T>
-void BSQuickA(T* a, int index_of_last) 
+template <class T>
+int _BSQuickA_partition(T* a, int start, int end)
 {
-  long i = 0, j = index_of_last;
-  T* p = &a[ index_of_last>>1 ];
-  
-  do
-  {
-    while ( a[i] < *p ) i++;
-    while ( a[j] > *p ) j--;
-    
-    if (i <= j)
-    {
-      T temp = a[i]; a[i] = a[j]; a[j] = temp;
-      i++; j--;
+  T temp;
+  const T& pivot = a[end];    // Выбираем крайний правый элемент в качестве опорного элемента массива
+  int pIndex = start;   // элементы, меньшие точки поворота, будут перемещены влево от `pIndex`
+                        // элементы больше, чем точка поворота, будут сдвинуты вправо от `pIndex` 
+                        // равные элементы могут идти в любом направлении
+  for (int i=start; i<end; i++)
+    if (a[i] > pivot == false)    // каждый раз, когда мы находим элемент, меньший или равный опорному, `pIndex`
+    {                             // увеличивается, и этот элемент будет помещен перед опорной точкой.
+      temp = a[i]; a[i] = a[pIndex]; a[pIndex] = temp;
+      pIndex++;
     }
-  }
-  while ( i<=j );
-  
-  if ( j > 0 ) BSQuickA(a, j);
-  if ( index_of_last > i ) BSQuickA(a+i, index_of_last-i);
+  temp = a[end]; a[end] = a[pIndex]; a[pIndex] = temp;  // поменять местами `pIndex` с пивотом
+  return pIndex;    // вернуть `pIndex` (индекс опорного элемента)
 }
+ 
+template <class T>
+void BSQuickA(T* a, int start, int end)
+{
+  if (start >= end)
+    return;
+  int pivot = _BSQuickA_partition(a, start, end);
+  BSQuickA(a, start, pivot - 1);
+  BSQuickA(a, pivot + 1, end);
+}
+
+/***************/
+template <class T>
+void BSQuickA(T* a, int index_of_last)
+{
+  BSQuickA(a, 0, index_of_last);
+}
+/***************/
 
 template<class T>
 void BSQuickA(T& a)
 {
   ::BSQuickA(a.begin(), a.size()-1);
 }
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
 
 #endif // BSSORT_H

@@ -82,7 +82,7 @@ struct bhbelem_t
 {
   QString             writedesc;
   
-  /// act_ fields sets by connectActions
+  /// act_ fields sets by connectWidget
   IBSFeedback*        sigup;
   
   /// 0 - no, 1 - yes, 2 - only yes (example: click buttons)
@@ -356,6 +356,7 @@ class BSBuilderPrivate
 public:
   BSBuilder*                  pbsb;
   QHash<bhbkey_t, bhbelem_t>  srswImage;
+  QVector<IBSFeedback*>       srswLoadback;
   typedef QList<bhbkey_t>     bhblist_t;
   QString                     strSectionPrefix;
   QString                     strInitialSectionPref;
@@ -395,38 +396,38 @@ protected:
   QIntValidator&  castValidator(short){  return validatorInt; }
 public:
   template <class T>
-  void    connectHash(const bhbkey_t &key, T* value, T* valueRemote, bool dropToDefault, bool ptrIsLocal);
+  void    connectHash(const bhbkey_t &key, T* value, T* valueRemote, bool dropToDefault, bool ptrIsLocal, IBSFeedback* sigup);
   template <class T>
-  void    connectHash(const bhbkey_t &key, T* value, T* valueRemote, const T& vdiapMin, const T& vdiapMax, bool dropToDefault, bool ptrIsLocal);
+  void    connectHash(const bhbkey_t &key, T* value, T* valueRemote, const T& vdiapMin, const T& vdiapMax, bool dropToDefault, bool ptrIsLocal, IBSFeedback* sigup);
   template <class T>
   void    connectHashQxList(const bhbkey_t &key, T* value, T* valueRemote, 
-                              updatevar_fn upvar_fn, updateptr_fn upptr_fn, bool dropToDefault, bool ptrIsLocal);
+                              updatevar_fn upvar_fn, updateptr_fn upptr_fn, bool dropToDefault, bool ptrIsLocal, IBSFeedback* sigup);
   
-  void    connectHashString(const bhbkey_t &key, char* value, char* valueRemote, int maxlen, bool dropToDefault, bool ptrIsLocal);
+  void    connectHashString(const bhbkey_t &key, char* value, char* valueRemote, int maxlen, bool dropToDefault, bool ptrIsLocal, IBSFeedback* sigup);
   template <class T>
-  void    manupHash(const bhbkey_t &key, const T& valueDef, T* valueWatch, bool ptrIsLocal);
+  void    connectHashManual(const bhbkey_t &key, const T& valueDef, T* valueWatch, bool dropToDefault, bool ptrIsLocal, IBSFeedback* sigup);
   template <class T>
   T       watchHash(const bhbkey_t &key, const T& valueDef);
   
-  void    connectActionsZero(const bhbkey_t &key);
+  void    connectWidgetZero(const bhbkey_t &key);
   
   template <class T>
-  void    connectActions(const bhbkey_t &key, int bs_action, QLineEdit* result, IBSFeedback* sigup);
+  void    connectWidget(const bhbkey_t &key, int flags, QLineEdit* result);
   
-  void    connectActions(const bhbkey_t &key, int bs_action, QAbstractButton* result, int btnspecs, IBSFeedback* sigup, int additiv=0);
-  void    connectActions(const bhbkey_t &key, int bs_action, QSpinBox* result, IBSFeedback* sigup);
-  void    connectActions(const bhbkey_t &key, int bs_action, QDoubleSpinBox* result, IBSFeedback* sigup);
-  void    connectActions(const bhbkey_t &key, int bs_action, QButtonGroup* result, IBSFeedback* sigup, int additiv, bool uncheckable);
-  void    connectActions(const bhbkey_t &key, int bs_action, QAbstractSlider* result, IBSFeedback* sigup, bool slider_int, int additiv);
-  void    connectActions(const bhbkey_t &key, int bs_action, QComboBox* result, IBSFeedback* sigup, int additiv=0);
-  void    connectActions(const bhbkey_t &key, int bs_action, QTabBar* result, IBSFeedback* sigup, int additiv=0);
-  void    connectActions(const bhbkey_t &key, int bs_action, QTabWidget* result, IBSFeedback* sigup, int additiv=0);
-  void    connectActions(const bhbkey_t &key, int bs_action, QSplitter* result, IBSFeedback* sigup, int splitcount=0);
+  void    connectWidget(const bhbkey_t &key, int flags, QAbstractButton* result, int btnspecs, int additiv=0);
+  void    connectWidget(const bhbkey_t &key, int flags, QSpinBox* result);
+  void    connectWidget(const bhbkey_t &key, int flags, QDoubleSpinBox* result);
+  void    connectWidget(const bhbkey_t &key, int flags, QButtonGroup* result, int additiv, bool uncheckable);
+  void    connectWidget(const bhbkey_t &key, int flags, QAbstractSlider* result, bool slider_int, int additiv);
+  void    connectWidget(const bhbkey_t &key, int flags, QComboBox* result, int additiv=0);
+  void    connectWidget(const bhbkey_t &key, int flags, QTabBar* result, int additiv=0);
+  void    connectWidget(const bhbkey_t &key, int flags, QTabWidget* result, int additiv=0);
+  void    connectWidget(const bhbkey_t &key, int flags, QSplitter* result, int splitcount=0);
   
-  void    connectActions(const bhbkey_t &key, int bs_action, QxSinglesLV* result, IBSFeedback* sigup);
-  void    connectActions(const bhbkey_t &key, int bs_action, QxSinglesLS* result, IBSFeedback* sigup);
-  void    connectActions(const bhbkey_t &key, int bs_action, QxPairsLV* result, IBSFeedback* sigup);
-  void    connectActions(const bhbkey_t &key, int bs_action, QxPairsLS* result, IBSFeedback* sigup);
+  void    connectWidget(const bhbkey_t &key, int flags, QxSinglesLV* result);
+  void    connectWidget(const bhbkey_t &key, int flags, QxSinglesLS* result);
+  void    connectWidget(const bhbkey_t &key, int flags, QxPairsLV* result);
+  void    connectWidget(const bhbkey_t &key, int flags, QxPairsLS* result);
 public:
   void    serialize(const bhbelem_t& bhb)
   {
@@ -449,70 +450,70 @@ public:
     fileSets->sync();
   }
 public:  
-  QAbstractButton* addButton(const bhbkey_t& key, const QString &text, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets);
+  QAbstractButton* addButton(const bhbkey_t& key, const QString &text, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets);
   
   template <class BTN>
-  QAbstractButton* addCheckerBool(const bhbkey_t& key, const QString &text, bool value, bool *pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets);
+  QAbstractButton* addCheckerBool(const bhbkey_t& key, const QString &text, bool value, bool *pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets);
   template <class T, class BTN>
-  QAbstractButton* addCheckerIntegral(const bhbkey_t& key, int startsfrom, const QString &text, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets);
+  QAbstractButton* addCheckerIntegral(const bhbkey_t& key, int startsfrom, const QString &text, T value, T* pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets);
   
   template <class T>
-  QSpinBox*       addSpinBoxIntegral(const bhbkey_t& key, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QSpinBox *result, bool applysets, const T& range_min, const T& range_max);
+  QSpinBox*       addSpinBoxIntegral(const bhbkey_t& key, T value, T* pvalue, int flags, IBSFeedback* sigup, QSpinBox *result, bool applysets, const T& range_min, const T& range_max);
   template <class T>
-  QDoubleSpinBox* addSpinBoxFloating(const bhbkey_t& key, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets, const T& range_min, const T& range_max, int precision, int singlesteporder);
+  QDoubleSpinBox* addSpinBoxFloating(const bhbkey_t& key, T value, T* pvalue, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets, const T& range_min, const T& range_max, int precision, int singlesteporder);
   
-  QLineEdit* addEditText(const bhbkey_t& key, QString value, QString* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit* result);
-  QLineEdit* addEditTextIP(const bhbkey_t& key, QString value, QString* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit* result);
-  QLineEdit* addEditTextHex(const bhbkey_t& key, int value, int *pvalue, int bs_action, IBSFeedback* sigup, QLineEdit* result, bool applysets);
-  QLineEdit* addEditText(const bhbkey_t& key, const char* value, char* pvalue, int maxlen, int bs_action, IBSFeedback* sigup, QLineEdit* result);
-  
-  template <class T>
-  QLineEdit* addEditFloating(const bhbkey_t& key, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit *result, bool applysets, bool POSITIVE);
-  template <class T>
-  QLineEdit* addEditIntegral(const bhbkey_t& key, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit *result, bool applysets);
+  QLineEdit* addEditText(const bhbkey_t& key, QString value, QString* pvalue, int flags, IBSFeedback* sigup, QLineEdit* result);
+  QLineEdit* addEditTextIP(const bhbkey_t& key, QString value, QString* pvalue, int flags, IBSFeedback* sigup, QLineEdit* result);
+  QLineEdit* addEditTextHex(const bhbkey_t& key, int value, int *pvalue, int flags, IBSFeedback* sigup, QLineEdit* result, bool applysets);
+  QLineEdit* addEditText(const bhbkey_t& key, const char* value, char* pvalue, int maxlen, int flags, IBSFeedback* sigup, QLineEdit* result);
   
   template <class T>
-  QAbstractSlider* addSlider(const bhbkey_t& key, bool horizontal, T value, T* pvalue, T minvalue, T maxvalue, int bs_action, IBSFeedback* sigup, QAbstractSlider* result, bool applysets);
+  QLineEdit* addEditFloating(const bhbkey_t& key, T value, T* pvalue, int flags, IBSFeedback* sigup, QLineEdit *result, bool applysets, bool POSITIVE);
   template <class T>
-  QAbstractSlider* addSlider(const bhbkey_t& key, bool horizontal, T value, T* pvalue, T minvalue, T maxvalue, int precision, int bs_action, IBSFeedback* sigup, QAbstractSlider* result, bool applysets);
+  QLineEdit* addEditIntegral(const bhbkey_t& key, T value, T* pvalue, int flags, IBSFeedback* sigup, QLineEdit *result, bool applysets);
+  
+  template <class T>
+  QAbstractSlider* addSlider(const bhbkey_t& key, bool horizontal, T value, T* pvalue, T minvalue, T maxvalue, int flags, IBSFeedback* sigup, QAbstractSlider* result, bool applysets);
+  template <class T>
+  QAbstractSlider* addSlider(const bhbkey_t& key, bool horizontal, T value, T* pvalue, T minvalue, T maxvalue, int precision, int flags, IBSFeedback* sigup, QAbstractSlider* result, bool applysets);
   
   
   template <class T>
-  QComboBox* addComboBox(const bhbkey_t& key, int startsfrom, const QStringList &items, T value, T *pvalue, int bs_action, IBSFeedback* sigup, QComboBox* result, bool applysets);
+  QComboBox* addComboBox(const bhbkey_t& key, int startsfrom, const QStringList &items, T value, T *pvalue, int flags, IBSFeedback* sigup, QComboBox* result, bool applysets);
   template <class T>
-  QComboBox* addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int bs_action, IBSFeedback* sigup, QComboBox* result, bool applysets);
+  QComboBox* addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* sigup, QComboBox* result, bool applysets);
   template <class T>
-  QComboBox* addComboBox(const bhbkey_t& key, int startsfrom, QComboBox* result, T value, T* pvalue, int bs_action, IBSFeedback* sigup);
+  QComboBox* addComboBox(const bhbkey_t& key, int startsfrom, QComboBox* result, T value, T* pvalue, int flags, IBSFeedback* sigup);
   
-  QButtonGroup* addRadioGroup(const bhbkey_t& key, int startsfrom, int value, int* pvalue, int bs_action, IBSFeedback* sigup, int count, ...);
+  QButtonGroup* addRadioGroup(const bhbkey_t& key, int startsfrom, int value, int* pvalue, int flags, IBSFeedback* sigup, int count, ...);
   
   template <class T>
-  QButtonGroup* addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T *pvalue, int bs_action, IBSFeedback* sigup);
+  QButtonGroup* addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T *pvalue, int flags, IBSFeedback* sigup);
   template <class T>
-  QButtonGroup* addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int bs_action, IBSFeedback* sigup);
+  QButtonGroup* addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* sigup);
   template <class T>
-  QButtonGroup* addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result);
+  QButtonGroup* addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result);
   template <class T>
-  QButtonGroup* addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result);
+  QButtonGroup* addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result);
   template <class T>
-  QButtonGroup* addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result);
+  QButtonGroup* addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result);
   template <class T>
-  QButtonGroup* addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result);
+  QButtonGroup* addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result);
   
   
   template <typename T, class R>
   R* addSingles(const bhbkey_t& key, int maxcount, T min, T max, 
-                                QVector<T>* pvalue, int bs_action, IBSFeedback* sigup, R *result, QxSinglesPrecision pps);
+                                QVector<T>* pvalue, int flags, IBSFeedback* sigup, R *result, QxSinglesPrecision pps);
   template <typename T, class R>
   R* addSingles(const bhbkey_t& key, int mincount, int maxcount, T min, T max, 
-                                QVector<T> value, QVector<T>* pvalue, int bs_action, IBSFeedback* sigup, R *result, QxSinglesPrecision pps);
+                                QVector<T> value, QVector<T>* pvalue, int flags, IBSFeedback* sigup, R *result, QxSinglesPrecision pps);
   
   template <typename T1, typename T2, class R>
   R* addPairs(const bhbkey_t& key, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, 
-                                QVector<QPair<T1, T2>>* pvalue, int bs_action, IBSFeedback* sigup, R *result, QxPairsPrecision pps1, QxPairsPrecision pps2);
+                                QVector<QPair<T1, T2>>* pvalue, int flags, IBSFeedback* sigup, R *result, QxPairsPrecision pps1, QxPairsPrecision pps2);
   template <typename T1, typename T2, class R>
   R* addPairs(const bhbkey_t& key, int mincount, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, 
-                                QVector<QPair<T1, T2>> value, QVector<QPair<T1, T2>>* pvalue, int bs_action, IBSFeedback* sigup, R *result, 
+                                QVector<QPair<T1, T2>> value, QVector<QPair<T1, T2>>* pvalue, int flags, IBSFeedback* sigup, R *result, 
                                                                                                       QxPairsPrecision pps1, QxPairsPrecision pps2);
 };
 
@@ -820,6 +821,8 @@ bool BSBuilder::settingsLoad(int section_index, bool restorewdgs)
   
   pImpl->sectionIndexCurrent = section_index;
   
+  
+#if 0
   QStringList childKeys;
   QVariantList childValues;
   pImpl->fileSets->beginGroup(pImpl->strCachedSectionPrefs[section_index]);
@@ -863,6 +866,114 @@ bool BSBuilder::settingsLoad(int section_index, bool restorewdgs)
       do_updateEmit(key, &elem);
     }
   }
+#elif 0
+  
+  QStringList childKeys;
+  QVector<IBSFeedback*>   fset;
+  
+  pImpl->fileSets->beginGroup(pImpl->strCachedSectionPrefs[section_index]);
+  childKeys = pImpl->fileSets->childKeys();
+  fset.reserve(childKeys.size());
+  
+  for (int i=0; i<childKeys.size(); i++)
+  {
+    bhbkey_t key = bhbkey_unpack<bhbkey_t>(childKeys[i]);
+    bool updated = false;
+    bhbelem_t elem;
+    if (pImpl->srswImage.contains(key))
+    {
+      elem = pImpl->srswImage.value(key);
+      updated = true;
+    }
+    else
+    {
+      elem.sigup = nullptr;
+      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
+      
+      elem.dataex.additiv = 0;
+      
+      elem.restoration_func = nullptr;
+      elem.restoration_widget = nullptr;
+      elem.restoration_locked = true;
+      elem.ptrupdater_func = nullptr;
+      elem.ptrupdater_address = nullptr;
+    }
+    elem.data = pImpl->fileSets->value(childKeys[i]);
+    pImpl->srswImage.insert(key, elem);
+//        qDebug()<<"Readed: "<<key<<" ["<<pImpl->srswImage.count(key)<<"] "<<elem.data<<";  update = "<<updated<<"        "<<(restorewdgs ? "with update" : "");
+    
+    if (updated)
+    {
+      if (restorewdgs)
+        do_updateView(&elem);
+      do_updatePointer(&elem);
+      if (elem.sigup && !fset.contains(elem.sigup))
+        fset.push_back(elem.sigup);
+    }
+  } // for
+  
+  pImpl->fileSets->endGroup();
+  
+  for (int i=0; i<fset.count(); i++)
+    fset[i]->onValueLoad();
+//    do_updateEmit(key, &elem);
+#else
+  
+  QStringList childKeys;
+  QVector<bhbelem_t*>     eset;
+  
+  pImpl->fileSets->beginGroup(pImpl->strCachedSectionPrefs[section_index]);
+  childKeys = pImpl->fileSets->childKeys();
+  eset.reserve(childKeys.size());
+  for (int i=0; i<childKeys.size(); i++)
+  {
+    bhbkey_t key = bhbkey_unpack<bhbkey_t>(childKeys[i]);
+    if (pImpl->srswImage.contains(key))
+    {
+      bhbelem_t* pelem = &pImpl->srswImage[key];
+      pelem->data = pImpl->fileSets->value(childKeys[i]);
+      eset.push_back(pelem);
+    }
+    else
+    {
+      bhbelem_t elem;
+      elem.sigup = nullptr;
+      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
+      
+      elem.dataex.additiv = 0;
+      
+      elem.restoration_func = nullptr;
+      elem.restoration_widget = nullptr;
+      elem.restoration_locked = true;
+      elem.ptrupdater_func = nullptr;
+      elem.ptrupdater_address = nullptr;
+      
+      elem.data = pImpl->fileSets->value(childKeys[i]);
+      pImpl->srswImage.insert(key, elem);
+    }
+//        qDebug()<<"Readed: "<<key<<" ["<<pImpl->srswImage.count(key)<<"] "<<elem.data<<";  update = "<<updated<<"        "<<(restorewdgs ? "with update" : "");
+  } // for
+  pImpl->fileSets->endGroup();
+  
+//  QVector<IBSFeedback*>   fset;
+//  fset.reserve(childKeys.size());
+  for (int i=0; i<eset.size(); i++)
+  {
+    if (restorewdgs)
+      do_updateView(eset[i]);
+    do_updatePointer(eset[i]);
+//    if (eset[i]->sigup && !fset.contains(eset[i]->sigup))
+//      fset.push_back(eset[i]->sigup);
+  }
+  
+//  for (int i=0; i<fset.count(); i++)
+//    fset[i]->onValueLoad();
+  
+  for (int i=0; i<pImpl->srswLoadback.count(); i++)
+    pImpl->srswLoadback[i]->onValueLoad();
+  
+//    do_updateEmit(key, &elem);
+#endif
   
   if (pImpl->setsDirectWrite)
     pImpl->reserializeCurrentSection();
@@ -1015,310 +1126,313 @@ bool BSBuilder::updateStaticSettingsBox(QComboBox* qcb, bool doSectionNamesUpdat
 
 
 
-QAbstractButton* BSBuilder::addButton(const bhbkey_t& key, const QString &text, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
-{   return pImpl->addButton(key, text, bs_action, sigup, result, applysets); }
+QAbstractButton* BSBuilder::addButton(const bhbkey_t& key, const QString &text, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+{   return pImpl->addButton(key, text, flags, sigup, result, applysets); }
 
-QAbstractButton* BSBuilder::addCheckButton(const bhbkey_t& key, const QString &text, bool value, bool *pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
-{   return pImpl->addCheckerBool<QPushButton>(key, text, value, pvalue, bs_action, sigup, result, applysets); }
-QAbstractButton* BSBuilder::addCheckButton(const bhbkey_t& key, int startsfrom, const QString &text, unsigned int value, unsigned int *pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
-{   return pImpl->addCheckerIntegral<unsigned int, QPushButton>(key, startsfrom, text, value, pvalue, bs_action, sigup, result, applysets); }
-QAbstractButton* BSBuilder::addCheckButton(const bhbkey_t& key, int startsfrom, const QString &text, int value, int *pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
-{   return pImpl->addCheckerIntegral<int, QPushButton>(key, startsfrom, text, value, pvalue, bs_action, sigup, result, applysets); }
-QAbstractButton* BSBuilder::addCheckButton(const bhbkey_t& key, int startsfrom, const QString &text, unsigned short value, unsigned short* pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
-{   return pImpl->addCheckerIntegral<unsigned short, QPushButton>(key, startsfrom, text, value, pvalue, bs_action, sigup, result, applysets); }
-QAbstractButton* BSBuilder::addCheckButton(const bhbkey_t& key, int startsfrom, const QString &text, short value, short* pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
-{   return pImpl->addCheckerIntegral<short, QPushButton>(key, startsfrom, text, value, pvalue, bs_action, sigup, result, applysets); }
+QAbstractButton* BSBuilder::addCheckButton(const bhbkey_t& key, const QString &text, bool value, bool *pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+{   return pImpl->addCheckerBool<QPushButton>(key, text, value, pvalue, flags, sigup, result, applysets); }
+QAbstractButton* BSBuilder::addCheckButton(const bhbkey_t& key, int startsfrom, const QString &text, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+{   return pImpl->addCheckerIntegral<unsigned int, QPushButton>(key, startsfrom, text, value, pvalue, flags, sigup, result, applysets); }
+QAbstractButton* BSBuilder::addCheckButton(const bhbkey_t& key, int startsfrom, const QString &text, int value, int *pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+{   return pImpl->addCheckerIntegral<int, QPushButton>(key, startsfrom, text, value, pvalue, flags, sigup, result, applysets); }
+QAbstractButton* BSBuilder::addCheckButton(const bhbkey_t& key, int startsfrom, const QString &text, unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+{   return pImpl->addCheckerIntegral<unsigned short, QPushButton>(key, startsfrom, text, value, pvalue, flags, sigup, result, applysets); }
+QAbstractButton* BSBuilder::addCheckButton(const bhbkey_t& key, int startsfrom, const QString &text, short value, short* pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+{   return pImpl->addCheckerIntegral<short, QPushButton>(key, startsfrom, text, value, pvalue, flags, sigup, result, applysets); }
 
-QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, const QString &text, bool value, bool *pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
-{   return pImpl->addCheckerBool<QCheckBox>(key, text, value, pvalue, bs_action, sigup, result, applysets); }
-QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, unsigned int value, unsigned int *pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
-{   return pImpl->addCheckerIntegral<unsigned int, QCheckBox>(key, startsfrom, text, value, pvalue, bs_action, sigup, result, applysets); }
-QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, int value, int *pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
-{   return pImpl->addCheckerIntegral<int, QCheckBox>(key, startsfrom, text, value, pvalue, bs_action, sigup, result, applysets); }
-QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, unsigned short value, unsigned short* pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
-{   return pImpl->addCheckerIntegral<unsigned short, QCheckBox>(key, startsfrom, text, value, pvalue, bs_action, sigup, result, applysets); }
-QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, short value, short* pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
-{   return pImpl->addCheckerIntegral<short, QCheckBox>(key, startsfrom, text, value, pvalue, bs_action, sigup, result, applysets); }
+QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, const QString &text, bool value, bool *pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+{   return pImpl->addCheckerBool<QCheckBox>(key, text, value, pvalue, flags, sigup, result, applysets); }
+QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+{   return pImpl->addCheckerIntegral<unsigned int, QCheckBox>(key, startsfrom, text, value, pvalue, flags, sigup, result, applysets); }
+QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, int value, int *pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+{   return pImpl->addCheckerIntegral<int, QCheckBox>(key, startsfrom, text, value, pvalue, flags, sigup, result, applysets); }
+QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+{   return pImpl->addCheckerIntegral<unsigned short, QCheckBox>(key, startsfrom, text, value, pvalue, flags, sigup, result, applysets); }
+QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, short value, short* pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+{   return pImpl->addCheckerIntegral<short, QCheckBox>(key, startsfrom, text, value, pvalue, flags, sigup, result, applysets); }
 
-QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, unsigned int value, unsigned int *pvalue, int bs_action, IBSFeedback* sigup, QSpinBox *result, bool applysets)
-{   return pImpl->addSpinBoxIntegral(key, value, pvalue, bs_action, sigup, result, applysets, (unsigned int)0, (unsigned int)(value < 100? 100 : value)); }
-QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, int value, int *pvalue, int bs_action, IBSFeedback* sigup, QSpinBox *result, bool applysets)
-{   return pImpl->addSpinBoxIntegral(key, value, pvalue, bs_action, sigup, result, applysets, value < 0? value : 0, value < 100? 100 : value); }
-QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, unsigned short value, unsigned short *pvalue, int bs_action, IBSFeedback* sigup, QSpinBox *result, bool applysets)
-{   return pImpl->addSpinBoxIntegral(key, value, pvalue, bs_action, sigup, result, applysets, (unsigned short)0, value < 100? (unsigned short)100 : value); }
-QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, short value, short* pvalue, int bs_action, IBSFeedback* sigup, QSpinBox *result, bool applysets)
-{   return pImpl->addSpinBoxIntegral(key, value, pvalue, bs_action, sigup, result, applysets, value < 0? value : (short)0, value < 100? (short)100 : value); }
-QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, unsigned int value, unsigned int *pvalue, unsigned int range_min, unsigned int range_max, int bs_action, IBSFeedback* sigup, QSpinBox *result, bool applysets)
-{   return pImpl->addSpinBoxIntegral(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max); }
-QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, int value, int *pvalue, int range_min, int range_max, int bs_action, IBSFeedback* sigup, QSpinBox *result, bool applysets)
-{   return pImpl->addSpinBoxIntegral(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max); }
-QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, unsigned short value, unsigned short *pvalue, unsigned short range_min, unsigned short range_max, int bs_action, IBSFeedback* sigup, QSpinBox *result, bool applysets)
-{   return pImpl->addSpinBoxIntegral(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max); }
-QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, short value, short* pvalue, short range_min, short range_max, int bs_action, IBSFeedback* sigup, QSpinBox *result, bool applysets)
-{   return pImpl->addSpinBoxIntegral(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max); }
+QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* sigup, QSpinBox *result, bool applysets)
+{   return pImpl->addSpinBoxIntegral(key, value, pvalue, flags, sigup, result, applysets, (unsigned int)0, (unsigned int)(value < 100? 100 : value)); }
+QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, int value, int *pvalue, int flags, IBSFeedback* sigup, QSpinBox *result, bool applysets)
+{   return pImpl->addSpinBoxIntegral(key, value, pvalue, flags, sigup, result, applysets, value < 0? value : 0, value < 100? 100 : value); }
+QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* sigup, QSpinBox *result, bool applysets)
+{   return pImpl->addSpinBoxIntegral(key, value, pvalue, flags, sigup, result, applysets, (unsigned short)0, value < 100? (unsigned short)100 : value); }
+QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, short value, short* pvalue, int flags, IBSFeedback* sigup, QSpinBox *result, bool applysets)
+{   return pImpl->addSpinBoxIntegral(key, value, pvalue, flags, sigup, result, applysets, value < 0? value : (short)0, value < 100? (short)100 : value); }
+QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, unsigned int value, unsigned int *pvalue, unsigned int range_min, unsigned int range_max, int flags, IBSFeedback* sigup, QSpinBox *result, bool applysets)
+{   return pImpl->addSpinBoxIntegral(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max); }
+QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, int value, int *pvalue, int range_min, int range_max, int flags, IBSFeedback* sigup, QSpinBox *result, bool applysets)
+{   return pImpl->addSpinBoxIntegral(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max); }
+QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, unsigned short value, unsigned short *pvalue, unsigned short range_min, unsigned short range_max, int flags, IBSFeedback* sigup, QSpinBox *result, bool applysets)
+{   return pImpl->addSpinBoxIntegral(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max); }
+QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, short value, short* pvalue, short range_min, short range_max, int flags, IBSFeedback* sigup, QSpinBox *result, bool applysets)
+{   return pImpl->addSpinBoxIntegral(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max); }
 
-QDoubleSpinBox* BSBuilder::addSpinBox(const bhbkey_t& key, float value, float* pvalue, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets, int precision, int singlesteporder)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, value < 0? value : 0.0f, value < 100.0f? 100.0f : value, precision, singlesteporder); }
-QDoubleSpinBox* BSBuilder::addSpinBox(const bhbkey_t& key, double value, double* pvalue, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets, int precision, int singlesteporder)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, value < 0? value : 0.0, value < 100? 100 : value, precision, singlesteporder); }
-QDoubleSpinBox*BSBuilder::addSpinBox(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets, int precision, int singlesteporder)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, precision, singlesteporder); }
-QDoubleSpinBox*BSBuilder::addSpinBox(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets, int precision, int singlesteporder)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, precision, singlesteporder); }
+QDoubleSpinBox* BSBuilder::addSpinBox(const bhbkey_t& key, float value, float* pvalue, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets, int precision, int singlesteporder)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, value < 0? value : 0.0f, value < 100.0f? 100.0f : value, precision, singlesteporder); }
+QDoubleSpinBox* BSBuilder::addSpinBox(const bhbkey_t& key, double value, double* pvalue, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets, int precision, int singlesteporder)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, value < 0? value : 0.0, value < 100? 100 : value, precision, singlesteporder); }
+QDoubleSpinBox*BSBuilder::addSpinBox(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets, int precision, int singlesteporder)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, precision, singlesteporder); }
+QDoubleSpinBox*BSBuilder::addSpinBox(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets, int precision, int singlesteporder)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, precision, singlesteporder); }
 
-QDoubleSpinBox*BSBuilder::addSpinBoxPA(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 0, 0); }
-QDoubleSpinBox*BSBuilder::addSpinBoxPA(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 0, 0); }
-QDoubleSpinBox*BSBuilder::addSpinBoxPA1(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 0, 1); }
-QDoubleSpinBox*BSBuilder::addSpinBoxPA1(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 0, 1); }
-QDoubleSpinBox*BSBuilder::addSpinBoxPA2(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 0, 2); }
-QDoubleSpinBox*BSBuilder::addSpinBoxPA2(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 0, 2); }
+QDoubleSpinBox*BSBuilder::addSpinBoxPA(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 0, 0); }
+QDoubleSpinBox*BSBuilder::addSpinBoxPA(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 0, 0); }
+QDoubleSpinBox*BSBuilder::addSpinBoxPA1(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 0, 1); }
+QDoubleSpinBox*BSBuilder::addSpinBoxPA1(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 0, 1); }
+QDoubleSpinBox*BSBuilder::addSpinBoxPA2(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 0, 2); }
+QDoubleSpinBox*BSBuilder::addSpinBoxPA2(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 0, 2); }
 
-QDoubleSpinBox*BSBuilder::addSpinBoxP1(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 1, 0); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP1(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 1, 0); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP11(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 1, 1); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP11(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 1, 1); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP12(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 1, 2); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP12(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 1, 2); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP1(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 1, 0); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP1(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 1, 0); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP11(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 1, 1); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP11(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 1, 1); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP12(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 1, 2); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP12(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 1, 2); }
 
-QDoubleSpinBox*BSBuilder::addSpinBoxP2(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 2, 0); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP2(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 2, 0); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP21(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 2, 1); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP21(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 2, 1); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP22(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 2, 2); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP22(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 2, 2); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP2(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 2, 0); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP2(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 2, 0); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP21(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 2, 1); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP21(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 2, 1); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP22(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 2, 2); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP22(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 2, 2); }
 
-QDoubleSpinBox*BSBuilder::addSpinBoxP3(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 3, 1); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP3(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 3, 1); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP32(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 3, 2); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP32(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 3, 2); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP33(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 3, 3); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP33(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 3, 3); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP3(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 3, 1); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP3(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 3, 1); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP32(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 3, 2); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP32(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 3, 2); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP33(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 3, 3); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP33(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 3, 3); }
 
-QDoubleSpinBox*BSBuilder::addSpinBoxP4(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 4, 1); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP4(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 4, 1); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP42(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 4, 2); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP42(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 4, 2); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP43(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 4, 3); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP43(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 4, 3); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP4(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 4, 1); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP4(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 4, 1); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP42(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 4, 2); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP42(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 4, 2); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP43(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 4, 3); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP43(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 4, 3); }
 
-QDoubleSpinBox*BSBuilder::addSpinBoxP5(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 5, 2); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP5(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 5, 2); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP53(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 5, 3); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP53(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 5, 3); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP54(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 5, 4); }
-QDoubleSpinBox*BSBuilder::addSpinBoxP54(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
-{   return pImpl->addSpinBoxFloating(key, value, pvalue, bs_action, sigup, result, applysets, range_min, range_max, 5, 4); }
-
-
-
-QLineEdit* BSBuilder::addEdit(const bhbkey_t& key, QString value, QString* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit* result)
-{   return pImpl->addEditText(key, value, pvalue, bs_action, sigup, result); }
-QLineEdit* BSBuilder::addEditIP(const bhbkey_t& key, QString value, QString* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit* result)
-{   return pImpl->addEditTextIP(key, value, pvalue, bs_action, sigup, result); }
-QLineEdit* BSBuilder::addEditHex(const bhbkey_t& key, int value, int *pvalue, int bs_action, IBSFeedback* sigup, QLineEdit* result, bool applysets)
-{   return pImpl->addEditTextHex(key, value, pvalue, bs_action, sigup, result, applysets); }
-QLineEdit* BSBuilder::addEdit(const bhbkey_t& key, const char* value, char* pvalue, int maxlen, int bs_action, IBSFeedback* sigup, QLineEdit* result)
-{   return pImpl->addEditText(key, value, pvalue, maxlen, bs_action, sigup, result); }
-
-QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, float value, float* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit *result, bool applysets)
-{   return pImpl->addEditFloating(key, value, pvalue, bs_action, sigup, result, applysets, false); }
-QLineEdit*BSBuilder::addEditUFloat(const bhbkey_t& key, float value, float* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit* result, bool applysets)
-{  return pImpl->addEditFloating(key, value, pvalue, bs_action, sigup, result, applysets, true); }
-QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, double value, double *pvalue, int bs_action, IBSFeedback* sigup, QLineEdit *result, bool applysets)
-{   return pImpl->addEditFloating(key, value, pvalue, bs_action, sigup, result, applysets, false); }
-QLineEdit*BSBuilder::addEditUDouble(const bhbkey_t& key, double value, double* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit* result, bool applysets)
-{  return pImpl->addEditFloating(key, value, pvalue, bs_action, sigup, result, applysets, true); }
-
-QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit *result, bool applysets)
-{   return pImpl->addEditIntegral(key, value, pvalue, bs_action, sigup, result, applysets); }
-QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, int value, int* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit *result, bool applysets)
-{   return pImpl->addEditIntegral(key, value, pvalue, bs_action, sigup, result, applysets); }
-QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, unsigned short value, unsigned short *pvalue, int bs_action, IBSFeedback* sigup, QLineEdit *result, bool applysets)
-{   return pImpl->addEditIntegral(key, value, pvalue, bs_action, sigup, result, applysets); }
-QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, short value, short *pvalue, int bs_action, IBSFeedback* sigup, QLineEdit *result, bool applysets)
-{   return pImpl->addEditIntegral(key, value, pvalue, bs_action, sigup, result, applysets); }
-
-QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, unsigned int value, unsigned int *pvalue, unsigned int minvalue, unsigned int maxvalue, int bs_action, IBSFeedback* sigup, QAbstractSlider* result, bool applysets)
-{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, bs_action, sigup, result, applysets); }
-QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, int value, int *pvalue, int minvalue, int maxvalue, int bs_action, IBSFeedback* sigup, QAbstractSlider* result, bool applysets)
-{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, bs_action, sigup, result, applysets); }
-QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, unsigned short value, unsigned short* pvalue, unsigned short minvalue, unsigned short maxvalue, int bs_action, IBSFeedback* sigup, QAbstractSlider* result, bool applysets)
-{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, bs_action, sigup, result, applysets); }
-QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, short value, short* pvalue, short minvalue, short maxvalue, int bs_action, IBSFeedback* sigup, QAbstractSlider* result, bool applysets)
-{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, bs_action, sigup, result, applysets); }
-QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, float value, float* pvalue, float minvalue, float maxvalue, int bs_action, IBSFeedback* sigup, QAbstractSlider* result, bool applysets, int precision)
-{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, precision, bs_action, sigup, result, applysets); }
-QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, double value, double* pvalue, double minvalue, double maxvalue, int bs_action, IBSFeedback* sigup, QAbstractSlider* result, bool applysets, int precision)
-{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, precision, bs_action, sigup, result, applysets); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP5(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 5, 2); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP5(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 5, 2); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP53(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 5, 3); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP53(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 5, 3); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP54(const bhbkey_t& key, float value, float* pvalue, float range_min, float range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 5, 4); }
+QDoubleSpinBox*BSBuilder::addSpinBoxP54(const bhbkey_t& key, double value, double* pvalue, double range_min, double range_max, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets)
+{   return pImpl->addSpinBoxFloating(key, value, pvalue, flags, sigup, result, applysets, range_min, range_max, 5, 4); }
 
 
 
-QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, const QStringList &items, unsigned int value, unsigned int* pvalue, int bs_action, IBSFeedback* sigup, QComboBox* result, bool applysets)
-{   return pImpl->addComboBox(key, startsfrom, items, value, pvalue, bs_action, sigup, result, applysets); }
-QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, const QStringList &items, int value, int* pvalue, int bs_action, IBSFeedback* sigup, QComboBox* result, bool applysets)
-{   return pImpl->addComboBox(key, startsfrom, items, value, pvalue, bs_action, sigup, result, applysets); }
-QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, const QStringList &items, unsigned short value, unsigned short *pvalue, int bs_action, IBSFeedback* sigup, QComboBox* result, bool applysets)
-{   return pImpl->addComboBox(key, startsfrom, items, value, pvalue, bs_action, sigup, result, applysets); }
-QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, const QStringList &items, short value, short *pvalue, int bs_action, IBSFeedback* sigup, QComboBox* result, bool applysets)
-{   return pImpl->addComboBox(key, startsfrom, items, value, pvalue, bs_action, sigup, result, applysets); }
+QLineEdit* BSBuilder::addEdit(const bhbkey_t& key, QString value, QString* pvalue, int flags, IBSFeedback* sigup, QLineEdit* result)
+{   return pImpl->addEditText(key, value, pvalue, flags, sigup, result); }
+QLineEdit* BSBuilder::addEditIP(const bhbkey_t& key, QString value, QString* pvalue, int flags, IBSFeedback* sigup, QLineEdit* result)
+{   return pImpl->addEditTextIP(key, value, pvalue, flags, sigup, result); }
+QLineEdit* BSBuilder::addEditHex(const bhbkey_t& key, int value, int *pvalue, int flags, IBSFeedback* sigup, QLineEdit* result, bool applysets)
+{   return pImpl->addEditTextHex(key, value, pvalue, flags, sigup, result, applysets); }
+QLineEdit* BSBuilder::addEdit(const bhbkey_t& key, const char* value, char* pvalue, int maxlen, int flags, IBSFeedback* sigup, QLineEdit* result)
+{   return pImpl->addEditText(key, value, pvalue, maxlen, flags, sigup, result); }
+
+QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, float value, float* pvalue, int flags, IBSFeedback* sigup, QLineEdit *result, bool applysets)
+{   return pImpl->addEditFloating(key, value, pvalue, flags, sigup, result, applysets, false); }
+QLineEdit*BSBuilder::addEditUFloat(const bhbkey_t& key, float value, float* pvalue, int flags, IBSFeedback* sigup, QLineEdit* result, bool applysets)
+{  return pImpl->addEditFloating(key, value, pvalue, flags, sigup, result, applysets, true); }
+QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, double value, double *pvalue, int flags, IBSFeedback* sigup, QLineEdit *result, bool applysets)
+{   return pImpl->addEditFloating(key, value, pvalue, flags, sigup, result, applysets, false); }
+QLineEdit*BSBuilder::addEditUDouble(const bhbkey_t& key, double value, double* pvalue, int flags, IBSFeedback* sigup, QLineEdit* result, bool applysets)
+{  return pImpl->addEditFloating(key, value, pvalue, flags, sigup, result, applysets, true); }
+
+QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* sigup, QLineEdit *result, bool applysets)
+{   return pImpl->addEditIntegral(key, value, pvalue, flags, sigup, result, applysets); }
+QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, int value, int* pvalue, int flags, IBSFeedback* sigup, QLineEdit *result, bool applysets)
+{   return pImpl->addEditIntegral(key, value, pvalue, flags, sigup, result, applysets); }
+QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* sigup, QLineEdit *result, bool applysets)
+{   return pImpl->addEditIntegral(key, value, pvalue, flags, sigup, result, applysets); }
+QLineEdit *BSBuilder::addEdit(const bhbkey_t& key, short value, short *pvalue, int flags, IBSFeedback* sigup, QLineEdit *result, bool applysets)
+{   return pImpl->addEditIntegral(key, value, pvalue, flags, sigup, result, applysets); }
+
+QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, unsigned int value, unsigned int *pvalue, unsigned int minvalue, unsigned int maxvalue, int flags, IBSFeedback* sigup, QAbstractSlider* result, bool applysets)
+{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, flags, sigup, result, applysets); }
+QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, int value, int *pvalue, int minvalue, int maxvalue, int flags, IBSFeedback* sigup, QAbstractSlider* result, bool applysets)
+{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, flags, sigup, result, applysets); }
+QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, unsigned short value, unsigned short* pvalue, unsigned short minvalue, unsigned short maxvalue, int flags, IBSFeedback* sigup, QAbstractSlider* result, bool applysets)
+{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, flags, sigup, result, applysets); }
+QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, short value, short* pvalue, short minvalue, short maxvalue, int flags, IBSFeedback* sigup, QAbstractSlider* result, bool applysets)
+{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, flags, sigup, result, applysets); }
+QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, float value, float* pvalue, float minvalue, float maxvalue, int flags, IBSFeedback* sigup, QAbstractSlider* result, bool applysets, int precision)
+{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, precision, flags, sigup, result, applysets); }
+QAbstractSlider *BSBuilder::addSlider(const bhbkey_t& key, bool horizontal, double value, double* pvalue, double minvalue, double maxvalue, int flags, IBSFeedback* sigup, QAbstractSlider* result, bool applysets, int precision)
+{   return pImpl->addSlider(key, horizontal, value, pvalue, minvalue, maxvalue, precision, flags, sigup, result, applysets); }
 
 
-QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int bs_action, IBSFeedback* sigup, QComboBox* result, bool applysets)
-{   return pImpl->addComboBox(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup, result, applysets); }
-QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue, int bs_action, IBSFeedback* sigup, QComboBox* result, bool applysets)
-{   return pImpl->addComboBox(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup, result, applysets); }
-QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue, int bs_action, IBSFeedback* sigup, QComboBox* result, bool applysets)
-{   return pImpl->addComboBox(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup, result, applysets); }
-QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short* pvalue, int bs_action, IBSFeedback* sigup, QComboBox* result, bool applysets)
-{   return pImpl->addComboBox(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup, result, applysets); }
+
+QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, const QStringList &items, unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* sigup, QComboBox* result, bool applysets)
+{   return pImpl->addComboBox(key, startsfrom, items, value, pvalue, flags, sigup, result, applysets); }
+QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, const QStringList &items, int value, int* pvalue, int flags, IBSFeedback* sigup, QComboBox* result, bool applysets)
+{   return pImpl->addComboBox(key, startsfrom, items, value, pvalue, flags, sigup, result, applysets); }
+QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, const QStringList &items, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* sigup, QComboBox* result, bool applysets)
+{   return pImpl->addComboBox(key, startsfrom, items, value, pvalue, flags, sigup, result, applysets); }
+QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, const QStringList &items, short value, short *pvalue, int flags, IBSFeedback* sigup, QComboBox* result, bool applysets)
+{   return pImpl->addComboBox(key, startsfrom, items, value, pvalue, flags, sigup, result, applysets); }
 
 
-QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, QComboBox* result, unsigned int value, unsigned int* pvalue, int bs_action, IBSFeedback* sigup)
-{   return pImpl->addComboBox(key, startsfrom, result, value, pvalue, bs_action, sigup); }
-QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, QComboBox* result, int value, int* pvalue, int bs_action, IBSFeedback* sigup)
-{   return pImpl->addComboBox(key, startsfrom, result, value, pvalue, bs_action, sigup); }
-QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, QComboBox* result, unsigned short value, unsigned short* pvalue, int bs_action, IBSFeedback* sigup)
-{   return pImpl->addComboBox(key, startsfrom, result, value, pvalue, bs_action, sigup); }
-QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, QComboBox* result, short value, short* pvalue, int bs_action, IBSFeedback* sigup)
-{   return pImpl->addComboBox(key, startsfrom, result, value, pvalue, bs_action, sigup); }
+QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* sigup, QComboBox* result, bool applysets)
+{   return pImpl->addComboBox(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result, applysets); }
+QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue, int flags, IBSFeedback* sigup, QComboBox* result, bool applysets)
+{   return pImpl->addComboBox(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result, applysets); }
+QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* sigup, QComboBox* result, bool applysets)
+{   return pImpl->addComboBox(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result, applysets); }
+QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short* pvalue, int flags, IBSFeedback* sigup, QComboBox* result, bool applysets)
+{   return pImpl->addComboBox(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result, applysets); }
 
 
-//QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int value, int* pvalue, int bs_action, IBSFeedback* sigup, int count, ...)
-
-QButtonGroup *BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int bs_action, IBSFeedback* sigup)
-{   return pImpl->addRadioGroup(key, startsfrom, names, value, pvalue, bs_action, sigup); }
-QButtonGroup *BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, int value, int *pvalue, int bs_action, IBSFeedback* sigup)
-{   return pImpl->addRadioGroup(key, startsfrom, names, value, pvalue, bs_action, sigup); }
-QButtonGroup *BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned short value, unsigned short *pvalue, int bs_action, IBSFeedback* sigup)
-{   return pImpl->addRadioGroup(key, startsfrom, names, value, pvalue, bs_action, sigup); }
-QButtonGroup *BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, short value, short *pvalue, int bs_action, IBSFeedback* sigup)
-{   return pImpl->addRadioGroup(key, startsfrom, names, value, pvalue, bs_action, sigup); }
+QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, QComboBox* result, unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* sigup)
+{   return pImpl->addComboBox(key, startsfrom, result, value, pvalue, flags, sigup); }
+QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, QComboBox* result, int value, int* pvalue, int flags, IBSFeedback* sigup)
+{   return pImpl->addComboBox(key, startsfrom, result, value, pvalue, flags, sigup); }
+QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, QComboBox* result, unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* sigup)
+{   return pImpl->addComboBox(key, startsfrom, result, value, pvalue, flags, sigup); }
+QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, QComboBox* result, short value, short* pvalue, int flags, IBSFeedback* sigup)
+{   return pImpl->addComboBox(key, startsfrom, result, value, pvalue, flags, sigup); }
 
 
-QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int bs_action, IBSFeedback* sigup)
-{   return pImpl->addRadioGroup(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup); }  
-QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue, int bs_action, IBSFeedback* sigup)
-{   return pImpl->addRadioGroup(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup); }  
-QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue, int bs_action, IBSFeedback* sigup)
-{   return pImpl->addRadioGroup(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup); }  
-QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short* pvalue, int bs_action, IBSFeedback* sigup)
-{   return pImpl->addRadioGroup(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup); }  
+//QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int value, int* pvalue, int flags, IBSFeedback* sigup, int count, ...)
 
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, bs_action, sigup, result); }
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, int value, int *pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, bs_action, sigup, result); }
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned short value, unsigned short *pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, bs_action, sigup, result); }
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, short value, short *pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, bs_action, sigup, result); }
-
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup, result);  }
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup, result);  }
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short *pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup, result);  }
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short *pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup, result);  }
+QButtonGroup *BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* sigup)
+{   return pImpl->addRadioGroup(key, startsfrom, names, value, pvalue, flags, sigup); }
+QButtonGroup *BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, int value, int *pvalue, int flags, IBSFeedback* sigup)
+{   return pImpl->addRadioGroup(key, startsfrom, names, value, pvalue, flags, sigup); }
+QButtonGroup *BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* sigup)
+{   return pImpl->addRadioGroup(key, startsfrom, names, value, pvalue, flags, sigup); }
+QButtonGroup *BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, short value, short *pvalue, int flags, IBSFeedback* sigup)
+{   return pImpl->addRadioGroup(key, startsfrom, names, value, pvalue, flags, sigup); }
 
 
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, names, value, pvalue, bs_action, sigup, result); }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, int value, int *pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, names, value, pvalue, bs_action, sigup, result); }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned short value, unsigned short *pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, names, value, pvalue, bs_action, sigup, result); }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, short value, short *pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, names, value, pvalue, bs_action, sigup, result); }
+QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* sigup)
+{   return pImpl->addRadioGroup(key, startsfrom, itemscount, items, value, pvalue, flags, sigup); }  
+QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue, int flags, IBSFeedback* sigup)
+{   return pImpl->addRadioGroup(key, startsfrom, itemscount, items, value, pvalue, flags, sigup); }  
+QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* sigup)
+{   return pImpl->addRadioGroup(key, startsfrom, itemscount, items, value, pvalue, flags, sigup); }  
+QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short* pvalue, int flags, IBSFeedback* sigup)
+{   return pImpl->addRadioGroup(key, startsfrom, itemscount, items, value, pvalue, flags, sigup); }  
 
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup, result);  }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup, result);  }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup, result);  }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, itemscount, items, value, pvalue, bs_action, sigup, result);  }
+QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, flags, sigup, result); }
+QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, int value, int *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, flags, sigup, result); }
+QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, flags, sigup, result); }
+QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, short value, short *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, flags, sigup, result); }
+
+QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result);  }
+QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result);  }
+QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result);  }
+QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result);  }
 
 
-QTabBar*  BSBuilder::addTabBar(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int bs_action, IBSFeedback* sigup, QTabBar *result, bool applysets)
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, names, value, pvalue, flags, sigup, result); }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, int value, int *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, names, value, pvalue, flags, sigup, result); }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, names, value, pvalue, flags, sigup, result); }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, short value, short *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, names, value, pvalue, flags, sigup, result); }
+
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result);  }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result);  }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result);  }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result);  }
+
+
+QTabBar*  BSBuilder::addTabBar(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* sigup, QTabBar *result, bool applysets)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
     result = new QTabBar();
   
-  pImpl->connectHash(key, &value, pvalue, (unsigned int)startsfrom, (unsigned int)(startsfrom + names.count()), bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  pImpl->connectHash(key, &value, pvalue, (unsigned int)startsfrom, (unsigned int)(startsfrom + names.count()), 
+          flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   
   if (applysets)
     for (QStringList::const_iterator iter = names.begin(); iter != names.end(); ++iter)
       result->addTab(*iter);
-  if (FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->setCurrentIndex(int(value) - startsfrom);
-  pImpl->connectActions(key, bs_action, result, sigup);
+  pImpl->connectWidget(key, flags, result);
   return result;
 }
 
-QTabBar*  BSBuilder::addTabBar(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int *pvalue, int bs_action, IBSFeedback* sigup, QTabBar *result, bool applysets)
+QTabBar*  BSBuilder::addTabBar(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* sigup, QTabBar *result, bool applysets)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
     result = new QTabBar();
   
-  pImpl->connectHash(key, &value, pvalue, (unsigned int)startsfrom, (unsigned int)(startsfrom + itemscount), bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  pImpl->connectHash(key, &value, pvalue, (unsigned int)startsfrom, (unsigned int)(startsfrom + itemscount), 
+          flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   
   if (applysets)
     for (unsigned int i=0; i<itemscount; i++)
       result->addTab(items[i]);
-  if (FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->setCurrentIndex(int(value) - startsfrom);
-  pImpl->connectActions(key, bs_action, result, sigup);
+  pImpl->connectWidget(key, flags, result);
   return result;
 }
 
-QTabWidget* BSBuilder::connectTabWidget(QTabWidget* result, const bhbkey_t& key, unsigned int value, unsigned int *pvalue, int bs_action, IBSFeedback* sigup)
+QTabWidget* BSBuilder::connectTabWidget(QTabWidget* result, const bhbkey_t& key, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* sigup)
 {
   if (result == NULL)
     return result;
-  pImpl->connectHash(key, &value, pvalue, (unsigned int)0, (unsigned int)result->count(), bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
-  if (FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+  pImpl->connectHash(key, &value, pvalue, (unsigned int)0, (unsigned int)result->count(), 
+          flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->setCurrentIndex(value);
-  pImpl->connectActions(key, bs_action, result, sigup);
+  pImpl->connectWidget(key, flags, result);
   return result;
 }
 
@@ -1338,62 +1452,62 @@ QSplitter* BSBuilder::connectSplitter(QSplitter* result, const bhbkey_t& key, IB
     default: Q_ASSERT(lst.size() > 4);
     }
   }
-  pImpl->connectHash(key, &value, (QLine*)nullptr, false, true);
+  pImpl->connectHash(key, &value, (QLine*)nullptr, false, true, sigup);
   QList<int> lst = { value.x1(), value.y1(), value.x2(), value.y2() };
   result->setSizes(lst);
-  pImpl->connectActions(key, BSB_NOFLAGS, result, sigup, result->count());
+  pImpl->connectWidget(key, BSB_NOFLAGS, result, result->count());
   return result;
 }
 
 
-QxSinglesLS* BSBuilder::addSinglesLS(const bhbkey_t& key, int maxpairs, int min, int max, QVector<int>*  pvalue, int bs_action, IBSFeedback* sigup, QxSinglesLS* result)
-{   return (QxSinglesLS*)pImpl->addSingles(key, maxpairs, min, max, pvalue, bs_action, sigup, result, QxSinglesPrecision(0,0)); }
-QxSinglesLS* BSBuilder::addSinglesLS(const bhbkey_t& key, int maxpairs, float min, float max, QVector<float>*  pvalue, int bs_action, IBSFeedback* sigup, QxSinglesLS* result, int precision, int singlesteporder)
-{   return (QxSinglesLS*)pImpl->addSingles(key, maxpairs, min, max, pvalue, bs_action, sigup, result, QxSinglesPrecision(precision, singlesteporder)); }
+QxSinglesLS* BSBuilder::addSinglesLS(const bhbkey_t& key, int maxpairs, int min, int max, QVector<int>*  pvalue, int flags, IBSFeedback* sigup, QxSinglesLS* result)
+{   return (QxSinglesLS*)pImpl->addSingles(key, maxpairs, min, max, pvalue, flags, sigup, result, QxSinglesPrecision(0,0)); }
+QxSinglesLS* BSBuilder::addSinglesLS(const bhbkey_t& key, int maxpairs, float min, float max, QVector<float>*  pvalue, int flags, IBSFeedback* sigup, QxSinglesLS* result, int precision, int singlesteporder)
+{   return (QxSinglesLS*)pImpl->addSingles(key, maxpairs, min, max, pvalue, flags, sigup, result, QxSinglesPrecision(precision, singlesteporder)); }
 
-QxSinglesLS* BSBuilder::addSinglesLS(const bhbkey_t& key, int minpairs, int maxpairs, int min, int max, QVector<int> value, QVector<int>*  pvalue, int bs_action, IBSFeedback* sigup, QxSinglesLS* result)
-{   return (QxSinglesLS*)pImpl->addSingles(key, minpairs, maxpairs, min, max, value, pvalue, bs_action, sigup, result, QxSinglesPrecision(0,0)); }
-QxSinglesLS* BSBuilder::addSinglesLS(const bhbkey_t& key, int minpairs, int maxpairs, float min, float max, QVector<float> value, QVector<float>*  pvalue, int bs_action, IBSFeedback* sigup, QxSinglesLS* result, int precision, int singlesteporder)
-{   return (QxSinglesLS*)pImpl->addSingles(key, minpairs, maxpairs, min, max, value, pvalue, bs_action, sigup, result, QxSinglesPrecision(precision, singlesteporder)); }
-
-
+QxSinglesLS* BSBuilder::addSinglesLS(const bhbkey_t& key, int minpairs, int maxpairs, int min, int max, QVector<int> value, QVector<int>*  pvalue, int flags, IBSFeedback* sigup, QxSinglesLS* result)
+{   return (QxSinglesLS*)pImpl->addSingles(key, minpairs, maxpairs, min, max, value, pvalue, flags, sigup, result, QxSinglesPrecision(0,0)); }
+QxSinglesLS* BSBuilder::addSinglesLS(const bhbkey_t& key, int minpairs, int maxpairs, float min, float max, QVector<float> value, QVector<float>*  pvalue, int flags, IBSFeedback* sigup, QxSinglesLS* result, int precision, int singlesteporder)
+{   return (QxSinglesLS*)pImpl->addSingles(key, minpairs, maxpairs, min, max, value, pvalue, flags, sigup, result, QxSinglesPrecision(precision, singlesteporder)); }
 
 
-QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(0,0)); }
-QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(1,1)); }
-QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigup, result, QxPairsPrecision(1,1), QxPairsPrecision(0,0)); }
-QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigup, result, QxPairsPrecision(1,1), QxPairsPrecision(1,1)); }
 
-QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(0,0)); }
-QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(1,1)); }
-QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigup, result, QxPairsPrecision(1,1), QxPairsPrecision(0,0)); }
-QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLV* result)
-{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigup, result, QxPairsPrecision(1,1), QxPairsPrecision(1,1)); }
 
-QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLS* result)
-{   return (QxPairsLS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(0,0)); }
-QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLS* result, int precision, int singlesteporder)
-{   return (QxPairsLS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(precision, singlesteporder)); }
-QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLS* result, int precision, int singlesteporder)
-{   return (QxPairsLS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigup, result, QxPairsPrecision(precision, singlesteporder), QxPairsPrecision(0,0)); }
-QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLS* result, int precision1, int singlesteporder1, int precision2, int singlesteporder2)
-{   return (QxPairsLS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, bs_action, sigup, result, QxPairsPrecision(precision1, singlesteporder1), QxPairsPrecision(precision2, singlesteporder2)); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, flags, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(0,0)); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, flags, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(1,1)); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, flags, sigup, result, QxPairsPrecision(1,1), QxPairsPrecision(0,0)); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, flags, sigup, result, QxPairsPrecision(1,1), QxPairsPrecision(1,1)); }
 
-QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLS* result)
-{   return (QxPairsLS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(0,0)); }
-QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLS* result, int precision, int singlesteporder)
-{   return (QxPairsLS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(precision, singlesteporder)); }
-QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLS* result, int precision, int singlesteporder)
-{   return (QxPairsLS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigup, result, QxPairsPrecision(precision, singlesteporder), QxPairsPrecision(0,0)); }
-QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue, int bs_action, IBSFeedback* sigup, QxPairsLS* result, int precision1, int singlesteporder1, int precision2, int singlesteporder2)
-{   return (QxPairsLS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, bs_action, sigup, result, QxPairsPrecision(precision1, singlesteporder1), QxPairsPrecision(precision2, singlesteporder2)); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, flags, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(0,0)); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, flags, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(1,1)); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, flags, sigup, result, QxPairsPrecision(1,1), QxPairsPrecision(0,0)); }
+QxPairsLV* BSBuilder::addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLV* result)
+{   return (QxPairsLV*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, flags, sigup, result, QxPairsPrecision(1,1), QxPairsPrecision(1,1)); }
+
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLS* result)
+{   return (QxPairsLS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, flags, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(0,0)); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLS* result, int precision, int singlesteporder)
+{   return (QxPairsLS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, flags, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(precision, singlesteporder)); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLS* result, int precision, int singlesteporder)
+{   return (QxPairsLS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, flags, sigup, result, QxPairsPrecision(precision, singlesteporder), QxPairsPrecision(0,0)); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLS* result, int precision1, int singlesteporder1, int precision2, int singlesteporder2)
+{   return (QxPairsLS*)pImpl->addPairs(key, maxpairs, min1, max1, min2, max2, pvalue, flags, sigup, result, QxPairsPrecision(precision1, singlesteporder1), QxPairsPrecision(precision2, singlesteporder2)); }
+
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, int min2, int max2, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLS* result)
+{   return (QxPairsLS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, flags, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(0,0)); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min1, int max1, float min2, float max2, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLS* result, int precision, int singlesteporder)
+{   return (QxPairsLS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, flags, sigup, result, QxPairsPrecision(0,0), QxPairsPrecision(precision, singlesteporder)); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, int min2, int max2, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLS* result, int precision, int singlesteporder)
+{   return (QxPairsLS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, flags, sigup, result, QxPairsPrecision(precision, singlesteporder), QxPairsPrecision(0,0)); }
+QxPairsLS* BSBuilder::addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min1, float max1, float min2, float max2, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue, int flags, IBSFeedback* sigup, QxPairsLS* result, int precision1, int singlesteporder1, int precision2, int singlesteporder2)
+{   return (QxPairsLS*)pImpl->addPairs(key, minpairs, maxpairs, min1, max1, min2, max2, value, pvalue, flags, sigup, result, QxPairsPrecision(precision1, singlesteporder1), QxPairsPrecision(precision2, singlesteporder2)); }
 
 
 //////////////////////////////////////////////////////////////
@@ -1440,41 +1554,42 @@ bool BSBuilder::manualUpdateIfContains(const bhbkey_t& key, const QVariant& valu
   return manualUpdate(key, value, wdgSet);
 }
 
-BSBuilderManualUpdater*   BSBuilder::createManualUpdater(const bhbkey_t& key, QObject* parent)
-{
-  if (pImpl->srswImage.contains(key) == false)
-    return NULL;
-  if (key == bhbkey_emptyvalue<bhbkey_t>())
-    return NULL;
+//BSBuilderManualUpdater*   BSBuilder::addManualUpdater(const bhbkey_t& key, QObject* parent)
+//{
+//  if (pImpl->srswImage.contains(key) == false)
+//    return NULL;
+//  if (key == bhbkey_emptyvalue<bhbkey_t>())
+//    return NULL;
   
-  bhbelem_t& be = pImpl->srswImage[key];
-  be.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
+//  bhbelem_t& be = pImpl->srswImage[key];
+//  be.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
   
-  BSBuilderManualUpdater* result = new BSBuilderManualUpdater(pImpl, key, false, false, parent);
-  return result;
-}
+//  BSBuilderManualUpdater* result = new BSBuilderManualUpdater(pImpl, key, false, false, parent);
+//  return result;
+//}
 
 #define BSB_RETEMPLATE_CBMU \
-  pImpl->manupHash(key, value, pvalue, ptrlocal); \
-  bhbelem_t& be = pImpl->srswImage[key]; \
-  be.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET; \
-  BSBuilderManualUpdater* result = new BSBuilderManualUpdater(pImpl, key, false, false, parent); return result;
+                  pImpl->connectHashManual(key, value, pvalue, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup); \
+                  bhbelem_t& be = pImpl->srswImage[key]; \
+                  be.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET; \
+                  BSBuilderManualUpdater* result = new BSBuilderManualUpdater(pImpl, key, false, false, parent); \
+                  return result;
 
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterBool(const bhbkey_t& key, bool value, bool* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterInt(const bhbkey_t& key, int value, int* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterHex(const bhbkey_t& key, int value, int* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterUInt(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterShort(const bhbkey_t& key, short value, short* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterUShort(const bhbkey_t& key, unsigned short value, unsigned short* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterFloat(const bhbkey_t& key, float value, float* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterUFloat(const bhbkey_t& key, float value, float* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterDouble(const bhbkey_t& key, double value, double* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterText(const bhbkey_t& key, const QString& value, QString* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterStrings(const bhbkey_t& key, const QStringList& value, QStringList* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterBytes(const bhbkey_t& key, const QByteArray& value, QByteArray* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterRect(const bhbkey_t& key, QRect value, QRect* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterPoint(const bhbkey_t& key, QPoint value, QPoint* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::createManualUpdaterSize(const bhbkey_t& key, QSize value, QSize* pvalue, bool ptrlocal, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterBool(const bhbkey_t& key, bool value, bool* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterInt(const bhbkey_t& key, int value, int* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterHex(const bhbkey_t& key, int value, int* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterUInt(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterShort(const bhbkey_t& key, short value, short* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterUShort(const bhbkey_t& key, unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterFloat(const bhbkey_t& key, float value, float* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterUFloat(const bhbkey_t& key, float value, float* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterDouble(const bhbkey_t& key, double value, double* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterString(const bhbkey_t& key, const QString& value, QString* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterStrings(const bhbkey_t& key, const QStringList& value, QStringList* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterBytes(const bhbkey_t& key, const QByteArray& value, QByteArray* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterRect(const bhbkey_t& key, QRect value, QRect* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterPoint(const bhbkey_t& key, QPoint value, QPoint* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdaterSize(const bhbkey_t& key, QSize value, QSize* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
 
 
 
@@ -1808,7 +1923,7 @@ void BSBuilder::do_updateEmit(const bhbkey_t &key, bhbelem_t *be)
 
 
 template <class T>
-void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote, bool dropToDefault, bool ptrIsLocal)
+void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote, bool dropToDefault, bool ptrIsLocal, IBSFeedback* sigup)
 {
   if (key != bhbkey_emptyvalue<bhbkey_t>())
   {
@@ -1816,6 +1931,7 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
     {
       bhbelem_t& elem = srswImage[key];
       elem.writedesc = bhbkey_pack(key);
+      elem.sigup = sigup;
       elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
@@ -1828,6 +1944,7 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
     {
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
+      elem.sigup = sigup;
       elem.serialize_banned = 0;
       elem.data = typename BSBcaster<T>::variant_type(*value);
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
@@ -1839,12 +1956,14 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
     }
   }
   
+  if (sigup && !srswLoadback.contains(sigup))
+    srswLoadback.push_back(sigup);
   if (valueRemote != nullptr)
     *valueRemote = *value;
 }
 
 template <class T>
-void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote, const T& vdiapMin, const T& vdiapMax, bool dropToDefault, bool ptrIsLocal)
+void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote, const T& vdiapMin, const T& vdiapMax, bool dropToDefault, bool ptrIsLocal, IBSFeedback* sigup)
 {
   if (key != bhbkey_emptyvalue<bhbkey_t>())
   {
@@ -1852,6 +1971,7 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
     {
       bhbelem_t& elem = srswImage[key];
       elem.writedesc = bhbkey_pack(key);
+      elem.sigup = sigup;
       elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
@@ -1874,6 +1994,7 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
 //      Q_ASSERT(vdiapMin <= *value && *value < vdiapMax);
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
+      elem.sigup = sigup;
       elem.serialize_banned = 0;
       elem.data = typename BSBcaster<T>::variant_type(*value);
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
@@ -1885,6 +2006,8 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
     }
   }
   
+  if (sigup && !srswLoadback.contains(sigup))
+    srswLoadback.push_back(sigup);
   if (valueRemote != nullptr)
     *valueRemote = *value;
 }
@@ -1892,7 +2015,7 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
 template <class T>
 void BSBuilderPrivate::connectHashQxList(const bhbkey_t& key, T* value, T* valueRemote, 
                                             updatevar_fn upvar_fn, 
-                                            updateptr_fn upptr_fn, bool dropToDefault, bool ptrIsLocal)
+                                            updateptr_fn upptr_fn, bool dropToDefault, bool ptrIsLocal, IBSFeedback* sigup)
 { 
   if (key != bhbkey_emptyvalue<bhbkey_t>())
   {
@@ -1900,6 +2023,7 @@ void BSBuilderPrivate::connectHashQxList(const bhbkey_t& key, T* value, T* value
     {
       bhbelem_t& elem = srswImage[key];
       elem.writedesc = bhbkey_pack(key);
+      elem.sigup = sigup;
       elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
       elem.ptrupdater_func = upptr_fn;//fillptr_fn<T*>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
@@ -1916,6 +2040,7 @@ void BSBuilderPrivate::connectHashQxList(const bhbkey_t& key, T* value, T* value
 //      Q_ASSERT(vdiapMin <= *value && *value < vdiapMax);
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
+      elem.sigup = sigup;
       elem.serialize_banned = 0;
       upvar_fn(value, &elem.data);
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
@@ -1932,9 +2057,12 @@ void BSBuilderPrivate::connectHashQxList(const bhbkey_t& key, T* value, T* value
         serialize(elem);
     }
   }
+  
+  if (sigup && !srswLoadback.contains(sigup))
+    srswLoadback.push_back(sigup);
 }
 
-void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char* valueRemote, int maxlen, bool dropToDefault, bool ptrIsLocal)
+void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char* valueRemote, int maxlen, bool dropToDefault, bool ptrIsLocal, IBSFeedback* sigup)
 {
   if (key != bhbkey_emptyvalue<bhbkey_t>())
   {
@@ -1942,6 +2070,7 @@ void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char*
     {
       bhbelem_t& elem = srswImage[key];
       elem.writedesc = bhbkey_pack(key);
+      elem.sigup = sigup;
       elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
       elem.dataex.limit = maxlen;
       elem.ptrupdater_func = fillptr_fn<char*>;
@@ -1953,6 +2082,7 @@ void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char*
     {
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
+      elem.sigup = sigup;
       elem.serialize_banned = 0;
       elem.data.setValue(QByteArray(value, maxlen));
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
@@ -1965,6 +2095,8 @@ void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char*
     }
   }
   
+  if (sigup && !srswLoadback.contains(sigup))
+    srswLoadback.push_back(sigup);
   if (valueRemote != nullptr)
     strcpy(valueRemote, value);
 }
@@ -1972,7 +2104,7 @@ void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char*
 
 
 template <class T>
-void BSBuilderPrivate::manupHash(const bhbkey_t& key, const T& valueDef, T* valueWatch, bool ptrIsLocal)
+void BSBuilderPrivate::connectHashManual(const bhbkey_t& key, const T& valueDef, T* valueWatch, bool dropToDefault, bool ptrIsLocal, IBSFeedback* sigup)
 {
   if (key != bhbkey_emptyvalue<bhbkey_t>())
   {
@@ -1980,19 +2112,21 @@ void BSBuilderPrivate::manupHash(const bhbkey_t& key, const T& valueDef, T* valu
     {
       bhbelem_t& elem = srswImage[key];
       elem.writedesc = bhbkey_pack(key);
+      elem.sigup = sigup;
       elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
 //      elem.onRemoteWrite = onfillptr_fnarg_t(nullptr, nullptr);
 //      elem.onRemoteRead = onfillvrt_fnarg_t(nullptr, nullptr);
       
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueWatch;
-      if (valueWatch)  *valueWatch = elem.data.value<T>();
+      if (valueWatch)
+        *valueWatch = dropToDefault ? valueDef : elem.data.value<T>();
     }
     else
     {
       bhbelem_t elem;
       elem.writedesc = bhbkey_pack(key);
-      elem.sigup = nullptr;
+      elem.sigup = sigup;
       elem.serialize_banned = 0;
       elem.data = typename BSBcaster<T>::variant_type(valueDef);
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
@@ -2010,6 +2144,9 @@ void BSBuilderPrivate::manupHash(const bhbkey_t& key, const T& valueDef, T* valu
       if (valueWatch)  *valueWatch = valueDef;
     }
   }
+  
+  if (sigup && !srswLoadback.contains(sigup))
+    srswLoadback.push_back(sigup);
 }
 
 template <class T>
@@ -2022,7 +2159,7 @@ T BSBuilderPrivate::watchHash(const bhbkey_t& key, const T& valueDef)
 }
 
 
-void BSBuilderPrivate::connectActionsZero(const bhbkey_t& key)
+void BSBuilderPrivate::connectWidgetZero(const bhbkey_t& key)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
@@ -2036,13 +2173,12 @@ void BSBuilderPrivate::connectActionsZero(const bhbkey_t& key)
 }
 
 template <class T>
-void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QLineEdit* result, IBSFeedback* sigup)
+void BSBuilderPrivate::connectWidget(const bhbkey_t& key, int flags, QLineEdit* result)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   elem.restoration_func = updatewdg_edit<T>;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
@@ -2056,13 +2192,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QLineE
 #endif
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QAbstractSlider* result, IBSFeedback* sigup, bool slider_int, int additiv)
+void BSBuilderPrivate::connectWidget(const bhbkey_t& key, int flags, QAbstractSlider* result, bool slider_int, int additiv)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   elem.dataex.additiv = additiv;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
@@ -2088,13 +2223,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QAbstr
   }
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QAbstractButton* result, int btnspecs, IBSFeedback* sigup, int additiv)
+void BSBuilderPrivate::connectWidget(const bhbkey_t& key, int flags, QAbstractButton* result, int btnspecs, int additiv)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   if (btnspecs == CA_CLICK)
     elem.serialize_banned =  bhbelem_t::BANNED_MANUAL;
   elem.dataex.additiv = additiv;
@@ -2121,13 +2255,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QAbstr
   }
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QSpinBox *result, IBSFeedback* sigup)
+void BSBuilderPrivate::connectWidget(const bhbkey_t &key, int flags, QSpinBox *result)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   elem.restoration_func = updatewdg_spinbox;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
@@ -2139,13 +2272,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QSpinB
 #endif
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QDoubleSpinBox* result, IBSFeedback* sigup)
+void BSBuilderPrivate::connectWidget(const bhbkey_t& key, int flags, QDoubleSpinBox* result)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   elem.restoration_func = updatewdg_doublespinbox;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
@@ -2157,13 +2289,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QDoubl
 #endif
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QButtonGroup *result, IBSFeedback* sigup, int additiv, bool uncheckable)
+void BSBuilderPrivate::connectWidget(const bhbkey_t &key, int flags, QButtonGroup *result, int additiv, bool uncheckable)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   elem.dataex.additiv = additiv;
   elem.restoration_func = updatewdg_btngroup;
   elem.restoration_widget = result;
@@ -2192,13 +2323,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QButto
   }
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QComboBox *result, IBSFeedback* sigup, int additiv)
+void BSBuilderPrivate::connectWidget(const bhbkey_t &key, int flags, QComboBox *result, int additiv)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   elem.restoration_func = updatewdg_combobox;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
@@ -2211,13 +2341,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QCombo
 #endif
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QTabBar *result, IBSFeedback* sigup, int additiv)
+void BSBuilderPrivate::connectWidget(const bhbkey_t &key, int flags, QTabBar *result, int additiv)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   elem.restoration_func = updatewdg_tabbar;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
@@ -2230,13 +2359,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QTabBa
 #endif
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QTabWidget *result, IBSFeedback* sigup, int additiv)
+void BSBuilderPrivate::connectWidget(const bhbkey_t &key, int flags, QTabWidget *result, int additiv)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   elem.restoration_func = updatewdg_tabwidget;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
@@ -2249,13 +2377,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t &key, int bs_action, QTabWi
 #endif
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QSplitter* result, IBSFeedback* sigup, int splitcount)
+void BSBuilderPrivate::connectWidget(const bhbkey_t& key, int flags, QSplitter* result, int splitcount)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   elem.restoration_func = updatewdg_splitter;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
@@ -2268,13 +2395,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QSplit
 #endif
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxSinglesLV* result, IBSFeedback* sigup)
+void BSBuilderPrivate::connectWidget(const bhbkey_t& key, int flags, QxSinglesLV* result)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   elem.restoration_func = updatewdg_singles_lv;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
@@ -2288,13 +2414,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxSing
 #endif
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxSinglesLS* result, IBSFeedback* sigup)
+void BSBuilderPrivate::connectWidget(const bhbkey_t& key, int flags, QxSinglesLS* result)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   elem.restoration_func = updatewdg_singles_s;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
@@ -2308,13 +2433,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxSing
 #endif
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxPairsLV* result, IBSFeedback* sigup)
+void BSBuilderPrivate::connectWidget(const bhbkey_t& key, int flags, QxPairsLV* result)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   elem.restoration_func = updatewdg_pairs_lv;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
@@ -2328,13 +2452,12 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxPair
 #endif
 }
 
-void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxPairsLS* result, IBSFeedback* sigup)
+void BSBuilderPrivate::connectWidget(const bhbkey_t& key, int flags, QxPairsLS* result)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.sigup = sigup;
   elem.restoration_func = updatewdg_pairs_s;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
@@ -2350,13 +2473,14 @@ void BSBuilderPrivate::connectActions(const bhbkey_t& key, int bs_action, QxPair
 
 ////////////////////////////////////////////////////////////////////
 
-QAbstractButton* BSBuilderPrivate::addButton(const bhbkey_t& key, const QString &text, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+QAbstractButton* BSBuilderPrivate::addButton(const bhbkey_t& key, const QString &text, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
     result = new QPushButton();
   
-  connectActions(key, bs_action, result, BSBuilderPrivate::CA_CLICK, sigup);
+  connectWidget(key, flags, result, BSBuilderPrivate::CA_CLICK);
+  /// SIGUP whre??
   
   if (applysets)
     result->setText(text);
@@ -2365,13 +2489,13 @@ QAbstractButton* BSBuilderPrivate::addButton(const bhbkey_t& key, const QString 
 }
 
 template <class BTN>
-QAbstractButton* BSBuilderPrivate::addCheckerBool(const bhbkey_t& key, const QString &text, bool value, bool *pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+QAbstractButton* BSBuilderPrivate::addCheckerBool(const bhbkey_t& key, const QString &text, bool value, bool *pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
     result = new BTN();
 
-  connectHash(key, &value, pvalue, bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHash(key, &value, pvalue, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   
   if (applysets)
   {
@@ -2381,18 +2505,18 @@ QAbstractButton* BSBuilderPrivate::addCheckerBool(const bhbkey_t& key, const QSt
   }
   result->setChecked(value);
   
-  connectActions(key, bs_action, result, BSBuilderPrivate::CA_CHECKBOOL, sigup);
+  connectWidget(key, flags, result, BSBuilderPrivate::CA_CHECKBOOL);
   return result;
 }
 
 template <class T, class BTN>
-QAbstractButton* BSBuilderPrivate::addCheckerIntegral(const bhbkey_t& key, int startsfrom, const QString &text, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
+QAbstractButton* BSBuilderPrivate::addCheckerIntegral(const bhbkey_t& key, int startsfrom, const QString &text, T value, T* pvalue, int flags, IBSFeedback* sigup, QAbstractButton *result, bool applysets)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
     result = new BTN;
   
-  connectHash(key, &value, pvalue, bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHash(key, &value, pvalue, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   
   if (applysets)
   {
@@ -2401,18 +2525,18 @@ QAbstractButton* BSBuilderPrivate::addCheckerIntegral(const bhbkey_t& key, int s
   }
   result->setChecked(value);
   
-  connectActions(key, bs_action, result, BSBuilderPrivate::CA_CHECKINT, sigup, startsfrom);
+  connectWidget(key, flags, result, BSBuilderPrivate::CA_CHECKINT, startsfrom);
   return result;
 }
 
 template <class T>
-QSpinBox* BSBuilderPrivate::addSpinBoxIntegral(const bhbkey_t& key, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QSpinBox *result, bool applysets, const T& range_min, const T& range_max)
+QSpinBox* BSBuilderPrivate::addSpinBoxIntegral(const bhbkey_t& key, T value, T* pvalue, int flags, IBSFeedback* sigup, QSpinBox *result, bool applysets, const T& range_min, const T& range_max)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
     result = new QSpinBox();
   
-  connectHash(key, &value, pvalue, range_min, range_max, bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHash(key, &value, pvalue, range_min, range_max, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   
   if (applysets)
   {
@@ -2421,7 +2545,7 @@ QSpinBox* BSBuilderPrivate::addSpinBoxIntegral(const bhbkey_t& key, T value, T* 
   result->setRange(range_min, range_max); // /!@#?
   result->setValue(value);
   
-  connectActions(key, bs_action, result, sigup);
+  connectWidget(key, flags, result);
   return result;
 }
 
@@ -2457,13 +2581,13 @@ int loc_decimals(T value)
 }
 
 template <class T>
-QDoubleSpinBox* BSBuilderPrivate::addSpinBoxFloating(const bhbkey_t& key, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets, const T& range_min, const T& range_max, int precision, int singlesteporder)
+QDoubleSpinBox* BSBuilderPrivate::addSpinBoxFloating(const bhbkey_t& key, T value, T* pvalue, int flags, IBSFeedback* sigup, QDoubleSpinBox* result, bool applysets, const T& range_min, const T& range_max, int precision, int singlesteporder)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
     result = new QDoubleSpinBox();
   
-  connectHash(key, &value, pvalue, /*range_min, range_max, */bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHash(key, &value, pvalue, /*range_min, range_max, */flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   
   if (applysets)
   {
@@ -2500,22 +2624,22 @@ QDoubleSpinBox* BSBuilderPrivate::addSpinBoxFloating(const bhbkey_t& key, T valu
   result->setValue(value);
 //  qDebug()<<value<<result->minimum()<<result->maximum()<<result->value();
   
-  connectActions(key, bs_action, result, sigup);
+  connectWidget(key, flags, result);
   return result;
 }
 
-QLineEdit* BSBuilderPrivate::addEditText(const bhbkey_t& key, QString value, QString* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit* result)
+QLineEdit* BSBuilderPrivate::addEditText(const bhbkey_t& key, QString value, QString* pvalue, int flags, IBSFeedback* sigup, QLineEdit* result)
 {
   if (result == NULL)
     result = new QLineEdit();
   
-  connectHash(key, &value, pvalue, bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHash(key, &value, pvalue, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   result->setText(value);
-  connectActions<QString>(key, bs_action, result, sigup);
+  connectWidget<QString>(key, flags, result);
   return result;
 }
 
-QLineEdit* BSBuilderPrivate::addEditTextIP(const bhbkey_t& key, QString value, QString* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit* result)
+QLineEdit* BSBuilderPrivate::addEditTextIP(const bhbkey_t& key, QString value, QString* pvalue, int flags, IBSFeedback* sigup, QLineEdit* result)
 {
   if (result == NULL)
     result = new QLineEdit();
@@ -2526,13 +2650,13 @@ QLineEdit* BSBuilderPrivate::addEditTextIP(const bhbkey_t& key, QString value, Q
 //    result->setValidator(new QRegExpValidator(ipRegex));
     result->setInputMask("000.000.000.000;_");
   }
-  connectHash(key, &value, pvalue, bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHash(key, &value, pvalue, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   result->setText(value);
-  connectActions<QString>(key, bs_action, result, sigup);
+  connectWidget<QString>(key, flags, result);
   return result;
 }
 
-QLineEdit* BSBuilderPrivate::addEditTextHex(const bhbkey_t& key, int value, int *pvalue, int bs_action, IBSFeedback* sigup, QLineEdit* result, bool applysets)
+QLineEdit* BSBuilderPrivate::addEditTextHex(const bhbkey_t& key, int value, int *pvalue, int flags, IBSFeedback* sigup, QLineEdit* result, bool applysets)
 {
   if (result == NULL)
     result = new QLineEdit();
@@ -2545,13 +2669,13 @@ QLineEdit* BSBuilderPrivate::addEditTextHex(const bhbkey_t& key, int value, int 
 //    result->
     result->setInputMask("HHHHHHHH");
   }
-  connectHash(key, &value, pvalue, bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHash(key, &value, pvalue, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   result->setText(QString("%1X").arg(value, 8, 16, QChar('0')));
-  connectActions<hexfake_t>(key, bs_action, result, sigup);
+  connectWidget<hexfake_t>(key, flags, result);
   return result;
 }
 
-QLineEdit* BSBuilderPrivate::addEditText(const bhbkey_t& key, const char* value, char* pvalue, int maxlen, int bs_action, IBSFeedback* sigup, QLineEdit* result)
+QLineEdit* BSBuilderPrivate::addEditText(const bhbkey_t& key, const char* value, char* pvalue, int maxlen, int flags, IBSFeedback* sigup, QLineEdit* result)
 {
   if (result == NULL)
   {
@@ -2562,21 +2686,21 @@ QLineEdit* BSBuilderPrivate::addEditText(const bhbkey_t& key, const char* value,
   
   char tmpbuf[1024];
   strcpy(tmpbuf, value);
-  connectHashString(key, tmpbuf, pvalue, maxlen, bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHashString(key, tmpbuf, pvalue, maxlen, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   result->setText(tmpbuf);
-  connectActions<char*>(key, bs_action, result, sigup);
+  connectWidget<char*>(key, flags, result);
   return result;
 }
 
 
 template <class T>
-QLineEdit* BSBuilderPrivate::addEditFloating(const bhbkey_t& key, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit *result, bool applysets, bool POSITIVE)
+QLineEdit* BSBuilderPrivate::addEditFloating(const bhbkey_t& key, T value, T* pvalue, int flags, IBSFeedback* sigup, QLineEdit *result, bool applysets, bool POSITIVE)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
     result = new QLineEdit();
   
-  connectHash(key, &value, pvalue, bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHash(key, &value, pvalue, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   
   if (applysets)
   {
@@ -2584,18 +2708,18 @@ QLineEdit* BSBuilderPrivate::addEditFloating(const bhbkey_t& key, T value, T* pv
     result->setValidator(POSITIVE? &validatorUDouble : &validatorDouble);
   }
   result->setText(QString::number(value));
-  connectActions<double>(key, bs_action, result, sigup);
+  connectWidget<double>(key, flags, result);
   return result;
 }
 
 template <class T>
-QLineEdit *BSBuilderPrivate::addEditIntegral(const bhbkey_t& key, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QLineEdit *result, bool applysets)
+QLineEdit *BSBuilderPrivate::addEditIntegral(const bhbkey_t& key, T value, T* pvalue, int flags, IBSFeedback* sigup, QLineEdit *result, bool applysets)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
     result = new QLineEdit();
   
-  connectHash(key, &value, pvalue, bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHash(key, &value, pvalue, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   
   if (applysets)
   {
@@ -2603,53 +2727,63 @@ QLineEdit *BSBuilderPrivate::addEditIntegral(const bhbkey_t& key, T value, T* pv
     result->setValidator(&castValidator(value));
   }
   result->setText(QString::number(value));
-  connectActions<T>(key, bs_action, result, sigup);
+  connectWidget<T>(key, flags, result);
   return result;
 }
 
 
 
 template <class T>
-QAbstractSlider* BSBuilderPrivate::addSlider(const bhbkey_t& key, bool horizontal, T value, T* pvalue, T minvalue, T maxvalue, int bs_action, IBSFeedback* sigup, QAbstractSlider* result, bool applysets)
+QAbstractSlider* BSBuilderPrivate::addSlider(const bhbkey_t& key, bool horizontal, T value, T* pvalue, T minvalue, T maxvalue, int flags, IBSFeedback* sigup, QAbstractSlider* result, bool applysets)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
     result = new QSlider(horizontal? Qt::Horizontal : Qt::Vertical);
   
-  connectHash(key, &value, pvalue, bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHash(key, &value, pvalue, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   
+  if (applysets)
+  {
+    result->setPageStep(0);
+    result->setSingleStep(0);
+  }
   result->setRange(minvalue, maxvalue);
   if (value < minvalue)       value = minvalue;
   else if (value > maxvalue)  value = maxvalue;
   result->setValue(value);
-  connectActions(key, bs_action, result, sigup, true, 0);    // version with additiv connects to int_ slot
+  connectWidget(key, flags, result, true, 0);    // version with additiv connects to int_ slot
   return result;
 }
 
 template <class T>
-QAbstractSlider* BSBuilderPrivate::addSlider(const bhbkey_t& key, bool horizontal, T value, T* pvalue, T minvalue, T maxvalue, int precision, int bs_action, IBSFeedback* sigup, QAbstractSlider* result, bool applysets)
+QAbstractSlider* BSBuilderPrivate::addSlider(const bhbkey_t& key, bool horizontal, T value, T* pvalue, T minvalue, T maxvalue, int precision, int flags, IBSFeedback* sigup, QAbstractSlider* result, bool applysets)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
     result = new QSlider(horizontal? Qt::Horizontal : Qt::Vertical);
   
+  connectHash(key, &value, pvalue, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
+  
+  if (applysets)
+  {
+    result->setPageStep(0);
+    result->setSingleStep(0);
+  }
   int pps[] = { 1, 10, 100, 1000, 10000 };
   if (precision < 1)  precision = 1;
   if (precision > 4)  precision = 4;
   result->setRange(int(minvalue*pps[precision]), int(maxvalue*pps[precision]));
-  
-  connectHash(key, &value, pvalue, bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
   if (value < minvalue)       value = minvalue;
   else if (value > maxvalue)  value = maxvalue;
   result->setValue(value*pps[precision]);
-  connectActions(key, bs_action, result, sigup, false, pps[precision]);   // version without additiv connects to float_ slot
+  connectWidget(key, flags, result, false, pps[precision]);   // version without additiv connects to float_ slot
   return result;
 }
 
 
 
 template <class T>
-QComboBox* BSBuilderPrivate::addComboBox(const bhbkey_t& key, int startsfrom, const QStringList &items, T value, T *pvalue, int bs_action, IBSFeedback* sigup, QComboBox* result, bool applysets)
+QComboBox* BSBuilderPrivate::addComboBox(const bhbkey_t& key, int startsfrom, const QStringList &items, T value, T *pvalue, int flags, IBSFeedback* sigup, QComboBox* result, bool applysets)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
@@ -2657,19 +2791,19 @@ QComboBox* BSBuilderPrivate::addComboBox(const bhbkey_t& key, int startsfrom, co
     result = new QComboBox();
   }
   
-  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + items.count()), bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + items.count()), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   
   if (applysets)
     for (QStringList::const_iterator iter = items.begin(); iter != items.end(); ++iter)
       result->addItem(*iter);
-  if (FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->setCurrentIndex(value - startsfrom);
-  connectActions(key, bs_action, result, sigup, startsfrom);
+  connectWidget(key, flags, result, startsfrom);
   return result;
 }
 
 template <class T>
-QComboBox* BSBuilderPrivate::addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int bs_action, IBSFeedback* sigup, QComboBox* result, bool applysets)
+QComboBox* BSBuilderPrivate::addComboBox(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* sigup, QComboBox* result, bool applysets)
 {
   applysets = applysets | (result == NULL);
   if (result == NULL)
@@ -2677,29 +2811,29 @@ QComboBox* BSBuilderPrivate::addComboBox(const bhbkey_t& key, int startsfrom, un
     result = new QComboBox();
   }
   
-  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + itemscount), bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + itemscount), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   
   if (applysets)
     for (unsigned int i=0; i<itemscount; i++)
       result->addItem(items[i]);
-  if (FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->setCurrentIndex(value - startsfrom);
-  connectActions(key, bs_action, result, sigup, startsfrom);
+  connectWidget(key, flags, result, startsfrom);
   return result;
 }
 
 template <class T>
-QComboBox* BSBuilderPrivate::addComboBox(const bhbkey_t& key, int startsfrom, QComboBox* result, T value, T* pvalue, int bs_action, IBSFeedback* sigup)
+QComboBox* BSBuilderPrivate::addComboBox(const bhbkey_t& key, int startsfrom, QComboBox* result, T value, T* pvalue, int flags, IBSFeedback* sigup)
 {
   Q_ASSERT(result->count() > 0);
-  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + result->count()), bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
-  if (FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + result->count()), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->setCurrentIndex(value - startsfrom);
-  connectActions(key, bs_action, result, sigup, startsfrom);
+  connectWidget(key, flags, result, startsfrom);
   return result;
 }
 
-QButtonGroup* BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfrom, int value, int* pvalue, int bs_action, IBSFeedback* sigup, int count, ...)
+QButtonGroup* BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfrom, int value, int* pvalue, int flags, IBSFeedback* sigup, int count, ...)
 {
   va_list vl;
   va_start( vl, count );
@@ -2712,10 +2846,10 @@ QButtonGroup* BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfro
     result->addButton(qab, i);
   }
   
-  connectHash(key, &value, pvalue, startsfrom, startsfrom + count, bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
-  if (FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+  connectHash(key, &value, pvalue, startsfrom, startsfrom + count, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->button(value-startsfrom)->setChecked(true);
-  connectActions(key, bs_action, result, sigup, 0, false);
+  connectWidget(key, flags, result, 0, false);
   
   va_end(vl);
   
@@ -2723,7 +2857,7 @@ QButtonGroup* BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfro
 }
 
 template <class T>
-QButtonGroup *BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T *pvalue, int bs_action, IBSFeedback* sigup)
+QButtonGroup *BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T *pvalue, int flags, IBSFeedback* sigup)
 {
   QButtonGroup* result = new QButtonGroup();
   int count = names.count();
@@ -2735,15 +2869,15 @@ QButtonGroup *BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfro
     result->addButton(qab, i);
   }
   
-  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + names.count()), bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
-  if (FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + names.count()), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->button(value - startsfrom)->setChecked(true);
-  connectActions(key, bs_action, result, sigup, startsfrom, false);
+  connectWidget(key, flags, result, startsfrom, false);
   return result;
 }
 
 template <class T>
-QButtonGroup* BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int bs_action, IBSFeedback* sigup)
+QButtonGroup* BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* sigup)
 {
   QButtonGroup* result = new QButtonGroup();
   for (int i=0; i<int(itemscount); i++)
@@ -2754,15 +2888,15 @@ QButtonGroup* BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfro
     result->addButton(qab, i);
   }
   
-  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + itemscount), bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
-  if (FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + itemscount), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->button((int)value - startsfrom)->setChecked(true);
-  connectActions(key, bs_action, result, sigup, startsfrom, false);
+  connectWidget(key, flags, result, startsfrom, false);
   return result;
 }
 
 template <class T>
-QButtonGroup* BSBuilderPrivate::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
+QButtonGroup* BSBuilderPrivate::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
 {
   if (result == NULL)
     result = new QButtonGroup();
@@ -2773,15 +2907,15 @@ QButtonGroup* BSBuilderPrivate::addButtonGroup(const bhbkey_t& key, int startsfr
     pb->setCheckable(true);
     result->addButton(pb, idxctr++);
   }
-  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + names.count()), bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
-  if (FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + names.count()), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->button((int)value - startsfrom)->setChecked(true);
-  connectActions(key, bs_action, result, sigup, startsfrom, false);
+  connectWidget(key, flags, result, startsfrom, false);
   return result;
 }
 
 template <class T>
-QButtonGroup* BSBuilderPrivate::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
+QButtonGroup* BSBuilderPrivate::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
 {
   if (result == NULL)
     result = new QButtonGroup();
@@ -2791,17 +2925,17 @@ QButtonGroup* BSBuilderPrivate::addButtonGroup(const bhbkey_t& key, int startsfr
     pb->setCheckable(true);
     result->addButton(pb, i);
   }
-  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + itemscount), bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
-  if (FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + itemscount), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->button((int)value - startsfrom)->setChecked(true);
-  connectActions(key, bs_action, result, sigup, startsfrom, false);
+  connectWidget(key, flags, result, startsfrom, false);
   return result;
 }
 
 /////
 
 template <class T>
-QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
+QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
 {
   if (result == NULL)
     result = new QButtonGroup();
@@ -2813,19 +2947,19 @@ QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, 
     pb->setCheckable(true);
     result->addButton(pb, idxctr++);
   }
-  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + names.count()), bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
-  if (FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + names.count()), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     if ((int)value - startsfrom > 0)
-    result->button((int)value - startsfrom - 1)->setChecked(true);
+      result->button((int)value - startsfrom - 1)->setChecked(true);
 //  int setv = int(value) - 1 - startsfrom;
-//  if (setv >= 0 && setv < names.count() && FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+//  if (setv >= 0 && setv < names.count() && FLAGFALSE(flags & BSB_DONTPRESELECT))
 //    result->button(setv)->setChecked(true);
-  connectActions(key, bs_action, result, sigup, startsfrom, true);
+  connectWidget(key, flags, result, startsfrom, true);
   return result;
 }
 
 template <class T>
-QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int bs_action, IBSFeedback* sigup, QButtonGroup *result)
+QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
 {
   if (result == NULL)
     result = new QButtonGroup();
@@ -2836,14 +2970,14 @@ QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, 
     pb->setCheckable(true);
     result->addButton(pb, i);
   }
-  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + itemscount), bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+  connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + itemscount), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
 //  int setv = int(value) - 1 - startsfrom;
-//  if (setv >= 0 && setv < itemscount && FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+//  if (setv >= 0 && setv < itemscount && FLAGFALSE(flags & BSB_DONTPRESELECT))
 //    result->button(setv)->setChecked(true);
-  if (FLAGFALSE(bs_action & BSB_DONTPRESELECT))
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     if ((int)value - startsfrom > 0)
-    result->button((int)value - startsfrom - 1)->setChecked(true);
-  connectActions(key, bs_action, result, sigup, startsfrom, true);
+      result->button((int)value - startsfrom - 1)->setChecked(true);
+  connectWidget(key, flags, result, startsfrom, true);
   return result;
 }
 
@@ -2862,7 +2996,7 @@ template <> class SingleClassTraits<QxSinglesLS> { public:
 
 
 template<typename T, class R>
-R* BSBuilderPrivate::addSingles(const bhbkey_t& key, int maxcount, T min, T max, QVector<T>* pvalue, int bs_action, IBSFeedback* sigup, R* result, QxSinglesPrecision pps)
+R* BSBuilderPrivate::addSingles(const bhbkey_t& key, int maxcount, T min, T max, QVector<T>* pvalue, int flags, IBSFeedback* sigup, R* result, QxSinglesPrecision pps)
 {
   if (result == NULL)
     result = new R(min, max, 0, maxcount);
@@ -2872,14 +3006,14 @@ R* BSBuilderPrivate::addSingles(const bhbkey_t& key, int maxcount, T min, T max,
   connectHashQxList(key, &value, pvalue, 
                       SingleClassTraits<R>::template get_updatevar_fn<QVector<T>>(), 
                       SingleClassTraits<R>::template get_updateptr_fn<QVector<T>>(), 
-                      bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+                      flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   result->setSingles(value.size(), value.data());
-  connectActions(key, bs_action, result, sigup);
+  connectWidget(key, flags, result);
   return result;
 }
 
 template<typename T, class R>
-R* BSBuilderPrivate::addSingles(const bhbkey_t& key, int mincount, int maxcount, T min, T max, QVector<T> value, QVector<T>* pvalue, int bs_action, IBSFeedback* sigup, R* result, QxSinglesPrecision pps)
+R* BSBuilderPrivate::addSingles(const bhbkey_t& key, int mincount, int maxcount, T min, T max, QVector<T> value, QVector<T>* pvalue, int flags, IBSFeedback* sigup, R* result, QxSinglesPrecision pps)
 {
   if (result == NULL)
     result = new R(min, max, mincount, maxcount);
@@ -2888,9 +3022,9 @@ R* BSBuilderPrivate::addSingles(const bhbkey_t& key, int mincount, int maxcount,
   connectHashQxList(key, &value, pvalue, 
                       SingleClassTraits<R>::template get_updatevar_fn<QVector<T>>(), 
                       SingleClassTraits<R>::template get_updateptr_fn<QVector<T>>(), 
-                      bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+                      flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   result->setSingles(value.size(), value.data());
-  connectActions(key, bs_action, result, sigup);
+  connectWidget(key, flags, result);
   return result;
 }
 
@@ -2907,7 +3041,7 @@ template <> class PairClassTraits<QxPairsLS> { public:
 };
 
 template<typename T1, typename T2, class R>
-R* BSBuilderPrivate::addPairs(const bhbkey_t& key, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, QVector<QPair<T1, T2>>* pvalue, int bs_action, IBSFeedback* sigup, R* result, QxPairsPrecision pps1, QxPairsPrecision pps2)
+R* BSBuilderPrivate::addPairs(const bhbkey_t& key, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, QVector<QPair<T1, T2>>* pvalue, int flags, IBSFeedback* sigup, R* result, QxPairsPrecision pps1, QxPairsPrecision pps2)
 {
   if (result == NULL)
     result = new R(min1, max1, min2, max2, 0, maxcount);
@@ -2917,14 +3051,14 @@ R* BSBuilderPrivate::addPairs(const bhbkey_t& key, int maxcount, T1 min1, T1 max
   connectHashQxList(key, &value, pvalue, 
                       PairClassTraits<R>::template get_updatevar_fn<QVector<QPair<T1,T2>>>(), 
                       PairClassTraits<R>::template get_updateptr_fn<QVector<QPair<T1,T2>>>(), 
-                      bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+                      flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   result->setPairs(value.size(), value.data());
-  connectActions(key, bs_action, result, sigup);
+  connectWidget(key, flags, result);
   return result;
 }
 
 template<typename T1, typename T2, class R>
-R* BSBuilderPrivate::addPairs(const bhbkey_t& key, int mincount, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, QVector<QPair<T1, T2>> value, QVector<QPair<T1, T2>>* pvalue, int bs_action, IBSFeedback* sigup, R* result, QxPairsPrecision pps1, QxPairsPrecision pps2)
+R* BSBuilderPrivate::addPairs(const bhbkey_t& key, int mincount, int maxcount, T1 min1, T1 max1, T2 min2, T2 max2, QVector<QPair<T1, T2>> value, QVector<QPair<T1, T2>>* pvalue, int flags, IBSFeedback* sigup, R* result, QxPairsPrecision pps1, QxPairsPrecision pps2)
 {
   if (result == NULL)
     result = new R(min1, max1, min2, max2, mincount, maxcount);
@@ -2933,9 +3067,9 @@ R* BSBuilderPrivate::addPairs(const bhbkey_t& key, int mincount, int maxcount, T
   connectHashQxList(key, &value, pvalue, 
                       PairClassTraits<R>::template get_updatevar_fn<QVector<QPair<T1,T2>>>(), 
                       PairClassTraits<R>::template get_updateptr_fn<QVector<QPair<T1,T2>>>(), 
-                      bs_action & BSB_GOTODEFAULT, bs_action & BSB_PTRLOCAL);
+                      flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   result->setPairs(value.size(), value.data());
-  connectActions(key, bs_action, result, sigup);
+  connectWidget(key, flags, result);
   return result;
 }
 
@@ -2988,6 +3122,7 @@ void BSBuilderManualUpdater::updateFloat(float value){   update(value);     }
 void BSBuilderManualUpdater::updateUFloat(float value){   update(value);     }
 void BSBuilderManualUpdater::updateDouble(double value){   update(value);     }
 void BSBuilderManualUpdater::updateText(const QString& value){   update(value);     }
+void BSBuilderManualUpdater::updateString(const QString& value){   update(value);     }
 void BSBuilderManualUpdater::updateStrings(const QStringList& value){ update(value);  }
 void BSBuilderManualUpdater::updateBytes(const QByteArray& value){ update(value);  }
 
