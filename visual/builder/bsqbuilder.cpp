@@ -69,8 +69,16 @@ template <> QString   bhbkey_fromproperty(const QVariant& var){ return var.toStr
 typedef void  (*qstr2qvar_fn)(const QString& src, QVariant* dst);
 union bhbdataex_t
 {
-  int           additiv;
-  qstr2qvar_fn  cvtFunc;
+  struct  
+  {
+    int           additiv;
+    int           special;
+  }   indexer;
+  struct
+  {
+    qstr2qvar_fn  func;
+  }   converter;
+  
   int           limit;
 };
 
@@ -90,6 +98,7 @@ struct bhbelem_t
   int                 serialize_banned;
   
   QVariant            data;
+  QVariant            default_data_copy;
   bhbdataex_t         dataex;
   
   updatewdg_fn        restoration_func;       // can be null
@@ -274,11 +283,11 @@ static void updatewdg_abchecked_bool(const QVariant& from, const bhbdataex_t&, Q
 }
 static void updatewdg_abchecked_int(const QVariant& from, const bhbdataex_t& dex, QObject* result)
 {
-  ((QAbstractButton*)result)->setChecked(from.toInt() - dex.additiv);
+  ((QAbstractButton*)result)->setChecked(from.toInt() - dex.indexer.additiv);
 }
 static void updatewdg_btngroup(const QVariant& from, const bhbdataex_t& dex, QObject* result)
 {
-  int idchecked = from.toInt() - dex.additiv;
+  int idchecked = from.toInt() - dex.indexer.additiv;
   if (idchecked != ((QButtonGroup*)result)->checkedId())
   {
 //    ((QButtonGroup*)result)->button(idchecked)->setChecked(true);
@@ -287,7 +296,7 @@ static void updatewdg_btngroup(const QVariant& from, const bhbdataex_t& dex, QOb
 }
 static void updatewdg_spinbox(const QVariant& from, const bhbdataex_t& dex, QObject* result)
 {
-  ((QSpinBox*)result)->setValue(from.toInt() - dex.additiv);
+  ((QSpinBox*)result)->setValue(from.toInt() - dex.indexer.additiv);
 }
 static void updatewdg_doublespinbox(const QVariant& from, const bhbdataex_t& /*dex*/, QObject* result)
 {
@@ -295,31 +304,31 @@ static void updatewdg_doublespinbox(const QVariant& from, const bhbdataex_t& /*d
 }
 static void updatewdg_combobox(const QVariant& from, const bhbdataex_t& dex, QObject* result)
 {
-  int id = from.toInt() - dex.additiv;
+  int id = from.toInt() - dex.indexer.additiv;
   if (id != ((QComboBox*)result)->currentIndex())
     ((QComboBox*)result)->setCurrentIndex(id);
 }
 static void updatewdg_tabbar(const QVariant& from, const bhbdataex_t& dex, QObject* result)
 {
-  int id = from.toInt() - dex.additiv;
+  int id = from.toInt() - dex.indexer.additiv;
   if (id != ((QTabBar*)result)->currentIndex())
     ((QTabBar*)result)->setCurrentIndex(id);
 }
 static void updatewdg_tabwidget(const QVariant& from, const bhbdataex_t& dex, QObject* result)
 {
-  int id = from.toInt() - dex.additiv;
+  int id = from.toInt() - dex.indexer.additiv;
 //  if (id != ((QTabWidget*)result)->currentIndex())
   ((QTabWidget*)result)->setCurrentIndex(id);
 }
 static void updatewdg_slider_int(const QVariant& from, const bhbdataex_t& dex, QObject* result)
 {
-  int id = from.toInt() - dex.additiv;
+  int id = from.toInt() - dex.indexer.additiv;
     ((QAbstractSlider*)result)->setValue(id);
 }
 static void updatewdg_slider_float(const QVariant& from, const bhbdataex_t& dex, QObject* result)
 {
 //  int id = puod->c_rmin + int(from.toFloat()*(puod->c_rmax - puod->c_rmin));
-  int id = int(from.toFloat()*(dex.additiv));
+  int id = int(from.toFloat()*(dex.indexer.additiv));
   ((QAbstractSlider*)result)->setValue(id);
 }
 static void updatewdg_splitter(const QVariant& from, const bhbdataex_t& /*dex*/, QObject* result)
@@ -417,7 +426,7 @@ public:
   void    connectWidget(const bhbkey_t &key, int flags, QAbstractButton* result, int btnspecs, int additiv=0);
   void    connectWidget(const bhbkey_t &key, int flags, QSpinBox* result);
   void    connectWidget(const bhbkey_t &key, int flags, QDoubleSpinBox* result);
-  void    connectWidget(const bhbkey_t &key, int flags, QButtonGroup* result, int additiv, bool uncheckable);
+  void    connectWidget(const bhbkey_t &key, int flags, QButtonGroup* result, int additiv, bool uncheckable, int uncheckedidx);
   void    connectWidget(const bhbkey_t &key, int flags, QAbstractSlider* result, bool slider_int, int additiv);
   void    connectWidget(const bhbkey_t &key, int flags, QComboBox* result, int additiv=0);
   void    connectWidget(const bhbkey_t &key, int flags, QTabBar* result, int additiv=0);
@@ -496,9 +505,9 @@ public:
   template <class T>
   QButtonGroup* addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result);
   template <class T>
-  QButtonGroup* addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result);
+  QButtonGroup* addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result);
   template <class T>
-  QButtonGroup* addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result);
+  QButtonGroup* addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result);
   
   
   template <typename T, class R>
@@ -807,7 +816,12 @@ bool BSBuilder::settingsLoad(QString groupname, bool restorewdgs)
 //  return false;
 //}
 
-
+struct bpack_t
+{
+  bhbkey_t    key;
+  bhbelem_t*  pelem;
+  bool        upflag;
+};
 
 bool BSBuilder::settingsLoad(int section_index, bool restorewdgs)
 {
@@ -821,104 +835,7 @@ bool BSBuilder::settingsLoad(int section_index, bool restorewdgs)
   
   pImpl->sectionIndexCurrent = section_index;
   
-  
 #if 0
-  QStringList childKeys;
-  QVariantList childValues;
-  pImpl->fileSets->beginGroup(pImpl->strCachedSectionPrefs[section_index]);
-  childKeys = pImpl->fileSets->childKeys();
-  childValues.reserve(childKeys.count());
-  for (int i=0; i<childKeys.size(); i++)
-    childValues.append(pImpl->fileSets->value(childKeys[i]));
-  pImpl->fileSets->endGroup();
-
-  for (int i=0; i<childKeys.size(); i++)
-  {
-    bhbkey_t key = bhbkey_unpack<bhbkey_t>(childKeys[i]);
-    bool updated = false;
-    bhbelem_t elem;
-    if (pImpl->srswImage.contains(key))
-    {
-      elem = pImpl->srswImage.value(key);
-      updated = true;
-    }
-    else
-    {
-      elem.sigup = nullptr;
-      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
-      
-      elem.dataex.additiv = 0;
-      
-      elem.restoration_func = nullptr;
-      elem.restoration_widget = nullptr;
-      elem.restoration_locked = true;
-      elem.ptrupdater_func = nullptr;
-      elem.ptrupdater_address = nullptr;
-    }
-    elem.data = childValues[i];
-    pImpl->srswImage.insert(key, elem);
-//        qDebug()<<"Readed: "<<key<<" ["<<pImpl->srswImage.count(key)<<"] "<<elem.data<<";  update = "<<updated<<"        "<<(restorewdgs ? "with update" : "");
-    if (updated)
-    {
-      if (restorewdgs)
-        do_updateView(&elem);
-      do_updatePointer(&elem);
-      do_updateEmit(key, &elem);
-    }
-  }
-#elif 0
-  
-  QStringList childKeys;
-  QVector<IBSFeedback*>   fset;
-  
-  pImpl->fileSets->beginGroup(pImpl->strCachedSectionPrefs[section_index]);
-  childKeys = pImpl->fileSets->childKeys();
-  fset.reserve(childKeys.size());
-  
-  for (int i=0; i<childKeys.size(); i++)
-  {
-    bhbkey_t key = bhbkey_unpack<bhbkey_t>(childKeys[i]);
-    bool updated = false;
-    bhbelem_t elem;
-    if (pImpl->srswImage.contains(key))
-    {
-      elem = pImpl->srswImage.value(key);
-      updated = true;
-    }
-    else
-    {
-      elem.sigup = nullptr;
-      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
-      
-      elem.dataex.additiv = 0;
-      
-      elem.restoration_func = nullptr;
-      elem.restoration_widget = nullptr;
-      elem.restoration_locked = true;
-      elem.ptrupdater_func = nullptr;
-      elem.ptrupdater_address = nullptr;
-    }
-    elem.data = pImpl->fileSets->value(childKeys[i]);
-    pImpl->srswImage.insert(key, elem);
-//        qDebug()<<"Readed: "<<key<<" ["<<pImpl->srswImage.count(key)<<"] "<<elem.data<<";  update = "<<updated<<"        "<<(restorewdgs ? "with update" : "");
-    
-    if (updated)
-    {
-      if (restorewdgs)
-        do_updateView(&elem);
-      do_updatePointer(&elem);
-      if (elem.sigup && !fset.contains(elem.sigup))
-        fset.push_back(elem.sigup);
-    }
-  } // for
-  
-  pImpl->fileSets->endGroup();
-  
-  for (int i=0; i<fset.count(); i++)
-    fset[i]->onValueLoad();
-//    do_updateEmit(key, &elem);
-#else
-  
   QStringList childKeys;
   QVector<bhbelem_t*>     eset;
   
@@ -940,7 +857,7 @@ bool BSBuilder::settingsLoad(int section_index, bool restorewdgs)
       elem.sigup = nullptr;
       elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
       
-      elem.dataex.additiv = 0;
+      elem.dataex.indexer.additiv = 0;
       
       elem.restoration_func = nullptr;
       elem.restoration_widget = nullptr;
@@ -971,9 +888,77 @@ bool BSBuilder::settingsLoad(int section_index, bool restorewdgs)
   
   for (int i=0; i<pImpl->srswLoadback.count(); i++)
     pImpl->srswLoadback[i]->onValueLoad();
+#else
+  QVector<bpack_t> bhbelemlist;
+  {
+    QStringList ownKeys = pImpl->srswImage.keys();
+    int osize = ownKeys.size();
+    bhbelemlist.reserve(osize);
+    bpack_t bp;
+    for (int i=0; i<osize; i++)
+    {
+      bp.key = bhbkey_unpack<bhbkey_t>(ownKeys[i]);
+      bp.pelem = &pImpl->srswImage[bp.key];
+      bp.upflag = false;
+      bhbelemlist.push_back(bp);
+    }
+  }
+  
+  QStringList childKeys;
+  pImpl->fileSets->beginGroup(pImpl->strCachedSectionPrefs[section_index]);
+  childKeys = pImpl->fileSets->childKeys();
+  for (int i=0; i<childKeys.size(); i++)
+  {
+    bhbkey_t key = bhbkey_unpack<bhbkey_t>(childKeys[i]);
+    bool found = false;
+    for (int j=0; j<bhbelemlist.size() && !found; j++)
+    {
+      if (bhbelemlist[j].key == key)
+      {
+        bhbelemlist[j].pelem->data = pImpl->fileSets->value(childKeys[i]);
+        bhbelemlist[j].upflag = true;
+        found = true;
+      }
+    } // for
+    
+    if (!found)
+    {
+      bhbelem_t elem;
+      elem.sigup = nullptr;
+      elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
+      
+      elem.dataex.indexer.additiv = 0;
+      
+      elem.restoration_func = nullptr;
+      elem.restoration_widget = nullptr;
+      elem.restoration_locked = true;
+      elem.ptrupdater_func = nullptr;
+      elem.ptrupdater_address = nullptr;
+      
+      elem.data = pImpl->fileSets->value(childKeys[i]);
+      pImpl->srswImage.insert(key, elem);
+    }
+  }
+  pImpl->fileSets->endGroup();
+  
+  for (int j=0; j<bhbelemlist.size(); j++)
+  {
+    if (bhbelemlist[j].upflag == false)
+    {
+      bhbelemlist[j].pelem->data = bhbelemlist[j].pelem->default_data_copy;
+      bhbelemlist[j].upflag = true;
+    }
+    
+    if (restorewdgs)
+      do_updateView(bhbelemlist[j].pelem);
+    do_updatePointer(bhbelemlist[j].pelem);
+  }
+  
+  for (int i=0; i<pImpl->srswLoadback.count(); i++)
+    pImpl->srswLoadback[i]->onValueLoad();
+#endif
   
 //    do_updateEmit(key, &elem);
-#endif
   
   if (pImpl->setsDirectWrite)
     pImpl->reserializeCurrentSection();
@@ -1369,23 +1354,23 @@ QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, uns
 {   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result);  }
 
 
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, names, value, pvalue, flags, sigup, result); }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, int value, int *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, names, value, pvalue, flags, sigup, result); }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, names, value, pvalue, flags, sigup, result); }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, short value, short *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, names, value, pvalue, flags, sigup, result); }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, names, value, pvalue, flags, sigup, result); }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, int value, int *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, names, value, pvalue, flags, sigup, result); }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, names, value, pvalue, flags, sigup, result); }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, short value, short *pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, names, value, pvalue, flags, sigup, result); }
 
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result);  }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result);  }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result);  }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, itemscount, items, value, pvalue, flags, sigup, result);  }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, sigup, result);  }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], int value, int* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, sigup, result);  }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, sigup, result);  }
+QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], short value, short* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, sigup, result);  }
 
 
 QTabBar*  BSBuilder::addTabBar(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* sigup, QTabBar *result, bool applysets)
@@ -1651,7 +1636,7 @@ void BSBuilder::slt_changedtext(const QString& text)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
-  be.dataex.cvtFunc(text, &be.data);
+  be.dataex.converter.func(text, &be.data);
   
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
@@ -1664,7 +1649,7 @@ void BSBuilder::slt_changededit()
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
-  be.dataex.cvtFunc(((QLineEdit*)sender())->text(), &be.data);
+  be.dataex.converter.func(((QLineEdit*)sender())->text(), &be.data);
   
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
@@ -1704,8 +1689,8 @@ void BSBuilder::slt_changedidx(int idx)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
-  be.data = BSBcaster<int>::variant_type(idx + be.dataex.additiv);
-  //qDebug()<<pImpl->strCachedSectionPrefs[pImpl->sectionCurrent]<<"CLICK bg"<<idx<<be.dataex.additiv;
+  be.data = BSBcaster<int>::variant_type(idx + be.dataex.indexer.additiv);
+  //qDebug()<<pImpl->strCachedSectionPrefs[pImpl->sectionCurrent]<<"CLICK bg"<<idx<<be.dataex.indexer.additiv;
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
 
@@ -1717,17 +1702,32 @@ void BSBuilder::slt_changedidxucx(int idx)
 {
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
-  if (be.data == be.dataex.additiv + (1+idx))
-    be.data = be.dataex.additiv;
-  else if (be.data == be.dataex.additiv)
-    be.data = be.dataex.additiv + (1+idx);
+#if 0
+  if (be.data == be.dataex.indexer.additiv + (1+idx))
+    be.data = be.dataex.indexer.additiv;
+  else if (be.data == be.dataex.indexer.additiv)
+    be.data = be.dataex.indexer.additiv + (1+idx);
   else
   {
-    int previdx = be.data.toInt() - 1 - be.dataex.additiv;
+    int previdx = be.data.toInt() - 1 - be.dataex.indexer.additiv;
     if (previdx >= 0)
       ((QButtonGroup*)sender())->button(previdx)->setChecked(false);
-    be.data = be.dataex.additiv + (1+idx);
+    be.data = be.dataex.indexer.additiv + (1+idx);
   }
+#else
+  if (be.data == be.dataex.indexer.additiv + idx)
+    be.data = be.dataex.indexer.special;
+  else if (be.data == be.dataex.indexer.special)
+    be.data = be.dataex.indexer.additiv + idx;
+  else
+  {
+    int previdx = be.data.toInt() - be.dataex.indexer.additiv;
+    QAbstractButton* pbtn = ((QButtonGroup*)sender())->button(previdx);
+    if (pbtn)
+      pbtn->setChecked(false);
+    be.data = be.dataex.indexer.additiv + idx;
+  }
+#endif
   
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
@@ -1741,7 +1741,7 @@ void BSBuilder::slt_changedreslider(int idx)
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   bhbelem_t& be = pImpl->srswImage[key];
 //  be.data = (idx - puod->c_rmin)/float(puod->c_rmax - puod->c_rmin);
-  be.data = BSBcaster<float>::variant_type(idx/float(be.dataex.additiv));
+  be.data = BSBcaster<float>::variant_type(idx/float(be.dataex.indexer.additiv));
   
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
@@ -1939,6 +1939,7 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
         elem.data = typename BSBcaster<T>::variant_type(*value);
       else
         *value = elem.data.value<T>();
+      elem.default_data_copy = elem.data;
     }
     else
     {
@@ -1950,6 +1951,8 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
+      elem.default_data_copy = elem.data;
+      
       srswImage.insert(key, elem);
       if (fileSets && setsDirectWrite)
         serialize(elem);
@@ -1988,6 +1991,7 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
         else if (svalue >= vdiapMax){ svalue = vdiapMax;  elem.data = typename BSBcaster<T>::variant_type(svalue);  }     // waw, hes programmist
         *value = svalue;
       }
+      elem.default_data_copy = elem.data;
     }
     else
     {
@@ -2000,6 +2004,8 @@ void BSBuilderPrivate::connectHash(const bhbkey_t& key, T* value, T* valueRemote
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
+      elem.default_data_copy = elem.data;
+      
       srswImage.insert(key, elem);
       if (fileSets && setsDirectWrite)
         serialize(elem);
@@ -2032,6 +2038,8 @@ void BSBuilderPrivate::connectHashQxList(const bhbkey_t& key, T* value, T* value
         upvar_fn(value, &elem.data);
       else
         upptr_fn(elem.data, value);
+      elem.default_data_copy = elem.data;
+      
       if (valueRemote != nullptr)
         *valueRemote = *value;
     }
@@ -2046,6 +2054,7 @@ void BSBuilderPrivate::connectHashQxList(const bhbkey_t& key, T* value, T* value
       memset(&elem.dataex, 0, sizeof(bhbdataex_t));
       elem.ptrupdater_func = upptr_fn; //fillptr_fn<T*>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
+      elem.default_data_copy = elem.data;
       
       if (valueRemote != nullptr)
         *valueRemote = *value;
@@ -2077,6 +2086,7 @@ void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char*
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
       if (dropToDefault == false)
         strcpy(value, elem.data.toByteArray().data());
+      elem.default_data_copy = elem.data;
     }
     else
     {
@@ -2089,6 +2099,8 @@ void BSBuilderPrivate::connectHashString(const bhbkey_t& key, char* value, char*
       elem.dataex.limit = maxlen;
       elem.ptrupdater_func = fillptr_fn<char*>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueRemote;
+      elem.default_data_copy = elem.data;
+      
       srswImage.insert(key, elem);
       if (fileSets && setsDirectWrite)
         serialize(elem);
@@ -2116,11 +2128,11 @@ void BSBuilderPrivate::connectHashManual(const bhbkey_t& key, const T& valueDef,
       elem.serialize_banned &= ~bhbelem_t::BANNED_BY_NOWIDGET;
 //      elem.onRemoteWrite = onfillptr_fnarg_t(nullptr, nullptr);
 //      elem.onRemoteRead = onfillvrt_fnarg_t(nullptr, nullptr);
-      
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueWatch;
       if (valueWatch)
         *valueWatch = dropToDefault ? valueDef : elem.data.value<T>();
+      elem.default_data_copy = elem.data;
     }
     else
     {
@@ -2133,9 +2145,9 @@ void BSBuilderPrivate::connectHashManual(const bhbkey_t& key, const T& valueDef,
       elem.restoration_func = nullptr;
       elem.restoration_widget = nullptr;
       elem.restoration_locked = true;
-      
       elem.ptrupdater_func = fillptr_fn<T>;
       elem.ptrupdater_address = ptrIsLocal ? nullptr : valueWatch;
+      elem.default_data_copy = elem.data;
       
       srswImage.insert(key, elem);
       if (fileSets && setsDirectWrite)
@@ -2183,7 +2195,7 @@ void BSBuilderPrivate::connectWidget(const bhbkey_t& key, int flags, QLineEdit* 
   elem.restoration_widget = result;
   elem.restoration_locked = true;
   
-  elem.dataex.cvtFunc = qstr2qvar<T>;
+  elem.dataex.converter.func = qstr2qvar<T>;
   result->setProperty("bhbkey", QVariant(key));
 #if QT_VERSION >= 0x050000
   QObject::connect(result, &QLineEdit::editingFinished, pbsb, &BSBuilder::slt_changededit);
@@ -2198,7 +2210,7 @@ void BSBuilderPrivate::connectWidget(const bhbkey_t& key, int flags, QAbstractSl
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.dataex.additiv = additiv;
+  elem.dataex.indexer.additiv = additiv;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
   result->setProperty("bhbkey", QVariant(key));
@@ -2231,7 +2243,7 @@ void BSBuilderPrivate::connectWidget(const bhbkey_t& key, int flags, QAbstractBu
   bhbelem_t& elem = srswImage[key];
   if (btnspecs == CA_CLICK)
     elem.serialize_banned =  bhbelem_t::BANNED_MANUAL;
-  elem.dataex.additiv = additiv;
+  elem.dataex.indexer.additiv = additiv;
   
   elem.restoration_func = btnspecs == CA_CLICK? nullptr : btnspecs == CA_CHECKBOOL? updatewdg_abchecked_bool : updatewdg_abchecked_int;
   elem.restoration_widget = result;
@@ -2289,13 +2301,14 @@ void BSBuilderPrivate::connectWidget(const bhbkey_t& key, int flags, QDoubleSpin
 #endif
 }
 
-void BSBuilderPrivate::connectWidget(const bhbkey_t &key, int flags, QButtonGroup *result, int additiv, bool uncheckable)
+void BSBuilderPrivate::connectWidget(const bhbkey_t &key, int flags, QButtonGroup *result, int additiv, bool uncheckable, int uncheckedidx)
 {
   if (key == bhbkey_emptyvalue<bhbkey_t>())
     return;
   
   bhbelem_t& elem = srswImage[key];
-  elem.dataex.additiv = additiv;
+  elem.dataex.indexer.additiv = additiv;
+  elem.dataex.indexer.special = uncheckedidx;
   elem.restoration_func = updatewdg_btngroup;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
@@ -2332,7 +2345,7 @@ void BSBuilderPrivate::connectWidget(const bhbkey_t &key, int flags, QComboBox *
   elem.restoration_func = updatewdg_combobox;
   elem.restoration_widget = result;
   elem.restoration_locked = true;
-  elem.dataex.additiv = additiv;
+  elem.dataex.indexer.additiv = additiv;
   result->setProperty("bhbkey", QVariant(key));
 #if QT_VERSION >= 0x050000
   QObject::connect(result, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), pbsb, &BSBuilder::slt_changedidx);
@@ -2350,7 +2363,7 @@ void BSBuilderPrivate::connectWidget(const bhbkey_t &key, int flags, QTabBar *re
   elem.restoration_func = updatewdg_tabbar;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
-  elem.dataex.additiv = additiv;
+  elem.dataex.indexer.additiv = additiv;
   result->setProperty("bhbkey", QVariant(key));
 #if QT_VERSION >= 0x050000
   QObject::connect(result, &QTabBar::currentChanged, pbsb, &BSBuilder::slt_changedidx);
@@ -2368,7 +2381,7 @@ void BSBuilderPrivate::connectWidget(const bhbkey_t &key, int flags, QTabWidget 
   elem.restoration_func = updatewdg_tabwidget;
   elem.restoration_widget = result;
   elem.restoration_locked = false;
-  elem.dataex.additiv = additiv;
+  elem.dataex.indexer.additiv = additiv;
   result->setProperty("bhbkey", QVariant(key));
 #if QT_VERSION >= 0x050000
   QObject::connect(result, &QTabWidget::currentChanged, pbsb, &BSBuilder::slt_changedidx);
@@ -2849,7 +2862,7 @@ QButtonGroup* BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfro
   connectHash(key, &value, pvalue, startsfrom, startsfrom + count, flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->button(value-startsfrom)->setChecked(true);
-  connectWidget(key, flags, result, 0, false);
+  connectWidget(key, flags, result, 0, false, 0);
   
   va_end(vl);
   
@@ -2872,7 +2885,7 @@ QButtonGroup *BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfro
   connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + names.count()), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->button(value - startsfrom)->setChecked(true);
-  connectWidget(key, flags, result, startsfrom, false);
+  connectWidget(key, flags, result, startsfrom, false, 0);
   return result;
 }
 
@@ -2891,7 +2904,7 @@ QButtonGroup* BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfro
   connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + itemscount), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->button((int)value - startsfrom)->setChecked(true);
-  connectWidget(key, flags, result, startsfrom, false);
+  connectWidget(key, flags, result, startsfrom, false, 0);
   return result;
 }
 
@@ -2910,7 +2923,7 @@ QButtonGroup* BSBuilderPrivate::addButtonGroup(const bhbkey_t& key, int startsfr
   connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + names.count()), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->button((int)value - startsfrom)->setChecked(true);
-  connectWidget(key, flags, result, startsfrom, false);
+  connectWidget(key, flags, result, startsfrom, false, 0);
   return result;
 }
 
@@ -2928,14 +2941,14 @@ QButtonGroup* BSBuilderPrivate::addButtonGroup(const bhbkey_t& key, int startsfr
   connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + itemscount), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
     result->button((int)value - startsfrom)->setChecked(true);
-  connectWidget(key, flags, result, startsfrom, false);
+  connectWidget(key, flags, result, startsfrom, false, 0);
   return result;
 }
 
 /////
 
 template <class T>
-QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
 {
   if (result == NULL)
     result = new QButtonGroup();
@@ -2949,17 +2962,14 @@ QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, 
   }
   connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + names.count()), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
-    if ((int)value - startsfrom > 0)
-      result->button((int)value - startsfrom - 1)->setChecked(true);
-//  int setv = int(value) - 1 - startsfrom;
-//  if (setv >= 0 && setv < names.count() && FLAGFALSE(flags & BSB_DONTPRESELECT))
-//    result->button(setv)->setChecked(true);
-  connectWidget(key, flags, result, startsfrom, true);
+    if ((int)value != offstate)
+      result->button((int)value - startsfrom)->setChecked(true);
+  connectWidget(key, flags, result, startsfrom, true, offstate);
   return result;
 }
 
 template <class T>
-QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
+QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* sigup, QButtonGroup *result)
 {
   if (result == NULL)
     result = new QButtonGroup();
@@ -2971,13 +2981,10 @@ QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, 
     result->addButton(pb, i);
   }
   connectHash(key, &value, pvalue, (T)startsfrom, (T)(startsfrom + itemscount), flags & BSB_GOTODEFAULT, flags & BSB_PTRLOCAL, sigup);
-//  int setv = int(value) - 1 - startsfrom;
-//  if (setv >= 0 && setv < itemscount && FLAGFALSE(flags & BSB_DONTPRESELECT))
-//    result->button(setv)->setChecked(true);
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
-    if ((int)value - startsfrom > 0)
-      result->button((int)value - startsfrom - 1)->setChecked(true);
-  connectWidget(key, flags, result, startsfrom, true);
+    if ((int)value != offstate)
+      result->button((int)value - startsfrom)->setChecked(true);
+  connectWidget(key, flags, result, startsfrom, true, offstate);
   return result;
 }
 

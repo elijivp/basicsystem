@@ -43,22 +43,22 @@ void BSQuickD(T& a)
   ::BSQuickD(a.begin(), a.size()-1);
 }
 
-template<class T>
-int BSFindOnD(const T& elem, const T* a, int count)
-{
-  const T* p = &a[ count>>1 ];
-  int ival = count>>1, ibeg = 0;
-  while (!(*p == elem))
-  {
-    if (*p > elem)
-      ibeg = ibeg + ival;
-    if (ival == 0)
-      return -1;
-    ival = ival >> 1;
-    p = &a[ibeg + ival];
-  }
-  return ibeg + ival;
-}
+//template<class T>
+//int BSFindOnD(const T& elem, const T* a, int count)
+//{
+//  const T* p = &a[ count>>1 ];
+//  int ival = count>>1, ibeg = 0;
+//  while (!(*p == elem))
+//  {
+//    if (*p > elem)
+//      ibeg = ibeg + ival;
+//    if (ival == 0)
+//      return -1;
+//    ival = ival >> 1;
+//    p = &a[ibeg + ival];
+//  }
+//  return ibeg + ival;
+//}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

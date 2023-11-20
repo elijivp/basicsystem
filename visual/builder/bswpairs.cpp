@@ -74,7 +74,13 @@ void QxPairsBase::addUninitializedPair()
   BS_INIT_FOR(m_lay)
   BS_START_WIDGET_HMAX_VMAX(QHBoxLayout)
   {
-    TAU_NUMI_ADD(m_lview.lbl_tauid, current_count, 0, Qt::AlignRight | Qt::AlignVCenter);
+//    TAU_NUMI_ADD(m_lview.lbl_tauid, current_count, 0, Qt::AlignRight | Qt::AlignVCenter);
+//    TAU_LBL(lbl, TauSetup(m_lview.lbl_tauid, current_count, 0, Qt::AlignRight | Qt::AlignVCenter);
+    QLabel* lblNum = new QLabel(QString::number(current_count));
+    lblNum->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    TAU_PROPERTY(lblNum, m_lview.lbl_tauid);
+    lblNum->setMinimumWidth(24);
+    BSADD(lblNum)
     
     QxPairsView::spin_t* pspins_by_columns[] = { &m_lview.spin_first, &m_lview.spin_second };
     
