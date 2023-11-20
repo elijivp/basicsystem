@@ -1504,7 +1504,7 @@ unsigned int BSBuilder::watchUInt(const bhbkey_t& key, unsigned int value){ retu
 float BSBuilder::watchFloat(const bhbkey_t& key, float value){ return pImpl->watchHash(key, value); }
 float BSBuilder::watchUFloat(const bhbkey_t& key, float value){ return pImpl->watchHash(key, value); }
 double BSBuilder::watchDouble(const bhbkey_t& key, double value){ return pImpl->watchHash(key, value); }
-QString BSBuilder::watchText(const bhbkey_t& key, const QString& value){ return pImpl->watchHash(key, value); }
+QString BSBuilder::watchString(const bhbkey_t& key, const QString& value){ return pImpl->watchHash(key, value); }
 QStringList BSBuilder::watchStrings(const bhbkey_t& key, const QStringList& value){  return pImpl->watchHash(key, value);  }
 QByteArray BSBuilder::watchBytes(const bhbkey_t& key, const QByteArray& value){  return pImpl->watchHash(key, value);  }
 QRect BSBuilder::watchRect(const bhbkey_t& key, QRect value){ return pImpl->watchHash(key, value); }
@@ -3147,7 +3147,7 @@ unsigned short  BSBuilderManualUpdater::watchUShort() const { return watch().val
 float           BSBuilderManualUpdater::watchFloat() const { return watch().value<float>();  }
 float           BSBuilderManualUpdater::watchUFloat() const { return watch().value<float>();  }
 double          BSBuilderManualUpdater::watchDouble() const { return watch().value<double>();  }
-QString         BSBuilderManualUpdater::watchText() const { return watch().value<QString>();  }
+QString         BSBuilderManualUpdater::watchString() const { return watch().value<QString>();  }
 QStringList     BSBuilderManualUpdater::watchStrings() const { return watch().value<QStringList>();  }
 QByteArray      BSBuilderManualUpdater::watchBytes() const { return watch().value<QByteArray>();  }
 

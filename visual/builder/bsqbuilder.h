@@ -314,7 +314,7 @@ public:
   float             watchFloat(const bhbkey_t& key, float value);
   float             watchUFloat(const bhbkey_t& key, float value);
   double            watchDouble(const bhbkey_t& key, double value);
-  QString           watchText(const bhbkey_t& key, const QString& value);
+  QString           watchString(const bhbkey_t& key, const QString& value);
   QStringList       watchStrings(const bhbkey_t& key, const QStringList& value);
   QByteArray        watchBytes(const bhbkey_t& key, const QByteArray& value);
   
@@ -422,7 +422,7 @@ public:
   float           watchFloat() const;
   float           watchUFloat() const;
   double          watchDouble() const;
-  QString         watchText() const;
+  QString         watchString() const;
   QStringList     watchStrings() const;
   QByteArray      watchBytes() const;
   
