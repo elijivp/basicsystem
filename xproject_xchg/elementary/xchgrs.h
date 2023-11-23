@@ -5,6 +5,8 @@
 
 #include <string.h>
 
+#ifdef __unix__
+
 #include <stdlib.h>
 #include <netinet/in.h>
 #include <termios.h>
@@ -307,5 +309,161 @@ public:
   }
 };
 
+
+#else
+
+#include <stdlib.h>
+#include <stdio.h>
+
+static const char* rs_idset[] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15" };
+static const char* rs_moxa_dev = "/dev/";
+static const char* rs_moxa_path_prefix = "/dev/ttyUSB";
+static const char* rs_moxa_tty_prefix = "ttyUSB";
+static const char* rs_moxa_tty_mask = "ttyUSB*";
+
+inline const char* moxatty(int id, char result[])
+{
+  if (id >= sizeof(rs_idset)/sizeof(const char*))
+    return nullptr;
+  strcpy(result, rs_moxa_path_prefix);
+  strcat(result, rs_idset[id]);
+  return result;
+}
+
+enum RS_MOXA_TYPE    // setserial argument
+{  
+  RMT_RS232 =   0x0,
+  RMT_RS4852W = 0x1,
+  RMT_RS422 =   0x2,
+  RMT_RS4854W = 0x3
+};
+
+class BSMoxaSetup
+{
+public:
+  static bool init_RS(RS_MOXA_TYPE type, bool prints)
+  {
+    const char* setserial_port_argument[] = { "0x0", "0x1", "0x2", "0x3" };
+    char command[128];
+    int  cap = 0;
+    for (int i=0; i<8; i++)
+    {
+      strcpy(command, "setserial ");
+      strcat(command, rs_moxa_path_prefix);
+      strcat(command, rs_idset[cap + i]);
+      strcat(command, " port ");
+      strcat(command, setserial_port_argument[type]);
+      if (system(command) != 0)
+      {
+        if (i == 0 && cap == 0)
+        {
+          cap = 8;
+          i -= 1;
+        }
+        else
+          return false;
+      }
+    }
+    
+    if (prints)
+    {
+      for (int i=0; i<8; i++)
+      {
+        strcpy(command, "setserial -g ");
+        strcat(command, rs_moxa_path_prefix);
+        strcat(command, rs_idset[cap + i]);
+        system(command);
+      }
+    }
+    return true;
+  }
+  static bool init_RS(const char* moxatty, RS_MOXA_TYPE type)
+  {
+    const char* setserial_port_argument[] = { "0x0", "0x1", "0x2", "0x3" };
+    char command[128];
+    strcpy(command, "setserial ");
+    strcat(command, moxatty);
+    strcat(command, " port ");
+    strcat(command, setserial_port_argument[type]);
+    if (system(command) != 0)
+      return false;
+    return true;
+  }
+public:
+  static bool init_RS485_2w(bool prints){    return init_RS(RMT_RS4852W, prints);  }
+  static bool init_RS485_4w(bool prints){    return init_RS(RMT_RS4854W, prints);  }
+  static bool init_RS232(bool prints){    return init_RS(RMT_RS232, prints);  }
+  static bool init_RS422(bool prints){    return init_RS(RMT_RS422, prints);  }
+};
+
+enum  SPEEDBAUD 
+{     SB_600, SB_1200, SB_1800, SB_2400, SB_4800, SB_9600, SB_19200, SB_38400,SB_57600, SB_115200, SB_230400, SB_460800, SB_500000  };
+
+static SPEEDBAUD    rs_speedbaud_values[] = 
+{     SB_600, SB_1200, SB_1800, SB_2400, SB_4800, SB_9600, SB_19200, SB_38400, SB_57600, SB_115200, SB_230400, SB_460800, SB_500000   };
+
+static const char*  rs_speedbaud_names[] = 
+{     "600", "1200", "1800", "2400", "4800", "9600", "19200", "38400", "57600", "115200", "230400", "460800", "500000"      };
+
+
+
+class BSConnectRS
+{
+private:	
+  int     fd;
+public:
+  BSConnectRS(): fd(-1)
+  {
+  }
+  ~BSConnectRS(){	close(); }
+public:  
+  /// moxatty is like /dev/ttyUSB*
+  XCHG_RESULT	initPortMOXA(const char*, SPEEDBAUD , bool =true)
+  {
+    return XCR_SOCKERR_BADINIT;
+  }
+  
+  XCHG_RESULT	initPortMOXA(const char* moxatty, RS_MOXA_TYPE type, SPEEDBAUD speed, bool stopbit=true)
+  {
+    BSMoxaSetup::init_RS(moxatty, type);
+    return initPortMOXA(moxatty, speed, stopbit);
+  }
+  
+  bool isInited() const 
+  {
+    return fd != -1;
+  }
+  
+  
+  int getDescriptor()
+  {
+    return fd;
+  }
+
+  XCHG_RESULT	readData(char* , unsigned int , int =30000, int =100)
+  {
+    return XCR_SOCKERR_NEEDREINIT;
+  }
+
+  long int availableDataSize()
+  {
+    return (long int)-1;
+  }
+
+  XCHG_RESULT	writeData(const char* buffer, unsigned int count)
+  {
+    return XCR_SOCKERR_NEEDREINIT;
+  }
+
+  void	close()
+  {
+  }
+
+  void	abort()
+  {
+  }
+};
+
+#endif
 
 #endif // BSRS_H

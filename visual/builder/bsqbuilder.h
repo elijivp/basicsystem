@@ -6,6 +6,7 @@
 #include <QStringList>
 #include <QPoint>
 #include <QSize>
+#include <QVector>
 
 template <class T> T        bhbkey_pack(const T& key);
 template <class T> T        bhbkey_unpack(const QString& str);

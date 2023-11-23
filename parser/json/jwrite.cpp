@@ -77,7 +77,8 @@ void jwOpen( JWC_DECL char *buffer, unsigned int buflen,
 	JWC(error)= JWRITE_OK;
 	JWC(callNo)= 1;
 	JWC(isPretty)= isPretty;
-	jwPutch( JWC_PARAM (rootType==JW_OBJECT) ? '{' : '[' );
+  if (rootType != JW_ROOT_NONE)
+    jwPutch( JWC_PARAM (rootType==JW_OBJECT) ? '{' : '[' );
 }
 
 //------------------------------------------
@@ -85,7 +86,7 @@ void jwOpen( JWC_DECL char *buffer, unsigned int buflen,
 // - closes the root JSON object started by jwOpen()
 // - returns error code
 //
-int jwClose(int* len)
+int jwClose( JWC_DECL int* len)
 {
 	if( JWC(error) == JWRITE_OK )
 	{
@@ -94,7 +95,8 @@ int jwClose(int* len)
 			enum jwNodeType node= JWC(nodeStack)[0].nodeType;
 			if( JWC(isPretty) )
 				jwPutch( JWC_PARAM '\n' );
-			jwPutch( JWC_PARAM (node == JW_OBJECT) ? '}' : ']');
+      if (node != JW_ROOT_NONE)
+        jwPutch( JWC_PARAM (node == JW_OBJECT) ? '}' : ']');
 		}else{
 			JWC(error)= JWRITE_NEST_ERROR;	// nesting error, not all objects closed when jwClose() called
 		}
@@ -116,7 +118,8 @@ int jwEnd( JWC_DECL0 )
 		node= jwPop( JWC_PARAM0 );
 		if( lastElemNo > 0 )
 			jwPretty( JWC_PARAM0 );
-		jwPutch( JWC_PARAM (node == JW_OBJECT) ? '}' : ']');
+    if (node != JW_ROOT_NONE)
+      jwPutch( JWC_PARAM (node == JW_OBJECT) ? '}' : ']');
 	}
 	return JWC(error);
 }
@@ -355,7 +358,7 @@ int _jwObj( JWC_DECL const char *key )
 	if(JWC(error) == JWRITE_OK)
 	{
 		JWC(callNo)++;
-		if( JWC(nodeStack)[JWC(stackpos)].nodeType != JW_OBJECT )
+		if( JWC(nodeStack)[JWC(stackpos)].nodeType == JW_ARRAY )
 			JWC(error)= JWRITE_NOT_OBJECT;			// tried to write Object key/value into Array
 		else if( JWC(nodeStack)[JWC(stackpos)].elementNo++ > 0 )
 			jwPutch( JWC_PARAM ',' );
@@ -378,7 +381,7 @@ int _jwArr( JWC_DECL0 )
 	if(JWC(error) == JWRITE_OK)
 	{
 		JWC(callNo)++;
-		if( JWC(nodeStack)[JWC(stackpos)].nodeType != JW_ARRAY )
+		if( JWC(nodeStack)[JWC(stackpos)].nodeType == JW_OBJECT )
 			JWC(error)= JWRITE_NOT_ARRAY;			// tried to write array value into Object
 		else if( JWC(nodeStack)[JWC(stackpos)].elementNo++ > 0 )
 			jwPutch( JWC_PARAM ',' );
