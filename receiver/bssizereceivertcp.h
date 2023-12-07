@@ -9,16 +9,17 @@ template <typename SizeType>
 class BSSIZEReceiverTCP: public BSMDDReceiver
 {
 protected:
-  int msTimeoutDataToData;
-  int msTimeoutIndata;
-  int msTimeoutDropData;
-  int msTimeoutListen;
+  SizeType        sizeLimit;
+  
+  int             msTimeoutDataToData;
+  int             msTimeoutIndata;
+  int             msTimeoutDropData;
+  int             msTimeoutListen;
   
   bool            isServer;
   QHostAddress    addr;
   int             port;
   BSTcp           m_ctcp;
-  SizeType        sizeLimit;
   
 //  int             lastPackageSize;
 //  timegg64        t1;
