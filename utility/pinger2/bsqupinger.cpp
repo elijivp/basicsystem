@@ -3,6 +3,8 @@
 #include <QDebug>
 #include <QTimer>
 
+#ifdef __unix__
+
 #include <stdio.h>
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -18,11 +20,14 @@
 #include <signal.h>
 #include <time.h>
 
+#endif
+
 
 BSPingEmitter::BSPingEmitter(): QObject(nullptr)
 {
 }
 
+#ifdef __unix__
  
 // Define the Packet Constants
 // ping packet size
@@ -442,196 +447,61 @@ void BSPingerSS::thsf_iteration()
     m_timer->start(m_nT*m_timertempo);
 }
 
+/******************************************************/
 
+#else
 
 /******************************************************/
 
-
-
-
-
-#if 0
-// Performs a DNS lookup
-char *dns_lookup(char *addr_host, struct sockaddr_in *addr_con)
+bool  pinger_enabled()
 {
-  printf("\nResolving DNS..\n");
-  struct hostent *host_entity;
-  char *ip=(char*)malloc(NI_MAXHOST*sizeof(char));
-  int i;
-
-  if ((host_entity = gethostbyname(addr_host)) == NULL)
-  {
-      // No ip found for hostname
-      return NULL;
-  }
-   
-  //filling up address structure
-  strcpy(ip, inet_ntoa(*(struct in_addr *)
-                        host_entity->h_addr));
-
-  (*addr_con).sin_family = host_entity->h_addrtype;
-  (*addr_con).sin_port = htons (PORT_NO);
-  (*addr_con).sin_addr.s_addr  = *(long*)host_entity->h_addr;
-
-  return ip;
-}
- 
-// Resolves the reverse lookup of the hostname
-char* reverse_dns_lookup(char *ip_addr)
-{
-  struct sockaddr_in temp_addr;   
-  socklen_t len;
-  char buf[NI_MAXHOST], *ret_buf;
-
-  temp_addr.sin_family = AF_INET;
-  temp_addr.sin_addr.s_addr = inet_addr(ip_addr);
-  len = sizeof(struct sockaddr_in);
-
-  if (getnameinfo((struct sockaddr *) &temp_addr, len, buf,
-                  sizeof(buf), NULL, 0, NI_NAMEREQD))
-  {
-      printf("Could not resolve reverse lookup of hostname\n");
-      return NULL;
-  }
-  ret_buf = (char*)malloc((strlen(buf) +1)*sizeof(char) );
-  strcpy(ret_buf, buf);
-  return ret_buf;
-}
-#endif
-
-
-#if 0
-
-BSTPinger::BSTPinger(const char* address, unsigned int msTemp, int msRecreate, unsigned int msLostAccelerator, QObject *parent) :
-  QThread(parent), m_nT(msTemp), m_nRecreateT(msRecreate), m_nLostT(msLostAccelerator), m_state(ST_VOID), m_bIntervent(false)
-{
-  strcpy(m_address, address);
-}
-BSTPinger::BSTPinger(QString address, unsigned int msTemp, int msRecreate, unsigned int msLostAccelerator, QObject *parent) :
-  QThread(parent), m_nT(msTemp), m_nRecreateT(msRecreate), m_nLostT(msLostAccelerator), m_state(ST_VOID), m_bIntervent(false)
-{
-  strcpy(m_address, address.toStdString().c_str());
+  return false;
 }
 
-BSTPinger::~BSTPinger()
-{
-}
+//////
 
-void BSTPinger::stop()
-{
-  if (m_state != ST_FINISH)
-  {
-    m_state = ST_DESTROYING;
-    m_bIntervent = true;
-  }
-}
 
-void BSTPinger::run()
-{  
-  if (strlen(m_address) < 3)
-  {
-    return;
-  }
+BSPingerSS::BSPingerSS(unsigned int, int, unsigned int, QObject* parent)
+{
   
-  ping_context_t*  pctx = nullptr;
-  int lostcount=0, receivedcount=0;
-  
-  PINGERSTATE  last_pingerstate = PS_PING_OFF;
-  
-  while (true)
-  {
-    int state = m_state;
-    
-    if (state == ST_FINISH)
-      break;
-    
-    unsigned int msstepsleep = 0;        
-    switch (state)
-    {
-    case (ST_VOID):
-    {
-      ping_init(&pctx, m_address);
-      if (pctx == nullptr)
-      {
-        if (m_nRecreateT < 0)
-        {
-          qDebug()<<"pingobj constructing failed. pinger end";
-          state = ST_DESTROYING;
-        }
-        else
-        {
-          qDebug()<<"pingobj constructing failed. retrying..";
-          msstepsleep = m_nRecreateT;
-          state = ST_RESTROYING;
-        }
-      }
-      else
-      {
-        state = ST_CREATED;
-      }
-      receivedcount = lostcount = 0;
-      break;
-    }
-    case (ST_CREATED):
-    {
-      int result = ping_send(pctx);
-      
-      if (result == -1)
-      {
-        qDebug()<<"pingobj constructing failed. pinger end";
-        state = ST_DESTROYING;
-      }
-      else
-      {
-        PINGERSTATE pingerstate = result == PSI_SENDFAIL || result == PSI_RECVPROTOFAIL ? PS_PING_OFF :
-                                  result == PSI_RECVFAIL ? PS_PING_ON_PONG_OFF : PS_PING_ON_PONG_ON;
-        emit ping_each(pingerstate);
-        if (pingerstate != last_pingerstate)
-        {
-          last_pingerstate = pingerstate;
-          emit ping_change(pingerstate);
-        }
-        
-        msstepsleep = pingerstate == PS_PING_ON_PONG_ON ? m_nT : pingerstate == PS_PING_ON_PONG_OFF ? (m_nLostT == 0? m_nT : m_nLostT) : 
-                                        m_nRecreateT;
-        
-        if (pingerstate == PS_PING_OFF)
-        {
-          qDebug()<<"ping_send error: "<<result<<"; retrying...";
-          state = ST_RESTROYING;
-        }
-      }
-      break;
-    }
-    case (ST_RESTROYING):
-    {
-      if (pctx != nullptr)
-        ping_destroy(pctx);
-      state = ST_VOID;
-      break;
-    }
-    case (ST_DESTROYING):
-    {
-      if (pctx != nullptr)
-        ping_destroy(pctx);
-      state = ST_FINISH;
-      break;
-    }
-    default:
-    {
-      qDebug()<<"unknown state..";
-      state = ST_RESTROYING;
-      break;
-    }
-    }
-    
-    if (!m_bIntervent || (m_bIntervent && state < m_state))
-      m_state = state;
-    
-    if (msstepsleep != 0)
-    {
-      msleep(msstepsleep);
-    }
-  }
 }
+
+BSPingerSS::~BSPingerSS()
+{
+  
+}
+
+void BSPingerSS::run()
+{
+  
+}
+
+void BSPingerSS::changeTempo(PINGER_TEMPO)
+{
+  
+}
+
+int BSPingerSS::add_ping(QString address)
+{
+  return -1;
+}
+
+bool BSPingerSS::change_ping(int idx, QString address)
+{
+  return false;
+}
+
+bool BSPingerSS::rm_ping(int idx)
+{
+  return false;
+}
+
+BSPingEmitter* BSPingerSS::emitter(int idx)
+{
+  return nullptr;
+}
+
+
+
+
 #endif
