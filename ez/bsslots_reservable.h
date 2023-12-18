@@ -1,6 +1,8 @@
 #ifndef BSSLOTS_RESERVABLE_H
 #define BSSLOTS_RESERVABLE_H
 
+#include <QDebug>
+
 template <typename Key, int N>
 class BSSlotsR
 {
@@ -23,13 +25,19 @@ public:
   
   int     size() const { return SIZE; }
   int     count() const { return SIZE; }
+  int     size_ondist() const { return SIZE*2; }
+  int     count_ondist() const { return SIZE*2; }
   int           slot_by_key(const Key& k) const {   for (int s=0; s<SIZE; s++)  if (m_holcounter_x2[s] && m_holding_x2[s] == k) return s;   
                                                     return -1;  }
   int           slot_by_key(const Key& k, unsigned int* counter) const { for (int s=0; s<SIZE; s++) 
                                                     if (m_holcounter_x2[s] && m_holding_x2[s] == k){ *counter = m_holcounter_x2[s]; return s; }
                                                     *counter = 0; return -1;  }
+  int           slot_by_key_ondist(const Key& k) const {   for (int s=0; s<SIZE*2; s++)  if (m_holcounter_x2[s] && m_holding_x2[s] == k) return s;   
+                                                    return -1;  }
+  int           slot_by_key_ondist(const Key& k, unsigned int* counter) const { for (int s=0; s<SIZE*2; s++) 
+                                                    if (m_holcounter_x2[s] && m_holding_x2[s] == k){ *counter = m_holcounter_x2[s]; return s; }
+                                                    *counter = 0; return -1;  }
   int           slot_in_use(int s) const { return m_holcounter_x2[s]; }
-  int           slot_in_use_or_newice(int s) const { if (m_holcounter_x2[s]) return m_holcounter_x2[s]; return s >= m_newices_start && s < m_newices_start + m_newices_count ? 1 : 0; }
   const Key&    key_by_slot(int s) const  { return m_holding_x2[s];  }
   const Key&    key_by_slot(int s, unsigned int* counter) const  { *counter = m_holcounter_x2[s]; return m_holding_x2[s];  }
   const Key&    key_by_slot(int s, unsigned int* counter, bool* distributed) const  { *counter = m_holcounter_x2[s]; *distributed = m_corr_orderslot_x2[s] != -1; return m_holding_x2[s];  }
@@ -38,6 +46,10 @@ public:
   Key&          key_by_slot(int s, unsigned int* counter, bool* distributed) { *counter = m_holcounter_x2[s]; *distributed = m_corr_orderslot_x2[s] != -1; return m_holding_x2[s];  }
   int           order_by_slot(int s) const {  if (s < 0 || s >= SIZE) return -1;  return m_corr_orderslot_x2[s];  }
   int           order_by_slot(int s, unsigned int* counter) const {  if (s < 0 || s >= SIZE){ *counter = 0; return -1; } *counter = m_holcounter_x2[s]; return m_corr_orderslot_x2[s]; }
+  int           order_by_slot_ondist(int s) const {  if (s < 0 || s >= SIZE*2) return -1;  return m_corr_orderslot_x2[s];  }
+  int           order_by_slot_ondist(int s, unsigned int* counter) const {  if (s < 0 || s >= SIZE*2){ *counter = 0; return -1; } *counter = m_holcounter_x2[s]; return m_corr_orderslot_x2[s]; }
+  
+  bool          slot_notdistributed_ondist(int s) const { return m_corr_orderslot_x2[s] == -1; }
 public:
   bool    ondistribution() const { return m_ondistribution; }
   void    distribute(const Key ks[], int ksfilled)
@@ -147,7 +159,7 @@ public:
     m_newices_count = 0;
     m_ondistribution = false;
   }
-  void    distribute_collapse_end()
+  int  distribute_collapse_end()
   {
     const int CSIZE = m_newices_start + m_newices_count;
     int s=0;
@@ -174,58 +186,16 @@ public:
         else
           break;
       }
+    int result = s;
     for (; s<SIZE; s++)
       if (m_corr_orderslot_x2[s] == -1)
         m_holcounter_x2[s] = 0;
+      else
+        Q_ASSERT(false);
     
     m_newices_count = 0;
     m_ondistribution = false;
-    
-//    const int CSIZE = m_newices_start;
-//    int n=0;
-//    int s=0;
-//    for (; s<CSIZE; s++)
-//      if (m_corr_orderslot_x2[s] == -1)
-//      {
-//        m_holcounter_x2[s] = 0;
-//        if (m_reserveds[s])
-//          continue;
-//        /// peretaskivanie
-//        int ss=s+1;
-//        for (; ss<CSIZE; ss++)
-//          if (m_corr_orderslot_x2[ss] != -1)
-//            break;
-//        if (ss < CSIZE)
-//        {
-//          /// Assignment to slot #3
-//          m_holding_x2[s] = m_holding_x2[ss];
-//          m_holcounter_x2[s] = m_holcounter_x2[ss];
-//          m_holcounter_x2[ss] = 0;
-//          m_corr_orderslot_x2[s] = m_corr_orderslot_x2[ss];
-//          m_corr_orderslot_x2[ss] = -1;
-//        }
-//        else
-//          break;
-//      }
-          
-//    for (; s<SIZE && n < m_newices_count; s++)
-//      if (m_corr_orderslot_x2[s] == -1)
-//      {
-//        /// Assignment to slot #4
-//        if (s != m_newices_start + n)
-//          m_holding_x2[s] = m_holding_x2[m_newices_start + n];
-//        m_holcounter_x2[s] = 1;
-//        m_corr_orderslot_x2[s] = m_corr_ordernewices[n];
-////        m_reserveds[s] = false;
-//        n += 1;
-//      }
-    
-//    for (; s<SIZE; s++)
-//      if (m_corr_orderslot_x2[s] == -1)
-//        m_holcounter_x2[s] = 0;
-    
-//    m_newices_count = 0;
-//    m_ondistribution = false;
+    return result;
   }
   
   int count_newices() const { return m_newices_count; }

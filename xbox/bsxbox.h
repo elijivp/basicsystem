@@ -176,13 +176,16 @@ class XOpenOuter
 {
   XBufOuter*    out;
   TargetStruct* ts;
+  int           _i2oresult;
 public:
-  XOpenOuter(XBufOuter* outer): out(outer) { char* buffer; out->outerGetMemory(&buffer); ts = (TargetStruct*)buffer; }
+  XOpenOuter(XBufOuter* outer): out(outer) 
+  { char* buffer; _i2oresult = out->outerGetMemory(&buffer); ts = (TargetStruct*)buffer; }
   ~XOpenOuter(){ out->outerReleaseMemory(); }
   TargetStruct* operator->(){ return ts; }
   const TargetStruct* operator->() const { return ts; }
   TargetStruct& operator*(){ return *ts; }
   const TargetStruct& operator*() const { return *ts; }
+  int i2oresult() const { return _i2oresult; }
 };
 
 
