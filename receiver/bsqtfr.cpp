@@ -78,11 +78,13 @@ void  XTransferer::run()
           {
             L1G_("Bad header received. Calling drop data package...\n");
             m_pReceiver->dropDataPackage();
+            errcode = PDR_SOCKERR_NEEDMANUALREINIT;
           }
           else if (errcode == PDR_DATAERR_BADDATA)  // Получение данных не произошло из-за сбоя в порядке данных
           {
             L1G_("Bad data received. Calling drop data package...\n");
             m_pReceiver->dropDataPackage();
+            errcode = PDR_SOCKERR_NEEDMANUALREINIT;
           }
           break;
         }
@@ -105,6 +107,11 @@ void  XTransferer::run()
         L2G_("Thread need to be waitreinitialized.. Starting wait and reinitialization..\n");
         if (m_msWaitReinit)
           msleep(m_msWaitReinit);
+      }
+      else if (errcode == PDR_SOCKERR_NEEDMANUALREINIT)
+      {
+        L2G_("Thread need to be manualreinitialized.. Starting wait and reinitialization..\n");
+        errcode = PDR_SOCKERR_BADINIT;
       }
       errcode = m_pReceiver->initReceiver(initmode);
       initmode = IM_DEFAULT;

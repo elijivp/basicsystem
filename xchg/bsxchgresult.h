@@ -4,9 +4,10 @@
 enum INIT_MODE { IM_DEFAULT, IM_FORCED, IM_PARALLEL };
 
 enum PDR_RESULT{ 
-  PDR_SOCKERR_BADINIT=-3,	// 
-  PDR_SOCKERR_NEEDREINIT=-2,                          // Структура не инициализирована, получение данных невозможно
-  PDR_SOCKERR_NEEDWAITREINIT=-1,//
+  PDR_SOCKERR_BADINIT=-4,	// 
+  PDR_SOCKERR_NEEDMANUALREINIT=-3,//
+  PDR_SOCKERR_NEEDWAITREINIT=-2,//
+  PDR_SOCKERR_NEEDREINIT=-1,  // Структура не инициализирована, получение данных невозможно
   PDR_NORMAL=0,                          // Получение данных произошло успешно
   PDR_SHORT=1,                           // Получены данные в ограниченном объёме
   PDR_SWITCH,                            // Получение данных не произошло из-за получения признака конца данных

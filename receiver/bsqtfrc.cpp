@@ -110,7 +110,7 @@ void  XTransfererC::run()
         if (to_INS_reinit == false)         messagecode = PDR_NORMAL;
         break;
       }
-      case PDR_DATAERR_BADHEADER: L1G_("Bad header!\n");  m_pReceiver->dropDataPackage(); errcode = PDR_SOCKERR_NEEDREINIT; break;
+      case PDR_DATAERR_BADHEADER: L1G_("Bad header!\n");  m_pReceiver->dropDataPackage(); errcode = PDR_SOCKERR_NEEDMANUALREINIT; break;
       case PDR_DATAERR_BADDATA: L1G_("Bad data!\n");  m_pReceiver->dropDataPackage(); errcode = PDR_SOCKERR_NEEDREINIT; break;
       default: break;
       } //switch
@@ -159,6 +159,13 @@ void  XTransfererC::run()
         initmode = IM_DEFAULT;
         if (errcode == PDR_SOCKERR_BADINIT)
           errcode = PDR_SOCKEX_FINISHED;
+        messagecode = errcode;
+      }
+      else if (errcode == PDR_SOCKERR_NEEDMANUALREINIT)
+      {
+        m_pReceiver->closeReceiver();
+        initmode = IM_DEFAULT;
+        errcode = PDR_SOCKEX_CLOSED;
         messagecode = errcode;
       }
       else if (errcode == PDR_SOCKEX_FINISHED)

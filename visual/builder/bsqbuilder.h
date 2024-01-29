@@ -40,6 +40,7 @@ class QxSinglesLV;
 class QxSinglesLS;
 class QxPairsLV;
 class QxPairsLS;
+class QxCortages;
 
 class IBSFeedback
 {
@@ -52,7 +53,7 @@ public:
 };
 
 #include "bsqfeedback.h"
-
+#include "bsvst.h"
 
 struct bhbelem_t;
 class BSBuilderManualUpdater;
@@ -100,7 +101,7 @@ public:
   QStringList       settingsRepresent();
 public:
   bool              hasValue(const bhbkey_t& key) const;
-  QVariant          getValue(const bhbkey_t& key) const;
+//  QString           getValue(const bhbkey_t& key) const;
   const QObject*    getValueLinkedObject(const bhbkey_t& key) const;
   QObject*          getValueLinkedObject(const bhbkey_t& key);
   bool              isIgnoredOnWrite(const bhbkey_t& key) const;
@@ -185,7 +186,7 @@ public:
   /// text edit
   QLineEdit*        addEdit(const bhbkey_t& key, QString value, QString *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL);
   QLineEdit*        addEditIP(const bhbkey_t& key, QString value, QString *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL);
-  QLineEdit*        addEditHex(const bhbkey_t& key, int value, int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
+  QLineEdit*        addEditHex(const bhbkey_t& key, unsigned int value, unsigned int *pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* =NULL, bool applysets=true);
   QLineEdit*        addEdit(const bhbkey_t& key, const char* value, char* pvalue=NULL, int maxlen=256, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QLineEdit* result =NULL);
   
   /// FLOATINGS
@@ -258,91 +259,184 @@ public:
   
   QSplitter*        connectSplitter(QSplitter*, const bhbkey_t& key, IBSFeedback* sigup=nullptr);
 public:
-  QxSinglesLS*        addSinglesLS(const bhbkey_t& key, int maxpairs, int min, int max, QVector<int>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* =NULL);
-  QxSinglesLS*        addSinglesLS(const bhbkey_t& key, int maxpairs, float min, float max, QVector<float>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* =NULL, int precision=1, int singlesteporder=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int maxcount, int min, int max, int def, QVector<int>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL);
+  QxCortages*        addCortages(const bhbkey_t& key, int maxcount, float min, float max, float def, QVector<float>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int maxcount, int min, int max, int def, QVector<vstpack_i_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL);
+  QxCortages*        addCortages(const bhbkey_t& key, int maxcount, float min, float max, float def, QVector<vstpack_f_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1);
   template <int P, int S=0>
-  QxSinglesLS*        addSinglesLSP(const bhbkey_t& key, int maxpairs, float min, float max, QVector<float>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* ptr=NULL)
-  { return addSinglesLS(key, maxpairs, min, max, pvalue, flags, sigup, ptr, P, S); }
-
-  QxSinglesLS*        addSinglesLS(const bhbkey_t& key, int minpairs, int maxpairs, int min, int max, QVector<int> value, QVector<int>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* =NULL);
-  QxSinglesLS*        addSinglesLS(const bhbkey_t& key, int minpairs, int maxpairs, float min, float max, QVector<float> value, QVector<float>* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* =NULL, int precision=1, int singlesteporder=1);
+  QxCortages*        addCortagesP(const bhbkey_t& key, int maxcount, float min, float max, float def, QVector<float>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+                      { return addCortages(key, maxcount, min, max, def, pvalue, flags, sigup, ptr, P, S); }
   template <int P, int S=0>
-  QxSinglesLS*        addSinglesLSP(const bhbkey_t& key, int minpairs, int maxpairs, float min, float max, QVector<float> value, QVector<float>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxSinglesLS* ptr=NULL)
-  { return addSinglesLS(key, minpairs, maxpairs, min, max, value, pvalue, flags, sigup, ptr, P, S); }
+  QxCortages*        addCortagesP(const bhbkey_t& key, int maxcount, float min, float max, float def, QVector<vstpack_f_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+                      { return addCortages(key, maxcount, min, max, def, pvalue, flags, sigup, ptr, P, S); }
+  QxCortages*        addCortages(const bhbkey_t& key, int mincount, int maxcount, int min, int max, int def, const QVector<int>& value, QVector<int>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL);
+  QxCortages*        addCortages(const bhbkey_t& key, int mincount, int maxcount, float min, float max, float def, const QVector<float>& value, QVector<float>* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int mincount, int maxcount, int min, int max, int def, const QVector<vstpack_i_t>& value, QVector<vstpack_i_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL);
+  QxCortages*        addCortages(const bhbkey_t& key, int mincount, int maxcount, float min, float max, float def, const QVector<vstpack_f_t>& value, QVector<vstpack_f_t>* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1);
+  template <int P, int S=0>
+  QxCortages*        addCortagesP(const bhbkey_t& key, int mincount, int maxcount, float min, float max, float def, const QVector<float>& value, QVector<float>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+                      { return addCortages(key, mincount, maxcount, min, max, def, value, pvalue, flags, sigup, ptr, P, S); }
+  template <int P, int S=0>
+  QxCortages*        addCortagesP(const bhbkey_t& key, int mincount, int maxcount, float min, float max, float def, const QVector<vstpack_f_t>& value, QVector<vstpack_f_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+                      { return addCortages(key, mincount, maxcount, min, max, def, value, pvalue, flags, sigup, ptr, P, S); }
 public: 
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  QxPairsLV*        addPairsLV(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLV* =NULL);
-  
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL);
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision1=1, int singlesteporder1=1, int precision2=1, int singlesteporder2=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int maxcount, int min0, int max0, int def0, int min1, int max1, int def1,             QVector<vstpack_ii_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL);
+  QxCortages*        addCortages(const bhbkey_t& key, int maxcount, int min0, int max0, int def0, float min1, float max1, float def1,       QVector<vstpack_if_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int maxcount, float min0, float max0, float def0, int min1, int max1, int def1,       QVector<vstpack_fi_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int maxcount, float min0, float max0, float def0, float min1, float max1, float def1, QVector<vstpack_ff_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision1=1, int singlesteporder1=1, int precision2=1, int singlesteporder2=1);
   template <int P, int S=0>
-  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
-  { return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, flags, sigup, ptr, P, S); }
+  QxCortages*        addCortagesP(const bhbkey_t& key, int maxcount, int min0, int max0, int def0, float min1, float max1, float def1,   QVector<vstpack_if_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, maxcount, min0, max0, def0, min1, max1, def1, pvalue, flags, sigup, ptr, P, S); }
   template <int P, int S=0>
-  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
-  { return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, flags, sigup, ptr, P, S); }
+  QxCortages*        addCortagesP(const bhbkey_t& key, int maxcount, float min0, float max0, float def0, int min1, int max1, int def1,    QVector<vstpack_fi_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, maxcount, min0, max0, def0, min1, max1, def1, pvalue, flags, sigup, ptr, P, S); }
   template <int P1, int S1, int P2, int S2>
-  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
-  { return addPairsLS(key, maxpairs, min0, max0, min1, max1, pvalue, flags, sigup, ptr, P1, S1, P2, S2); }
+  QxCortages*        addCortagesP(const bhbkey_t& key, int maxcount, float min0, float max0, float def0, float min1, float max1, float def1, QVector<vstpack_ff_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, maxcount, min0, max0, def0, min1, max1, def1, pvalue, flags, sigup, ptr, P1, S1, P2, S2); }
   
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, int min1, int max1, QVector<QPair<int,int>> value, QVector<QPair<int,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL);
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision=1, int singlesteporder=1);
-  QxPairsLS*        addPairsLS(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float, float>> value, QVector<QPair<float, float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* =NULL, int precision1=1, int singlesteporder1=1, int precision2=1, int singlesteporder2=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int mincount, int maxcount, int min0, int max0, int def0, int min1, int max1, int def1,             const QVector<vstpack_ii_t>& value, QVector<vstpack_ii_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL);
+  QxCortages*        addCortages(const bhbkey_t& key, int mincount, int maxcount, int min0, int max0, int def0, float min1, float max1, float def1,       const QVector<vstpack_if_t>& value, QVector<vstpack_if_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int mincount, int maxcount, float min0, float max0, float def0, int min1, int max1, int def1,       const QVector<vstpack_fi_t>& value, QVector<vstpack_fi_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int mincount, int maxcount, float min0, float max0, float def0, float min1, float max1, float def1, const QVector<vstpack_ff_t>& value, QVector<vstpack_ff_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision1=1, int singlesteporder1=1, int precision2=1, int singlesteporder2=1);
   template <int P, int S=0>
-  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int minpairs, int maxpairs, int min0, int max0, float min1, float max1, QVector<QPair<int,float>> value, QVector<QPair<int,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
-  { return addPairsLS(key, minpairs, maxpairs, min0, max0, min1, max1, value, pvalue, flags, sigup, ptr, P, S); }
+  QxCortages*        addCortagesP(const bhbkey_t& key, int mincount, int maxcount, int min0, int max0, int def0, float min1, float max1, float def1,      const QVector<vstpack_if_t>& value, QVector<vstpack_if_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, mincount, maxcount, min0, max0, def0, min1, max1, def1, value, pvalue, flags, sigup, ptr, P, S); }
   template <int P, int S=0>
-  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, int min1, int max1, QVector<QPair<float,int>> value, QVector<QPair<float,int>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
-  { return addPairsLS(key, minpairs, maxpairs, min0, max0, min1, max1, value, pvalue, flags, sigup, ptr, P, S); }
+  QxCortages*        addCortagesP(const bhbkey_t& key, int mincount, int maxcount, float min0, float max0, float def0, int min1, int max1, int def1,      const QVector<vstpack_fi_t>& value, QVector<vstpack_fi_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, mincount, maxcount, min0, max0, def0, min1, max1, def1, value, pvalue, flags, sigup, ptr, P, S); }
   template <int P1, int S1, int P2, int S2>
-  QxPairsLS*        addPairsLSP(const bhbkey_t& key, int minpairs, int maxpairs, float min0, float max0, float min1, float max1, QVector<QPair<float,float>> value, QVector<QPair<float,float>>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxPairsLS* ptr=NULL)
-  { return addPairsLS(key, minpairs, maxpairs, min0, max0, min1, max1, value, pvalue, flags, sigup, ptr, P1, S1, P2, S2); }
+  QxCortages*        addCortagesP(const bhbkey_t& key, int mincount, int maxcount, float min0, float max0, float def0, float min1, float max1, float def1, const QVector<vstpack_ff_t>& value, QVector<vstpack_ff_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, mincount, maxcount, min0, max0, def0, min1, max1, def1, value, pvalue, flags, sigup, ptr, P1, S1, P2, S2); }
 public:
-  bool              watchBool(const bhbkey_t& key, bool value);
-  int               watchInt(const bhbkey_t& key, int value);
-  int               watchHex(const bhbkey_t& key, int value);
-  unsigned int      watchUInt(const bhbkey_t& key, unsigned int value);
-  float             watchFloat(const bhbkey_t& key, float value);
-  float             watchUFloat(const bhbkey_t& key, float value);
-  double            watchDouble(const bhbkey_t& key, double value);
-  QString           watchString(const bhbkey_t& key, const QString& value);
-  QStringList       watchStrings(const bhbkey_t& key, const QStringList& value);
-  QByteArray        watchBytes(const bhbkey_t& key, const QByteArray& value);
+  QxCortages*        addCortages(const bhbkey_t& key, int maxcount, int min0, int max0, int def0, int min1, int max1, int def1, int min2, int max2, int def2,             QVector<vstpack_iii_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL);
+  QxCortages*        addCortages(const bhbkey_t& key, int maxcount, int min0, int max0, int def0, int min1, int max1, int def1, float min2, float max2, float def2,       QVector<vstpack_iif_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int maxcount, int min0, int max0, int def0, float min1, float max1, float def1, int min2, int max2, int def2,       QVector<vstpack_ifi_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int maxcount, int min0, int max0, int def0, float min1, float max1, float def1, float min2, float max2, float def2, QVector<vstpack_iff_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1, int precision2=1, int singlesteporder2=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int maxcount, float min0, float max0, float def0, float min1, float max1, float def1, float min2, float max2, float def2, QVector<vstpack_fff_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision1=1, int singlesteporder1=1, int precision2=1, int singlesteporder2=1, int precision3=1, int singlesteporder3=1);
+  template <int P, int S=0>
+  QxCortages*        addCortagesP(const bhbkey_t& key, int maxcount, int min0, int max0, int def0, int min1, int max1, int def1, float min2, float max2, float def2,   QVector<vstpack_iif_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, maxcount, min0, max0, def0, min1, max1, def1, min2, max2, def2, pvalue, flags, sigup, ptr, P, S); }
+  template <int P, int S=0>
+  QxCortages*        addCortagesP(const bhbkey_t& key, int maxcount, int min0, int max0, int def0, float min1, float max1, float def1, int min2, int max2, int def2,   QVector<vstpack_ifi_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, maxcount, min0, max0, def0, min1, max1, def1, min2, max2, def2, pvalue, flags, sigup, ptr, P, S); }
+  template <int P1, int S1, int P2, int S2>
+  QxCortages*        addCortagesP(const bhbkey_t& key, int maxcount, int min0, int max0, int def0, float min1, float max1, float def1, float min2, float max2, float def2, QVector<vstpack_iff_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, maxcount, min0, max0, def0, min1, max1, def1, min2, max2, def2, pvalue, flags, sigup, ptr, P1, S1, P2, S2); }
+  template <int P1, int S1, int P2, int S2, int P3, int S3>
+  QxCortages*        addCortagesP(const bhbkey_t& key, int maxcount, float min0, float max0, float def0, float min1, float max1, float def1, float min2, float max2, float def2, QVector<vstpack_fff_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, maxcount, min0, max0, def0, min1, max1, def1, min2, max2, def2, pvalue, flags, sigup, ptr, P1, S1, P2, S2, P3, S3); }
   
-  QRect             watchRect(const bhbkey_t& key, QRect value);
-  QPoint            watchPoint(const bhbkey_t& key, QPoint value);
-  QSize             watchSize(const bhbkey_t& key, QSize value);
+  QxCortages*        addCortages(const bhbkey_t& key, int mincount, int maxcount, int min0, int max0, int def0, int min1, int max1, int def1, int min2, int max2, int def2,             const QVector<vstpack_iii_t>& value, QVector<vstpack_iii_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL);
+  QxCortages*        addCortages(const bhbkey_t& key, int mincount, int maxcount, int min0, int max0, int def0, int min1, int max1, int def1, float min2, float max2, float def2,       const QVector<vstpack_iif_t>& value, QVector<vstpack_iif_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int mincount, int maxcount, int min0, int max0, int def0, float min1, float max1, float def1, int min2, int max2, int def2,       const QVector<vstpack_ifi_t>& value, QVector<vstpack_ifi_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int mincount, int maxcount, int min0, int max0, int def0, float min1, float max1, float def1, float min2, float max2, float def2, const QVector<vstpack_iff_t>& value, QVector<vstpack_iff_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision=1, int singlesteporder=1, int precision2=1, int singlesteporder2=1);
+  QxCortages*        addCortages(const bhbkey_t& key, int mincount, int maxcount, float min0, float max0, float def0, float min1, float max1, float def1, float min2, float max2, float def2, const QVector<vstpack_fff_t>& value, QVector<vstpack_fff_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* =NULL, int precision1=1, int singlesteporder1=1, int precision2=1, int singlesteporder2=1, int precision3=1, int singlesteporder3=1);
+  
+  template <int P, int S=0>
+  QxCortages*        addCortagesP(const bhbkey_t& key, int mincount, int maxcount, int min0, int max0, int def0, int min1, int max1, int def1, float min2, float max2, float def2,   const QVector<vstpack_iif_t>& value, QVector<vstpack_iif_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, mincount, maxcount, min0, max0, def0, min1, max1, def1, min2, max2, def2, value, pvalue, flags, sigup, ptr, P, S); }
+  template <int P, int S=0>
+  QxCortages*        addCortagesP(const bhbkey_t& key, int mincount, int maxcount, int min0, int max0, int def0, float min1, float max1, float def1, int min2, int max2, int def2,   const QVector<vstpack_ifi_t>& value, QVector<vstpack_ifi_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, mincount, maxcount, min0, max0, def0, min1, max1, def1, min2, max2, def2, value, pvalue, flags, sigup, ptr, P, S); }
+  template <int P1, int S1, int P2, int S2>
+  QxCortages*        addCortagesP(const bhbkey_t& key, int mincount, int maxcount, int min0, int max0, int def0, float min1, float max1, float def1, float min2, float max2, float def2, const QVector<vstpack_iff_t>& value, QVector<vstpack_iff_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, mincount, maxcount, min0, max0, def0, min1, max1, def1, min2, max2, def2, value, pvalue, flags, sigup, ptr, P1, S1, P2, S2); }
+  template <int P1, int S1, int P2, int S2, int P3, int S3>
+  QxCortages*        addCortagesP(const bhbkey_t& key, int mincount, int maxcount, float min0, float max0, float def0, float min1, float max1, float def1, float min2, float max2, float def2, const QVector<vstpack_fff_t>& value, QVector<vstpack_fff_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QxCortages* ptr=NULL)
+  { return addCortages(key, mincount, maxcount, min0, max0, def0, min1, max1, def1, min2, max2, def2, value, pvalue, flags, sigup, ptr, P1, S1, P2, S2, P3, S3); }
 public:
-  bool                      manualUpdate(const bhbkey_t& key, const QVariant& value, bool wdgSet=true); /// write&storeptr&remit; only write in sets if not
-  bool                      manualUpdateIfContains(const bhbkey_t& key, const QVariant& value, bool wdgSet=true); /// write&storeptr&remit if contains key; only write in sets if not
+  bool              watch(const bhbkey_t& key, bool value) const;
+  int               watch(const bhbkey_t& key, int value) const;
+  unsigned int      watch(const bhbkey_t& key, unsigned int value) const;
+  short             watch(const bhbkey_t& key, short value) const;
+  unsigned short    watch(const bhbkey_t& key, unsigned short value) const;
+  float             watch(const bhbkey_t& key, float value) const;
+  double            watch(const bhbkey_t& key, double value) const;
+  QString           watch(const bhbkey_t& key, const QString& value) const;
+  QStringList       watch(const bhbkey_t& key, const QStringList& value) const;
+  QByteArray        watch(const bhbkey_t& key, const QByteArray& value) const;
+  bool              watchBool(const bhbkey_t& key, bool value=false) const;
+  int               watchInt(const bhbkey_t& key, int value=0) const;
+  unsigned int      watchUInt(const bhbkey_t& key, unsigned int value=0) const;
+  short             watchShort(const bhbkey_t& key, short value=0) const;
+  unsigned short    watchUShort(const bhbkey_t& key, unsigned short value=0) const;
+  float             watchFloat(const bhbkey_t& key, float value=0) const;
+  double            watchDouble(const bhbkey_t& key, double value=0) const;
+  QString           watchString(const bhbkey_t& key, const QString& value=QString()) const;
+  QStringList       watchStrings(const bhbkey_t& key, const QStringList& value=QStringList()) const;
+  QByteArray        watchBytes(const bhbkey_t& key, const QByteArray& value=QByteArray()) const;
   
+  vstpack_i_t       watch(const bhbkey_t& key, const vstpack_i_t& value) const;
+  vstpack_f_t       watch(const bhbkey_t& key, const vstpack_f_t& value) const;
+  vstpack_ii_t      watch(const bhbkey_t& key, const vstpack_ii_t& value) const;
+  vstpack_if_t      watch(const bhbkey_t& key, const vstpack_if_t& value) const;
+  vstpack_fi_t      watch(const bhbkey_t& key, const vstpack_fi_t& value) const;
+  vstpack_ff_t      watch(const bhbkey_t& key, const vstpack_ff_t& value) const;
+  vstpack_iii_t     watch(const bhbkey_t& key, const vstpack_iii_t& value) const;
+  vstpack_iif_t     watch(const bhbkey_t& key, const vstpack_iif_t& value) const;
+  vstpack_ifi_t     watch(const bhbkey_t& key, const vstpack_ifi_t& value) const;
+  vstpack_iff_t     watch(const bhbkey_t& key, const vstpack_iff_t& value) const;
+  vstpack_fff_t     watch(const bhbkey_t& key, const vstpack_fff_t& value) const;
+  vstpack_iiii_t    watch(const bhbkey_t& key, const vstpack_iiii_t& value) const;
+  vstpack_iiif_t    watch(const bhbkey_t& key, const vstpack_iiif_t& value) const;
+  vstpack_iiff_t    watch(const bhbkey_t& key, const vstpack_iiff_t& value) const;
+  vstpack_ifff_t    watch(const bhbkey_t& key, const vstpack_ifff_t& value) const;
+  vstpack_ffii_t    watch(const bhbkey_t& key, const vstpack_ffii_t& value) const;
+  vstpack_ffff_t    watch(const bhbkey_t& key, const vstpack_ffff_t& value) const;
+  
+  void              update(const bhbkey_t& key, bool value);
+  void              update(const bhbkey_t& key, int value);
+  void              update(const bhbkey_t& key, unsigned int value);
+  void              update(const bhbkey_t& key, short value);
+  void              update(const bhbkey_t& key, unsigned short value);
+  void              update(const bhbkey_t& key, float value);
+  void              update(const bhbkey_t& key, double value);
+  void              update(const bhbkey_t& key, const QString& value);
+  void              update(const bhbkey_t& key, const QStringList& value);
+  void              update(const bhbkey_t& key, const QByteArray& value);
+public:
+//  bool                      manualUpdate(const bhbkey_t& key, const QVariant& value, bool wdgSet=true); /// write&storeptr&remit; only write in sets if not
+//  bool                      manualUpdateIfContains(const bhbkey_t& key, const QVariant& value, bool wdgSet=true); /// write&storeptr&remit if contains key; only write in sets if not
 //  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, QObject* parent=NULL); /// not safe!!
+  
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, bool value, bool* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, int value, int* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, short value, short* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, unsigned short value, unsigned short* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, float value, float* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, double value, double* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QString& value, QString* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const char* value, QString* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QStringList& value, QStringList* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QByteArray& value, QByteArray* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  
+  /// explicit counter-zero creators
   BSBuilderManualUpdater*   addManualUpdaterBool(const bhbkey_t& key, bool value, bool* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
   BSBuilderManualUpdater*   addManualUpdaterInt(const bhbkey_t& key, int value, int* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
-  BSBuilderManualUpdater*   addManualUpdaterHex(const bhbkey_t& key, int value, int* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
   BSBuilderManualUpdater*   addManualUpdaterUInt(const bhbkey_t& key, unsigned int value, unsigned int* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
   BSBuilderManualUpdater*   addManualUpdaterShort(const bhbkey_t& key, short value, short* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
   BSBuilderManualUpdater*   addManualUpdaterUShort(const bhbkey_t& key, unsigned short value, unsigned short* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
   BSBuilderManualUpdater*   addManualUpdaterFloat(const bhbkey_t& key, float value, float* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
-  BSBuilderManualUpdater*   addManualUpdaterUFloat(const bhbkey_t& key, float value, float* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
   BSBuilderManualUpdater*   addManualUpdaterDouble(const bhbkey_t& key, double value, double* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
-  BSBuilderManualUpdater*   addManualUpdaterString(const bhbkey_t& key, const QString& value, QString* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
-  BSBuilderManualUpdater*   addManualUpdaterStrings(const bhbkey_t& key, const QStringList& value, QStringList* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
-  BSBuilderManualUpdater*   addManualUpdaterBytes(const bhbkey_t& key, const QByteArray& value, QByteArray* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
-  
-  BSBuilderManualUpdater*   addManualUpdaterRect(const bhbkey_t& key, QRect value, QRect* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
-  BSBuilderManualUpdater*   addManualUpdaterPoint(const bhbkey_t& key, QPoint value, QPoint* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
-  BSBuilderManualUpdater*   addManualUpdaterSize(const bhbkey_t& key, QSize value, QSize* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_i_t& value, vstpack_i_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_f_t& value, vstpack_f_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_ii_t& value, vstpack_ii_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_if_t& value, vstpack_if_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_fi_t& value, vstpack_fi_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_ff_t& value, vstpack_ff_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_iii_t& value, vstpack_iii_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_iif_t& value, vstpack_iif_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_ifi_t& value, vstpack_ifi_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_iff_t& value, vstpack_iff_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_fff_t& value, vstpack_fff_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_iiii_t& value, vstpack_iiii_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_iiif_t& value, vstpack_iiif_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_iiff_t& value, vstpack_iiff_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_ifff_t& value, vstpack_ifff_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_ffii_t& value, vstpack_ffii_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_ffff_t& value, vstpack_ffff_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
 signals:
   
   void  sectionLoaded(int);
@@ -357,22 +451,13 @@ private slots:
   void  slt_changedtext(const QString&);
   void  slt_changededit();
   void  slt_changedbool(bool);
-  void  slt_changedint(bool);
   void  slt_changedidx(int);
   void  slt_changedidxucx(int);
   void  slt_changedreslider(int);
   void  slt_changeddouble(double);
   void  slt_changedsplitter(int, int);
-  
-  void  slt_changedsingles_lv_local(int row);
-  void  slt_changedsingles_lv_global();
-  void  slt_changedsingles_ls_local(int row);
-  void  slt_changedsingles_ls_global();
-  
-  void  slt_changedpairs_lv_local(int row);
-  void  slt_changedpairs_lv_global();
-  void  slt_changedpairs_ls_local(int row);
-  void  slt_changedpairs_ls_global();
+  void  slt_updatedcortages_local(int row);
+  void  slt_updatedcortages_global();
 private:
   void  do_updateView(bhbelem_t *be);
   void  do_updatePointer(bhbelem_t *be);
@@ -394,42 +479,63 @@ private:
   friend class BSBuilder;
   Q_DISABLE_COPY(BSBuilderManualUpdater)
 public:
-  void            update(const QVariant&);
-  const QVariant& watch() const;
-public slots:
-  void            updateBool(bool value);
-  void            updateInt(int value);
-  void            updateUInt(unsigned int value);
-  void            updateShort(short value);
-  void            updateUShort(unsigned short value);
-  void            updateFloat(float value);
-  void            updateUFloat(float value);
-  void            updateDouble(double value);
-  void            updateText(const QString& value);
-  void            updateString(const QString& value);
-  void            updateStrings(const QStringList& value);
-  void            updateBytes(const QByteArray& value);
-  
-  void            updateRect(const QRect& value);
-  void            updatePoint(const QPoint& value);
-  void            updateSize(const QSize& value);
-public:
   bool            watchBool() const;
   int             watchInt() const;
-  int             watchHex() const;
   unsigned int    watchUInt() const;
   short           watchShort() const;
   unsigned short  watchUShort() const;
   float           watchFloat() const;
-  float           watchUFloat() const;
   double          watchDouble() const;
   QString         watchString() const;
   QStringList     watchStrings() const;
   QByteArray      watchBytes() const;
   
-  QRect           watchRect() const;
-  QPoint          watchPoint() const;
-  QSize           watchSize() const;
+  vstpack_i_t     watchVst_i() const;
+  vstpack_f_t     watchVst_f() const;
+  vstpack_ii_t    watchVst_ii() const;
+  vstpack_if_t    watchVst_if() const;
+  vstpack_fi_t    watchVst_fi() const;
+  vstpack_ff_t    watchVst_ff() const;
+  vstpack_iii_t   watchVst_iii() const;
+  vstpack_iif_t   watchVst_iif() const;
+  vstpack_ifi_t   watchVst_ifi() const;
+  vstpack_iff_t   watchVst_iff() const;
+  vstpack_fff_t   watchVst_fff() const;
+  vstpack_iiii_t  watchVst_iiii() const;
+  vstpack_iiif_t  watchVst_iiif() const;
+  vstpack_iiff_t  watchVst_iiff() const;
+  vstpack_ifff_t  watchVst_ifff() const;
+  vstpack_ffii_t  watchVst_ffii() const;
+  vstpack_ffff_t  watchVst_ffff() const;
+public slots:
+  void            update(bool value);
+  void            update(int value);
+  void            update(unsigned int value);
+  void            update(short value);
+  void            update(unsigned short value);
+  void            update(float value);
+  void            update(double value);
+  void            update(const QString& value);
+  void            update(const QStringList& value);
+  void            update(const QByteArray& value);
+  
+  void            update(const vstpack_i_t& value);
+  void            update(const vstpack_f_t& value);
+  void            update(const vstpack_ii_t& value);
+  void            update(const vstpack_if_t& value);
+  void            update(const vstpack_fi_t& value);
+  void            update(const vstpack_ff_t& value);
+  void            update(const vstpack_iii_t& value);
+  void            update(const vstpack_iif_t& value);
+  void            update(const vstpack_ifi_t& value);
+  void            update(const vstpack_iff_t& value);
+  void            update(const vstpack_fff_t& value);
+  void            update(const vstpack_iiii_t& value);
+  void            update(const vstpack_iiif_t& value);
+  void            update(const vstpack_iiff_t& value);
+  void            update(const vstpack_ifff_t& value);
+  void            update(const vstpack_ffii_t& value);
+  void            update(const vstpack_ffff_t& value);
 };
 
 #endif // BSHASHBUILDER_H

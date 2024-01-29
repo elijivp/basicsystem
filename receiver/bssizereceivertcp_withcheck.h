@@ -76,7 +76,7 @@ protected:
     if (*dsize > sizeLimit)
     {
       qDebug()<<"Size failure on port:"<<port<<"....."<<"Limit = "<<sizeLimit<<";  got = "<<*dsize;
-      return PDR_SOCKERR_BADINIT;
+      return PDR_DATAERR_BADHEADER;
     }
     else
     {
