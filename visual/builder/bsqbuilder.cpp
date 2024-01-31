@@ -648,6 +648,24 @@ static void updatewdg_btngroup(const void* data, const dataops_t& cc, const bhbd
 //    ((QButtonGroup*)result)->button(idchecked)->setChecked(true);
     ((QButtonGroup*)result)->button(idchecked)->click();
 }
+static void updatewdg_btngroupucx(const void* data, const dataops_t& cc, const bhbdataex_t& dex, QObject* result)
+{
+  int idata = cc.fnp_toint(data);
+//  qDebug()<<idata<<dex.indexer.special<<dex.indexer.additiv;
+  if (idata == dex.indexer.special)
+  {
+    int cid = ((QButtonGroup*)result)->checkedId();
+    if (cid != -1)
+      ((QButtonGroup*)result)->button(cid)->click();
+  }
+  else
+  {
+    int idchecked = idata - dex.indexer.additiv;
+    if (idchecked != ((QButtonGroup*)result)->checkedId())
+  //    ((QButtonGroup*)result)->button(idchecked)->setChecked(true);
+      ((QButtonGroup*)result)->button(idchecked)->click();
+  }
+}
 static void updatewdg_spinbox(const void* data, const dataops_t& cc, const bhbdataex_t& dex, QObject* result)
 { ((QSpinBox*)result)->setValue(cc.fnp_toint(data) - dex.indexer.additiv); }
 static void updatewdg_doublespinbox(const void* data, const dataops_t& cc, const bhbdataex_t& /*dex*/, QObject* result)
@@ -754,6 +772,8 @@ public:
   hash_iterator_t   connectHash(const bhbkey_t &key, const T& valueDefault, bool dropToDefault, T* valueRemote, bool ptrIsLocal, IBSFeedback* sigup);
   template <class T>
   hash_iterator_t   connectHash(const bhbkey_t &key, const T& valueDefault, const T& vdiapMin, const T& vdiapMax, bool dropToDefault, T* valueRemote, bool ptrIsLocal, IBSFeedback* sigup);
+  template <class T>
+  hash_iterator_t   connectHash(const bhbkey_t &key, const T& valueDefault, const T& vdiapMin, const T& vdiapMax, const T& vdiapException, bool dropToDefault, T* valueRemote, bool ptrIsLocal, IBSFeedback* sigup);
   template <class T>
   hash_iterator_t   connectHash(const bhbkey_t &key, const QVector<T>& valueDefault, bool dropToDefault, QVector<T>* valueRemote, bool ptrIsLocal, IBSFeedback* sigup);
   template <class T>
@@ -2080,7 +2100,7 @@ BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, unsign
 BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, float value, float* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
 BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, double value, double* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
 BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QString& value, QString* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
-BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const char* value, QString* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ addManualUpdater(key, QString(value), pvalue, flags, sigup, parent); }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const char* value, QString* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ return addManualUpdater(key, QString(value), pvalue, flags, sigup, parent); }
 BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QStringList& value, QStringList* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
 BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QByteArray& value, QByteArray* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
 
@@ -2213,6 +2233,7 @@ void BSBuilder::slt_changedidxucx(int idx)
   Q_ASSERT(pImpl->srswHash.contains(key));
   bhbelem_t& be = pImpl->srswHash[key];
   int current = be.dataops.fnp_toint(be.data);
+//  qDebug()<<"SPECIAL is "<<be.dataex.indexer.special<<"   "<<be.writedesc;
   if (current == be.dataex.indexer.additiv + idx)
     be.dataops.fnp_fromint(be.dataex.indexer.special, be.data);
   else if (current == be.dataex.indexer.special)
@@ -2479,13 +2500,17 @@ template <typename T>
 class BSBP_connect_finalize_diap: public BSBP_connect_finalize
 {
   T vdmin, vdmax;
+  T vdexcept;
+  bool  excepted;
 public:
-  BSBP_connect_finalize_diap(const T& vdiapMin, const T& vdiapMax): vdmin(vdiapMin), vdmax(vdiapMax){}
+  BSBP_connect_finalize_diap(const T& vdiapMin, const T& vdiapMax): vdmin(vdiapMin), vdmax(vdiapMax), excepted(false){}
+  BSBP_connect_finalize_diap(const T& vdiapMin, const T& vdiapMax, const T& vdiapException): vdmin(vdiapMin), vdmax(vdiapMax), vdexcept(vdiapException), excepted(true){}
   virtual void    finalize(QHash<bhbkey_t, bhbelem_t>::iterator& iter)
   {
     Q_ASSERT(iter->data != nullptr);
     T* id = (T*)iter->data;
-    if      (*id < vdmin){  *id = vdmin;  }
+    if (excepted && *id == vdexcept) ;
+    else if (*id < vdmin){  *id = vdmin;  }
     else if (*id > vdmax){  *id = vdmax;  }     // waw, hes programmist
   }
 };
@@ -2494,6 +2519,13 @@ template <class T>
 hash_iterator_t   BSBuilderPrivate::connectHash(const bhbkey_t& key, const T& valueDefault, const T& vdiapMin, const T& vdiapMax, bool dropToDefault, T* valueRemote, bool ptrIsLocal, IBSFeedback* sigup)
 {
   BSBP_connect_finalize_diap<T> bpafDiap(vdiapMin, vdiapMax);
+  return connectHashBase(key, ConnectAllocator<T>(valueDefault, valueRemote), dropToDefault, ptrIsLocal, &bpafDiap, sigup);
+}
+
+template <class T>
+hash_iterator_t   BSBuilderPrivate::connectHash(const bhbkey_t& key, const T& valueDefault, const T& vdiapMin, const T& vdiapMax, const T& vdiapException, bool dropToDefault, T* valueRemote, bool ptrIsLocal, IBSFeedback* sigup)
+{
+  BSBP_connect_finalize_diap<T> bpafDiap(vdiapMin, vdiapMax, vdiapException);
   return connectHashBase(key, ConnectAllocator<T>(valueDefault, valueRemote), dropToDefault, ptrIsLocal, &bpafDiap, sigup);
 }
 
@@ -2658,7 +2690,10 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QButtonGr
 {
   pelem->dataex.indexer.additiv = additiv;
   pelem->dataex.indexer.special = uncheckedidx;
-  pelem->fnp_towidget = updatewdg_btngroup;
+  if (uncheckable == false)
+    pelem->fnp_towidget = updatewdg_btngroup;
+  else
+    pelem->fnp_towidget = updatewdg_btngroupucx;
   pelem->param_towidget_widget = result;
   pelem->param_towidget_ntbelocked = false;
   result->setProperty("bhbkey", pelem.key());
@@ -3217,7 +3252,7 @@ QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, 
     result->addButton(pb, idxctr++);
   }
   
-  hash_iterator_t pelem = connectHash(key, value, (T)startsfrom, (T)(startsfrom + names.count() - 1), flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, sigup);
+  hash_iterator_t pelem = connectHash(key, value, (T)startsfrom, (T)(startsfrom + names.count() - 1), (T)offstate, flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, sigup);
 //  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
 //    if ((int)value != offstate)
 //      result->button((int)*pdata - startsfrom)->setChecked(true);
@@ -3238,7 +3273,7 @@ QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, 
     result->addButton(pb, i);
   }
   
-  hash_iterator_t pelem = connectHash(key, value, (T)startsfrom, (T)(startsfrom + itemscount - 1), flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, sigup);
+  hash_iterator_t pelem = connectHash(key, value, (T)startsfrom, (T)(startsfrom + itemscount - 1), (T)offstate, flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, sigup);
   connectWidget(pelem, flags, result, startsfrom, true, offstate);
   return result;
 }

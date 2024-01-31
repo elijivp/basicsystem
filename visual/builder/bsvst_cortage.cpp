@@ -7,7 +7,7 @@ Q_DECLARE_TYPEINFO(BSCortages::cortage_t, Q_MOVABLE_TYPE);
 
 
 #define IS_FIELD_INT(column)    ((m_mode & (1<<column)) == 0)
-#define IS_FIELD_FLOAT(column)  ((m_mode & (1<<column)) == 1)
+#define IS_FIELD_FLOAT(column)  ((m_mode & (1<<column)) != 0)
 
 
 int bprintf(char* to, int value)

@@ -62,6 +62,9 @@ void    QxCortages::setRange(int column, int min, int max, int def)
   m_diap[column].as_int[R_MIN] = min;
   m_diap[column].as_int[R_MAX] = max;
   m_diap[column].as_int[R_DEF] = def;
+  Q_ASSERT(m_cortage.is_int(column) == true);
+  for (int r=0; r<m_cortage.rows(); r++)
+    ((QSpinBox*)m_cortview[r].items[column])->setRange(min, max);
 }
 
 void    QxCortages::setRange(int column, float min, float max, float def)
@@ -69,6 +72,9 @@ void    QxCortages::setRange(int column, float min, float max, float def)
   m_diap[column].as_float[R_MIN] = min;
   m_diap[column].as_float[R_MAX] = max;
   m_diap[column].as_float[R_DEF] = def;
+  Q_ASSERT(m_cortage.is_float(column) == true);
+  for (int r=0; r<m_cortage.rows(); r++)
+    ((QDoubleSpinBox*)m_cortview[r].items[column])->setRange(min, max);
 }
 
 void QxCortages::setRange(const void* nativeptr_min, const void* nativeptr_max, const void* nativeptr_def)
@@ -304,6 +310,8 @@ void QxCortages::slt_remove()
                 } \
                 m_cortview[r].items[c]->blockSignals(false); \
               }
+
+//qDebug()<<"Assign float "<<v<<((QDoubleSpinBox*)m_cortview[r].items[c])->minimum()<<((QDoubleSpinBox*)m_cortview[r].items[c])->maximum();
 
 
 void QxCortages::setCortages(const BSCortages& cpy)
