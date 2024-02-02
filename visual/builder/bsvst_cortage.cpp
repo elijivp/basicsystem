@@ -91,7 +91,7 @@ BSCortages::BSCortages(int columns, int mode): m_columnscount(columns), m_mode(m
 {
 }
 
-BSCortages::BSCortages(const BSCortages& cpy): m_columnscount(cpy.columns()), m_mode(cpy.m_mode), m_cortages(cpy.m_cortages)
+BSCortages::BSCortages(const BSCortages& cpy): m_columnscount(cpy.m_columnscount), m_mode(cpy.m_mode), m_cortages(cpy.m_cortages)
 {
 }
 
@@ -227,9 +227,9 @@ void BSCortages::setCortagesRaw(unsigned int count, const void* rawpackeddata)
   }
   else
   {
+    cortcore_t* mover = (cortcore_t*)rawpackeddata;
     for (unsigned int r=0; r<count; r++)
     {
-      cortcore_t* mover = (cortcore_t*)rawpackeddata;
       for (int c=0; c<m_columnscount; c++)
       {
         ASSIGN_NEW_VALUE(c, *(int*)mover, *(float*)mover);

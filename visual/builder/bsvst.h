@@ -1,6 +1,9 @@
 #ifndef BSVST_H
 #define BSVST_H
 
+
+#pragma pack(push, 1)
+
 struct vstpack_i_t{   int     v;    };
 struct vstpack_f_t{   float   v;    };
 
@@ -21,6 +24,8 @@ struct vstpack_iiff_t{  int    v0;  int    v1;  float  v2;  float v3;  };
 struct vstpack_ifff_t{  int    v0;  float  v1;  float  v2;  float v3;  };
 struct vstpack_ffii_t{  float  v0;  float  v1;  int    v2;  int   v3;  };
 struct vstpack_ffff_t{  float  v0;  float  v1;  float  v2;  float v3;  };
+
+#pragma pack(pop)
 
 #include <QString>
 

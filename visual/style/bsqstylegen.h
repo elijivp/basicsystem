@@ -7,7 +7,7 @@ enum  ssdirection_t  { SD_LIGHT, SD_DARK, SD_OFF };
 
 struct  colorex_t
 {
-  enum { RED, REDDARK, YELLOW, YELLOWDARK, GREEN, GREENDARK, ORANGE, BLUE, BROWN, _COUNT };
+  enum { RED, REDDARK, YELLOW, YELLOWDARK, GREEN, GREENDARK, ORANGE, BLUE, BROWN, GREY, _COUNT };
   unsigned int colors_bg[_COUNT];
   unsigned int colors_fg[_COUNT];
 };

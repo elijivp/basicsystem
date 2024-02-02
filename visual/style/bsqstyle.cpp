@@ -788,6 +788,8 @@ static QString style_addLabels(const sscolorset_ex_t& cs, const colorex_t& clrex
                     "QLabel:disabled[T='%1'] { color: #%4; }" SSNL).arg(TTL_BORDERED_BLUE).arg(clrex.colors_fg[clrex.BLUE], SSFMT).arg(snip).arg(cs.lbl_disabled,SSFMT);
   result += QString("QLabel[T='%1'] { color: #%2; %3;  } " SSNL //E0E070
                     "QLabel:disabled[T='%1'] { color: #%4; }" SSNL).arg(TTL_BORDERED_YELLOW).arg(clrex.colors_fg[clrex.YELLOW], SSFMT).arg(snip).arg(cs.lbl_disabled,SSFMT);
+  result += QString("QLabel[T='%1'] { color: #%2; %3;  } " SSNL //E0E070
+                    "QLabel:disabled[T='%1'] { color: #%4; }" SSNL).arg(TTL_BORDERED_GREY).arg(clrex.colors_fg[clrex.GREY], SSFMT).arg(snip).arg(cs.lbl_disabled,SSFMT);
   
   result += QString("QLabel[T='%1'] { color: #%2; font-size: 28pt } " SSNL).arg(TTL_MEGAMARKUP).arg(cs.lbl_full,SSFMT);
   result += QString("QLabel[T='%1'] { color: #EE0000; border: 1px solid #990000 } " SSNL).arg(TTL_CRITICAL);
@@ -925,18 +927,18 @@ static QString style_addButtons(const sscolorset_ex_t& cs, const colorex_t& clre
 
 
 static const colorex_t  g_defcolorex[] = { 
-  //        RED,  REDDARK,   YELLOW, YELLOWDARK,  GREEN, GREENDARK,  ORANGE,     BLUE,    BROWN
-  {   {0xFF3333, 0xA10000, 0x998900, 0x776700, 0x358836, 0x216020, 0xFF8033, 0x0070A0, 0x805013 }, 
-      {0xE06060, 0xA10000, 0xE0E070, 0x909000, 0x60E060, 0x208020, 0xE0A070, 0x4874EE, 0xE0B033} }, 
+  //        RED,  REDDARK,   YELLOW, YELLOWDARK,  GREEN, GREENDARK,  ORANGE,     BLUE,    BROWN,  GREY
+  {   {0xFF3333, 0xA10000, 0x998900, 0x776700, 0x358836, 0x216020, 0xFF8033, 0x0070A0, 0x805013, 0x777777 }, 
+      {0xE06060, 0xA10000, 0xE0E070, 0x909000, 0x60E060, 0x208020, 0xE0A070, 0x4874EE, 0xE0B033, 0x777777 } }, 
   
-  {   {0xFF3333, 0xA10000, 0xFFFF00, 0x998900, 0x358836, 0x216020, 0xFF8033, 0x0070A0, 0x805013}, 
-      {0x700000, 0xA10000, 0x707000, 0x404000, 0x007000, 0x004000, 0x705000, 0x003570, 0x604000} }, 
+  {   {0xFF3333, 0xA10000, 0xFFFF00, 0x998900, 0x358836, 0x216020, 0xFF8033, 0x0070A0, 0x805013, 0x777777 }, 
+      {0x700000, 0xA10000, 0x707000, 0x404000, 0x007000, 0x004000, 0x705000, 0x003570, 0x604000, 0x777777 } }, 
   
-  {   {0xFF0000, 0xA10000, 0xFFFA00, 0xA1A100, 0x81FFA1, 0x00A128, 0xFB7900, 0x0082FB, 0x998265}, 
-      {0xFF0000, 0xA10000, 0xFFFA00, 0xA1A100, 0x81FFA1, 0x00A128, 0xFB7900, 0x0082FB, 0x998265} },
+  {   {0xFF0000, 0xA10000, 0xFFFA00, 0xA1A100, 0x81FFA1, 0x00A128, 0xFB7900, 0x0082FB, 0x998265, 0x777777 }, 
+      {0xFF0000, 0xA10000, 0xFFFA00, 0xA1A100, 0x81FFA1, 0x00A128, 0xFB7900, 0x0082FB, 0x998265, 0x777777 } },
   
-  {   {0xFF4030, 0xA13020, 0x998900, 0x776700, 0x358836, 0x216020, 0xFF8033, 0x0070A0, 0x805013 }, 
-      {0xE06060, 0xA12010, 0xE0E070, 0x909000, 0x60E060, 0x208020, 0xE0A070, 0x4874EE, 0xE0B033} }, 
+  {   {0xFF4030, 0xA13020, 0x998900, 0x776700, 0x358836, 0x216020, 0xFF8033, 0x0070A0, 0x805013, 0x777777 }, 
+      {0xE06060, 0xA12010, 0xE0E070, 0x909000, 0x60E060, 0x208020, 0xE0A070, 0x4874EE, 0xE0B033, 0x777777 } }, 
 };
 
 BSStyleConstructor::BSStyleConstructor(BSStyle* pstyle, const sizemods_t& mods_X, const sizemods_t& mods_L, const sizemods_t& mods_S, COLOREX clrex)
