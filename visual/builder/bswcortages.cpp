@@ -136,11 +136,8 @@ void QxCortages::addRow()
     BSADD(lblNum)
     
     int idx = m_cortage.addRow();
-    {
-      int vidx = m_cortview.count();
-      Q_ASSERT(idx == vidx);
-    }
     m_cortview.push_back(cortview_t());
+    Q_ASSERT(m_cortage.size() == m_cortview.size());
     
     for (int c=0; c<m_cortage.columns(); c++)
     {
@@ -319,6 +316,8 @@ void QxCortages::setCortages(const BSCortages& cpy)
   int rcount = construct(cpy.count());
   if (rcount > cpy.count())
     rcount = cpy.count();
+  
+  Q_ASSERT(rcount <= m_cortage.rows());
   
   if (m_cortage.columns() == 1)
   {

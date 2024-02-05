@@ -4,22 +4,18 @@
 #include <QString>
 #include <QVector>
 
-//enum  { wrong codes here!!
-//  BSC_I   =0x0,   BSC_F   =0x1, 
-//  BSC_II  =0x0,   BSC_IF  =0x1,   BSC_FI  =0x2,   BSC_FF   =0x3,
-//  BSC_III =0x0,   BSC_IIF =0x1,   BSC_IFI =0x2,   BSC_IFF  =0x3,    BSC_FFF  =0x7
-//};
-
 class BSCortages
 {
 public:
-  enum  { CORTAGE_MVMAX=32 };
+  enum  { CORTAGE_MVMAX=32, FIELDLEN=(sizeof(float) > sizeof(int) ? sizeof(float) : sizeof(int)) };
+#pragma pack(push, 1)
   struct            cortcore_t {  char    data[4];   };
   struct            cortage_t
   {
     cortcore_t      rowdata[CORTAGE_MVMAX];
     char            rowtext[CORTAGE_MVMAX][2048];
   };
+#pragma pack(pop)
 protected:
   const int         m_columnscount;
   const int         m_mode;
@@ -47,10 +43,6 @@ public:
   
   int       addRow();
   void      remove(int r, int count=1);
-  
-//public:
-//  int     minCount() const { return m_rowsmin; }
-//  int     maxCount() const { return m_rowsmax; }
 public:
   QString             collectString() const;
   void                extractString(const QString& s);

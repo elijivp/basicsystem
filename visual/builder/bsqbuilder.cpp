@@ -1976,7 +1976,8 @@ QxCortages* BSBuilder::addCortages(const bhbkey_t& key, int mincount, int maxcou
 //////////////////////////////////////////////////////////////
 
 #define BSMWATCH_ELEMENTARY(func) \
-                                          Q_ASSERT(pImpl->srswHash.contains(key)); \
+                                          if (pImpl->srswHash.contains(key) == false) \
+                                            return value; \
                                           bhbelem_t& be = pImpl->srswHash[key]; \
                                           if (be.dataops.func) return be.dataops.func(be.data); \
                                           return value;
@@ -1990,7 +1991,8 @@ float BSBuilder::watch(const bhbkey_t& key, float value) const{ BSMWATCH_ELEMENT
 double BSBuilder::watch(const bhbkey_t& key, double value) const{ BSMWATCH_ELEMENTARY(fnp_todouble) }
 QString BSBuilder::watch(const bhbkey_t& key, const QString& value) const
 {
-  Q_ASSERT(pImpl->srswHash.contains(key));
+  if (pImpl->srswHash.contains(key) == false)
+    return value;
   bhbelem_t& be = pImpl->srswHash[key]; 
   if (be.dataops.fnp_tostring)
   {
@@ -2002,7 +2004,8 @@ QString BSBuilder::watch(const bhbkey_t& key, const QString& value) const
 }
 QStringList BSBuilder::watch(const bhbkey_t& key, const QStringList& value) const
 {
-  Q_ASSERT(pImpl->srswHash.contains(key));
+  if (pImpl->srswHash.contains(key) == false)
+    return value;
   bhbelem_t& be = pImpl->srswHash[key]; 
   if (be.dataops._sd_debug == SD_STRINGLIST)
     return *(QStringList*)be.data; 
@@ -2010,7 +2013,8 @@ QStringList BSBuilder::watch(const bhbkey_t& key, const QStringList& value) cons
 }
 QByteArray BSBuilder::watch(const bhbkey_t& key, const QByteArray& value) const
 {
-  Q_ASSERT(pImpl->srswHash.contains(key));
+  if (pImpl->srswHash.contains(key) == false)
+    return value;
   bhbelem_t& be = pImpl->srswHash[key]; 
   if (be.dataops._sd_debug == SD_BYTEARRAY)
     return *(QByteArray*)be.data; 
@@ -2030,7 +2034,8 @@ QByteArray        BSBuilder::watchBytes(const bhbkey_t& key, const QByteArray& v
 
 
 #define BSMWATCH_SD(SD, Type) \
-                                        Q_ASSERT(pImpl->srswHash.contains(key)); \
+                                        if (pImpl->srswHash.contains(key) == false) \
+                                          return value; \
                                         bhbelem_t& be = pImpl->srswHash[key]; \
                                         if (be.dataops._sd_debug != SD) return value; \
                                         return *(Type*)be.data;
@@ -2054,9 +2059,9 @@ vstpack_ffii_t  BSBuilder::watch(const bhbkey_t& key, const vstpack_ffii_t& valu
 vstpack_ffff_t  BSBuilder::watch(const bhbkey_t& key, const vstpack_ffff_t& value) const {  BSMWATCH_SD(SD_VST, vstpack_ffff_t) }
 
 
+//Q_ASSERT(pImpl->srswHash.contains(key));    !!
 
 #define BSMUP_OPEN  \
-  Q_ASSERT(pImpl->srswHash.contains(key)); \
   bhbelem_t& be = pImpl->srswHash[key];
 #define BSMUP_CLOSE \
   if (upWdg && be.fnp_towidget != nullptr) \

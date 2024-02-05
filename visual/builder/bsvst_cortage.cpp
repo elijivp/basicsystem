@@ -100,6 +100,7 @@ BSCortages& BSCortages::operator=(const BSCortages& cpy)
   Q_ASSERT(m_columnscount == cpy.m_columnscount);
   Q_ASSERT(m_mode == cpy.m_mode);
   m_cortages = cpy.m_cortages;
+  return *this;
 }
 
 void BSCortages::reserve(int s){  m_cortages.reserve(s);  }
@@ -124,10 +125,13 @@ void    BSCortages::set(int r, int column, float value)
 int BSCortages::addRow()
 {
   cortage_t crt;
-  for (int i=0; i<CORTAGE_MVMAX; i++)
+  for (int c=0; c<m_columnscount; c++)
   {
-    (int&)crt.rowdata[i] = 0;
-    strcpy(crt.rowtext[i], "0");
+    if (IS_FIELD_INT(c))
+      (int&)crt.rowdata[c] = 0;
+    else
+      (float&)crt.rowdata[c] = 0.0f;
+    strcpy(crt.rowtext[c], "0");
   }
   m_cortages.push_back(crt);
   return m_cortages.count()-1;
