@@ -710,6 +710,7 @@ struct  TauSetup
 #define BS_FL_ADD_SOLOT(ssid, text)                   { TAU_LBL(lbl1, TauSetup(text, ssid));  _bs_qfl->addRow(lbl1); }
 #define BS_FL_ADD_SOLOW(wdg)                          { _bs_qfl->addRow(wdg); }
 #define BS_FL_END                                   BSLAYOUT->addLayout(_bs_qfl); }
+#define BS_FL_END_EX(STRETCH)                       BSLAYOUT->addLayout(_bs_qfl, STRETCH); }
 
 #define BS_FL_DISTANCE(count)                         _bs_qfl->setHorizontalSpacing(count);
 #define BS_FL_SPACING(count)                          _bs_qfl->setVerticalSpacing(count);

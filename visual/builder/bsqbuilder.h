@@ -395,6 +395,8 @@ public:
   void              update(const bhbkey_t& key, const QStringList& value);
   void              update(const bhbkey_t& key, const QByteArray& value);
 public:
+  bool backtrace(const bhbkey_t& key);
+public:
 //  bool                      manualUpdate(const bhbkey_t& key, const QVariant& value, bool wdgSet=true); /// write&storeptr&remit; only write in sets if not
 //  bool                      manualUpdateIfContains(const bhbkey_t& key, const QVariant& value, bool wdgSet=true); /// write&storeptr&remit if contains key; only write in sets if not
 //  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, QObject* parent=NULL); /// not safe!!

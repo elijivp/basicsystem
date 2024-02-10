@@ -2091,6 +2091,31 @@ void BSBuilder::update(const bhbkey_t& key, const QByteArray& value){ bool upWdg
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+bool BSBuilder::backtrace(const bhbkey_t& key)
+{
+  if (pImpl->srswHash.contains(key) == false)
+    return false;
+  
+  bhbelem_t& be = pImpl->srswHash[key];
+  if (be.param_assign_in2out_outaddress != nullptr && be.fnp_assign_out2in != nullptr)
+  {
+    be.fnp_assign_out2in(be.param_assign_in2out_outaddress, be.data);
+    if (be.fnp_towidget != nullptr)
+    {
+      Q_ASSERT(be.param_towidget_widget != nullptr);
+      if (be.param_towidget_ntbelocked)  be.param_towidget_widget->blockSignals(true);
+      be.fnp_towidget(be.data, be.dataops, be.dataex, be.param_towidget_widget);
+      if (be.param_towidget_ntbelocked)  be.param_towidget_widget->blockSignals(false);
+    }
+    if (pImpl->setsModeWrite == BSBuilder::WRITE_IMMEDIATE)
+      pImpl->serialize(be);
+    return true;
+  }
+  return false;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 #define BSB_RETEMPLATE_CBMU \
                   pImpl->connectHash(key, value, flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, sigup); \
