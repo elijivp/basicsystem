@@ -20,15 +20,6 @@ public:
   int             lastid;
   guardfullwakecore_t(): semmaster(0), semslave(0), lastid(1){ for (int i=0; i<SDVM; i++) semlent_i2oFlags[i] = 0xFFFFFFFF; }
 public:
-//  int   waitOut()
-//  { 
-//    mtx.lock();	
-//    while (increasers[0] == 0)  wc.wait(&mtx);
-//    increasers[0] -= 1; 
-//    int rslt = i2oFlags; 
-//    mtx.unlock();
-//    return rslt;
-//  }
   int   slavesCount() const { return lastid-1; }
 };
 
@@ -39,7 +30,7 @@ public:
 #define   GUARDF_S_CONSTRUCTOR    master(pmstr), semslave(0) { master->mtx.lock(); pmstr->lastid++; master->mtx.unlock(); }
 
 
-#define   GUARDF_M_IN_LOCK        guardfullwakecore_t<POW>::mtx.lock();     // grand bit for waitOut, lead bit for self
+#define   GUARDF_M_IN_LOCK        guardfullwakecore_t<POW>::mtx.lock();
 #define   GUARDF_S_IN_LOCK        master->mtx.lock();
 #define   GUARDF_M_IN_UNLOCK      guardfullwakecore_t<POW>::semlent_i2oFlags[guardfullwakecore_t<POW>::semmaster % guardfullwakecore_t<POW>::SDVM] = i2oFlags; \
                                   guardfullwakecore_t<POW>::semmaster++; \

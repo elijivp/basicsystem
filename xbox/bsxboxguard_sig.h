@@ -9,7 +9,7 @@ class SIGuardSYNCOFF: public QObject
   Q_OBJECT
   int   i2oFlags;
 public:
-  SIGuardSYNCOFF(): i2oFlags(0){}
+  SIGuardSYNCOFF(int startFlags=0): i2oFlags(startFlags){}
   void  lockIn(){}
   void  unlockIn(int i2oFlags){ this->i2oFlags = i2oFlags;  emit unlocked(); }
   int   lockOut(){  return i2oFlags;  }
@@ -24,8 +24,8 @@ class SIGuardCS: public QObject   /// Critical section
   QMutex  mtx;
   int     i2oFlags, flagToNotEmit, flagToNotEmitReplace;
 public:
-  SIGuardCS(int i2oFlagToNotEmit=-1, int i2oFlagToNotEmitReplacement=0): 
-    i2oFlags(0), flagToNotEmit(i2oFlagToNotEmit), flagToNotEmitReplace(i2oFlagToNotEmitReplacement) {}
+  SIGuardCS(int i2oFlagToNotEmit=-1, int i2oFlagToNotEmitReplacement=0, int startFlags=0): 
+    i2oFlags(startFlags), flagToNotEmit(i2oFlagToNotEmit), flagToNotEmitReplace(i2oFlagToNotEmitReplacement) {}
   void  lockIn(){ mtx.lock(); }
   void  unlockIn(int i2oFlags){ this->i2oFlags = i2oFlags == flagToNotEmit ? flagToNotEmitReplace : i2oFlags; 
                                 mtx.unlock(); if (i2oFlags != flagToNotEmit) emit unlocked(); }
@@ -41,8 +41,8 @@ class SIGuardSLock: public QObject   /// Critical section
   SLock  mtx;
   int    i2oFlags, flagToNotEmit, flagToNotEmitReplace;
 public:
-  SIGuardSLock(int i2oFlagToNotEmit=-1, int i2oFlagToNotEmitReplacement=0): 
-    i2oFlags(0), flagToNotEmit(i2oFlagToNotEmit), flagToNotEmitReplace(i2oFlagToNotEmitReplacement) {}
+  SIGuardSLock(int i2oFlagToNotEmit=-1, int i2oFlagToNotEmitReplacement=0, int startFlags=0): 
+    i2oFlags(startFlags), flagToNotEmit(i2oFlagToNotEmit), flagToNotEmitReplace(i2oFlagToNotEmitReplacement) {}
   void  lockIn(){ mtx.lock(); }
   void  unlockIn(int i2oFlags){ this->i2oFlags = i2oFlags == flagToNotEmit ? flagToNotEmitReplace : i2oFlags; 
                                 mtx.unlock(); if (i2oFlags != flagToNotEmit) emit unlocked(); }
@@ -58,8 +58,8 @@ class SIGuardSLockN1: public QObject
   SLock  mtx;
   int    i2oFlags, flagToNotEmit, flagToNotEmitReplace;
 public:
-  SIGuardSLockN1(int i2oFlagToNotEmit=-1, int i2oFlagToNotEmitReplacement=0): 
-    i2oFlags(0), flagToNotEmit(i2oFlagToNotEmit), flagToNotEmitReplace(i2oFlagToNotEmitReplacement) {}
+  SIGuardSLockN1(int i2oFlagToNotEmit=-1, int i2oFlagToNotEmitReplacement=0, int startFlags=0): 
+    i2oFlags(startFlags), flagToNotEmit(i2oFlagToNotEmit), flagToNotEmitReplace(i2oFlagToNotEmitReplacement) {}
   void  lockIn(){ mtx.lock(); }
   void  unlockIn(int i2oFlags){ this->i2oFlags = i2oFlags == flagToNotEmit ? flagToNotEmitReplace : i2oFlags; 
                                 mtx.unlock(); if (i2oFlags != flagToNotEmit) emit unlocked(); }
@@ -75,7 +75,7 @@ class SI2GuardSYNCOFF: public QObject
   Q_OBJECT
   int   i2oFlags;
 public:
-  SI2GuardSYNCOFF(): i2oFlags(0){}
+  SI2GuardSYNCOFF(int startFlags=0): i2oFlags(startFlags){}
   void  lockIn(){ emit locked();  }
   void  unlockIn(int i2oFlags){ this->i2oFlags = i2oFlags;  emit unlocked(); }
   int   lockOut(){  return i2oFlags;  }
@@ -91,7 +91,7 @@ class SI2GuardCS: public QObject   /// Critical section
   QMutex  mtx;
   int     i2oFlags;
 public:
-  SI2GuardCS(): i2oFlags(0){}
+  SI2GuardCS(int startFlags=0): i2oFlags(startFlags){}
   void  lockIn(){ mtx.lock(); emit locked(); }
   void  unlockIn(int i2oFlags){ this->i2oFlags = i2oFlags; mtx.unlock();  emit unlocked(); }
   int   lockOut(){ mtx.lock(); return i2oFlags; }
@@ -108,7 +108,7 @@ class SIGuardBall: public QObject
   SLock mtx;
   int   i2oFlags;
 public:
-  SIGuardBall(): i2oFlags(0){}
+  SIGuardBall(int startFlags=0): i2oFlags(startFlags){}
   void  lockIn(){ mtx.lock(); }
   void  unlockIn(int i2oFlags){ this->i2oFlags = i2oFlags;  mtx.unlock(); emit unlocked(i2oFlags); }
   int   lockOut(){  mtx.lock(); return i2oFlags;  }

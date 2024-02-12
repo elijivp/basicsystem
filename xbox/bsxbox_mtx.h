@@ -24,7 +24,7 @@ class GuardCS   /// Critical section
   MTX     mtx;
   int     i2oFlags;
 public:
-  GuardCS(): i2oFlags(0){}
+  GuardCS(int startFlags=0): i2oFlags(startFlags){}
   void  lockIn(){ mtx.lock(); }
   void  unlockIn(int i2oFlags){ this->i2oFlags = i2oFlags; mtx.unlock(); }
   int   lockOut(){ mtx.lock(); return i2oFlags; }

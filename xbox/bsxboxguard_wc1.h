@@ -25,15 +25,6 @@ public:
     SLAVES = N,
     TOTAL = 1 + N
   };
-  int   waitOut()
-  { 
-    mtx.lock();	
-    while (increasers[0] == 0)  wc.wait(&mtx);
-    increasers[0] -= 1; 
-    int rslt = i2oFlags; 
-    mtx.unlock();
-    return rslt;
-  }
   int   slavesCount() const { return lastid-1; }
 };
 
@@ -44,7 +35,7 @@ public:
                                   {  master->mtx.lock(); midx = pmstr->lastid++; master->mtx.unlock(); }
 
 
-#define   GUARDINC_M_IN_LOCK      guardincwakecore_t<N>::mtx.lock();     // grand bit for waitOut, lead bit for self
+#define   GUARDINC_M_IN_LOCK      guardincwakecore_t<N>::mtx.lock();
 #define   GUARDINC_S_IN_LOCK      master->mtx.lock();
 #define   GUARDINC_M_IN_UNLOCK    this->i2oFlags = i2oFlags; \
                                   for (int i=0; i<guardincwakecore_t<N>::TOTAL; i++) \
@@ -191,3 +182,15 @@ public:
 };
 
 #endif
+
+/*
+  int   waitOut()
+  { 
+    mtx.lock();	
+    while (increasers[0] == 0)  wc.wait(&mtx);
+    increasers[0] -= 1; 
+    int rslt = i2oFlags; 
+    mtx.unlock();
+    return rslt;
+  }
+*/

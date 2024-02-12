@@ -15,12 +15,11 @@ protected:
   QSemaphore    sem;
   int           i2oFlags;
 public:
-  GuardWakeSem(): i2oFlags(0){}
+  GuardWakeSem(int startFlags=0): i2oFlags(startFlags){}
   void  lockIn(){}
   void  unlockIn(int i2oFlags){ this->i2oFlags = i2oFlags; sem.release(); }
   int   lockOut(){  sem.acquire(); return this->i2oFlags; }
   void  unlockOut(){}
-//  int   waitOut(){  return this->i2oFlags;  }
 };
 
 
@@ -32,21 +31,12 @@ protected:
   int             i2oFlags;
   unsigned int    mastermask;
   int             lastid;
-  guardwakecore_t(): i2oFlags(0), mastermask(0), lastid(1){}
+  guardwakecore_t(int startFlags=0): i2oFlags(startFlags), mastermask(0), lastid(1){}
   friend class GuardWake_ULUL_Slave;
   friend class GuardWake_ULL_Slave;
   friend class GuardWake_LUL_Slave;
   friend class GuardWake_LL_Slave;
 public:
-  int   waitOut()
-  { 
-    mtx.lock();	
-    while ((mastermask & 0x80000000) == 0) wc.wait(&mtx);
-    mastermask &= 0x7FFFFFFF; 
-    int rslt = i2oFlags; 
-    mtx.unlock();
-    return rslt;
-  }
   int   slavesCount() const { return lastid-1; }
 };
 
@@ -58,7 +48,7 @@ public:
                                 {  master->mtx.lock(); maskbit = 1 << (pmstr->lastid++); master->mtx.unlock(); }
 
 
-#define   GUARD_M_IN_LOCK       mtx.lock();     // grand bit for waitOut, lead bit for self
+#define   GUARD_M_IN_LOCK       mtx.lock();
 #define   GUARD_S_IN_LOCK       master->mtx.lock();
 #define   GUARD_M_IN_UNLOCK     this->i2oFlags = i2oFlags; \
                                 mastermask = 0xFFFFFFFF; \
@@ -215,7 +205,7 @@ class GuardBackBlock
   int             i2oFlags;
   bool            block;
 public:
-  GuardBackBlock(): i2oFlags(0), block(true){}
+  GuardBackBlock(int startFlags=0): i2oFlags(startFlags), block(true){}
   void  lockIn(){ sem1.acquire(1); }
   void  unlockIn(int i2oFlags){ this->i2oFlags = i2oFlags; sem2.release(1);	}
   int   lockOut(){ if (block) sem1.release(1); sem2.acquire(1); return i2oFlags; }
@@ -234,7 +224,7 @@ class GuardBackBlockWMASTER
   unsigned int    mastermask;
   int             lastid;
 public:
-  GuardBackBlockWMASTER(bool acquireByAll=false): semLockedByAll(acquireByAll), i2oFlags(0), mastermask(0), lastid(0) {}
+  GuardBackBlockWMASTER(bool acquireByAll=false, int startFlags=0): semLockedByAll(acquireByAll), i2oFlags(startFlags), mastermask(0), lastid(0) {}
   void  lockIn(){ sem1.acquire(semLockedByAll? lastid : 1); }
   void  unlockIn(int i2oFlags)
   {
@@ -248,14 +238,6 @@ public:
   void  unlockOut(){}
   friend class GuardBackBlockWSLAVE;
   int   slavesCount() const { return lastid; }
-  int   waitOut(){ 
-    mtx.lock();	
-    while ((mastermask & 0x80000000) == 0) wc.wait(&mtx);
-    int rslt = i2oFlags; 
-    mastermask &= 0x7FFFFFFF; 
-    mtx.unlock(); 
-    return rslt;
-  }
 };
 
 class GuardBackBlockWSLAVE
@@ -371,3 +353,23 @@ public:
 //  void  unlockOut(){ hasData = false; mtx.unlock(); }
 //};
 
+/*
+  int   waitOut()
+  { 
+    mtx.lock();	
+    while ((mastermask & 0x80000000) == 0) wc.wait(&mtx);
+    mastermask &= 0x7FFFFFFF; 
+    int rslt = i2oFlags; 
+    mtx.unlock();
+    return rslt;
+  }
+  
+  int   waitOut(){ 
+    mtx.lock();	
+    while ((mastermask & 0x80000000) == 0) wc.wait(&mtx);
+    int rslt = i2oFlags; 
+    mastermask &= 0x7FFFFFFF; 
+    mtx.unlock(); 
+    return rslt;
+  }
+*/
