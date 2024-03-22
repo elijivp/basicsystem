@@ -48,8 +48,13 @@ public:
   int           order_by_slot(int s, unsigned int* counter) const {  if (s < 0 || s >= SIZE){ *counter = 0; return -1; } *counter = m_holcounter_x2[s]; return m_corr_orderslot_x2[s]; }
   int           order_by_slot_ondist(int s) const {  if (s < 0 || s >= SIZE*2) return -1;  return m_corr_orderslot_x2[s];  }
   int           order_by_slot_ondist(int s, unsigned int* counter) const {  if (s < 0 || s >= SIZE*2){ *counter = 0; return -1; } *counter = m_holcounter_x2[s]; return m_corr_orderslot_x2[s]; }
+  int           order_by_key(const Key& k) const {  int sbk = slot_by_key(k); return sbk == -1 ? -1 : m_corr_orderslot_x2[sbk]; }
+  int           order_by_key(const Key& k, unsigned int* counter) const {  int sbk = slot_by_key(k, counter); return sbk == -1 ? -1 : m_corr_orderslot_x2[sbk]; }
+  int           order_by_key_ondist(const Key& k) const {  int sbk = slot_by_key_ondist(k); return sbk == -1 ? -1 : m_corr_orderslot_x2[sbk]; }
+  int           order_by_key_ondist(const Key& k, unsigned int* counter) const {  int sbk = slot_by_key_ondist(k, counter); return sbk == -1 ? -1 : m_corr_orderslot_x2[sbk]; }
   
   bool          slot_notdistributed_ondist(int s) const { return m_corr_orderslot_x2[s] == -1; }
+  void          slot_clear_ondist(int s) { m_holcounter_x2[s] = 0; m_corr_orderslot_x2[s] = -1; }
 public:
   bool    ondistribution() const { return m_ondistribution; }
   void    distribute(const Key ks[], int ksfilled)

@@ -18,7 +18,7 @@ public:
 };
 
 
-template <class MTX=QMutex>
+template <class MTX=SLock>
 class GuardCS   /// Critical section
 {
   MTX     mtx;

@@ -3112,14 +3112,15 @@ QAbstractSlider* BSBuilderPrivate::addSlider(const bhbkey_t& key, bool horizonta
   if (result == NULL)
     result = new QSlider(horizontal? Qt::Horizontal : Qt::Vertical);
   
+  hash_iterator_t pelem = connectHash(key, value, minvalue, maxvalue, flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, sigup);
+  
   long    pps[] = { 1, 10, 100, 1000, 10000 };
   if (precision < 1)  precision = 1;
   if (precision > 4)  precision = 4;
   long    ranger = pps[precision];
   T   cminvalue = minvalue*ranger;
   T   cmaxvalue = maxvalue*ranger;
-  
-  hash_iterator_t pelem = connectHash(key, value*ranger, cminvalue, cmaxvalue, flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, sigup);
+//  hash_iterator_t pelem = connectHash(key, value*ranger, cminvalue, cmaxvalue, flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, sigup);
   if (applysets)
   {
     result->setPageStep(0);
