@@ -749,7 +749,7 @@ public:
 public:
 //  QSignalMapper         mapperEvent;
 //  QObject* parent;
-  BSBuilderPrivate(BSBuilder* father, QObject *): pbsb(father), fileSets(NULL), 
+  BSBuilderPrivate(BSBuilder* builder): pbsb(builder), fileSets(NULL), 
     counterConseq(0), sectionIndexCurrent(0)
   {
     QLocale locale(QLocale::C);
@@ -886,7 +886,7 @@ public:
 
 BSBuilder::BSBuilder(QObject *parent) : QObject(parent)
 {
-  pImpl = new BSBuilderPrivate(this, parent);
+  pImpl = new BSBuilderPrivate(this);
   pImpl->setsModeWrite = WRITE_OFF;
 }
 
@@ -916,8 +916,6 @@ bool BSBuilder::setSettingsNoLoad(QSettings *psets, QString prefix, QString firs
   if (psets->isWritable() == false)
     return false;
   pImpl->fileSets = psets;
-  if (psets->parent() == nullptr)
-    psets->setParent(this);
   pImpl->setsModeWrite = writemode;
   pImpl->setsDirectWrite = directwrite;
   pImpl->strSectionPrefix = prefix;
