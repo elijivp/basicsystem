@@ -19,32 +19,57 @@ enum    _BS_LAYTYPE {   _BS_BOXED_LAYOUT, _BS_NONBOXED_LAYOUT, _BS_NOLAYOUT, _BS
   QBoxLayout*             _bs_active = boxLayout; \
   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
 
-#define BS_INIT_NOTCUTED(boxlayouttype) \
+#define BS_INIT_H_NOTCUTED \
   QWidget*                _bs_pWidget = NULL; \
   QStack<QWidget*>        _bs_wStack; \
   QStack<QBoxLayout*>     _bs_lStack; \
-  QBoxLayout*             _bs_active = new boxlayouttype(); \
+  QBoxLayout*             _bs_active = new QHBoxLayout(); \
   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
-
-#define BS_INIT(boxlayouttype) \
+#define BS_INIT_V_NOTCUTED \
   QWidget*                _bs_pWidget = NULL; \
   QStack<QWidget*>        _bs_wStack; \
   QStack<QBoxLayout*>     _bs_lStack; \
-  QBoxLayout*             _bs_active = new boxlayouttype(); _bs_active->setContentsMargins(0,0,0,0); \
+  QBoxLayout*             _bs_active = new QVBoxLayout(); \
   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
 
-#define BS_INIT_IF(condition, bltypeTrue, bltypeFalse) \
+#define BS_INIT_H \
   QWidget*                _bs_pWidget = NULL; \
   QStack<QWidget*>        _bs_wStack; \
   QStack<QBoxLayout*>     _bs_lStack; \
-  QBoxLayout*             _bs_active = condition? (QBoxLayout*)new bltypeTrue() : (QBoxLayout*)new bltypeFalse(); _bs_active->setContentsMargins(0,0,0,0); \
+  QBoxLayout*             _bs_active = new QHBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); \
+  _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_INIT_V \
+  QWidget*                _bs_pWidget = NULL; \
+  QStack<QWidget*>        _bs_wStack; \
+  QStack<QBoxLayout*>     _bs_lStack; \
+  QBoxLayout*             _bs_active = new QVBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); \
   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
 
-#define BS_INIT_DERIVED(boxlayouttype) \
+#define BS_INIT_HV_IF(condition) \
+  QWidget*                _bs_pWidget = NULL; \
+  QStack<QWidget*>        _bs_wStack; \
+  QStack<QBoxLayout*>     _bs_lStack; \
+  QBoxLayout*             _bs_active = condition? (QBoxLayout*)new QHBoxLayout() : (QBoxLayout*)new QVBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); \
+  _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_INIT_VH_IF(condition) \
+  QWidget*                _bs_pWidget = NULL; \
+  QStack<QWidget*>        _bs_wStack; \
+  QStack<QBoxLayout*>     _bs_lStack; \
+  QBoxLayout*             _bs_active = condition? (QBoxLayout*)new QVBoxLayout() : (QBoxLayout*)new QHBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); \
+  _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+
+#define BS_INIT_H_DERIVED \
   QWidget*                _bs_pWidget = this; \
   QStack<QWidget*>        _bs_wStack; \
   QStack<QBoxLayout*>     _bs_lStack; \
-  QBoxLayout*             _bs_active = new boxlayouttype(); _bs_active->setContentsMargins(0,0,0,0); \
+  QBoxLayout*             _bs_active = new QHBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); \
+  this->setLayout(_bs_active); \
+  _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_INIT_V_DERIVED \
+  QWidget*                _bs_pWidget = this; \
+  QStack<QWidget*>        _bs_wStack; \
+  QStack<QBoxLayout*>     _bs_lStack; \
+  QBoxLayout*             _bs_active = new QVBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); \
   this->setLayout(_bs_active); \
   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
 
@@ -55,14 +80,20 @@ enum    _BS_LAYTYPE {   _BS_BOXED_LAYOUT, _BS_NONBOXED_LAYOUT, _BS_NOLAYOUT, _BS
 #define BS_REINIT_FOR(boxLayout) \
   _bs_pWidget = NULL; _bs_wStack.clear(); _bs_lStack.clear(); _bs_active = boxLayout; _BS_LOCAL_VARIABLES_CLEAR
 
-#define BS_REINIT_NOTCUTED(boxlayouttype) \
-  _bs_pWidget = NULL; _bs_wStack.clear(); _bs_lStack.clear(); _bs_active = new boxlayouttype(); _BS_LOCAL_VARIABLES_CLEAR
+#define BS_REINIT_H_NOTCUTED \
+  _bs_pWidget = NULL; _bs_wStack.clear(); _bs_lStack.clear(); _bs_active = new QHBoxLayout(); _BS_LOCAL_VARIABLES_CLEAR
+#define BS_REINIT_V_NOTCUTED \
+  _bs_pWidget = NULL; _bs_wStack.clear(); _bs_lStack.clear(); _bs_active = new QVBoxLayout(); _BS_LOCAL_VARIABLES_CLEAR
 
-#define BS_REINIT(boxlayouttype) \
-  _bs_pWidget = NULL; _bs_wStack.clear(); _bs_lStack.clear(); _bs_active = new boxlayouttype(); _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES_CLEAR
+#define BS_REINIT_H \
+  _bs_pWidget = NULL; _bs_wStack.clear(); _bs_lStack.clear(); _bs_active = new QHBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES_CLEAR
+#define BS_REINIT_V \
+  _bs_pWidget = NULL; _bs_wStack.clear(); _bs_lStack.clear(); _bs_active = new QVBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES_CLEAR
 
-#define BS_REINIT_DERIVED(boxlayouttype) \
-  _bs_pWidget = this; _bs_wStack.clear(); _bs_lStack.clear(); _bs_active = new boxlayouttype(); _bs_active->setContentsMargins(0,0,0,0); this->setLayout(_bs_active); _BS_LOCAL_VARIABLES_CLEAR
+#define BS_REINIT_H_DERIVED \
+  _bs_pWidget = this; _bs_wStack.clear(); _bs_lStack.clear(); _bs_active = new QHBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); this->setLayout(_bs_active); _BS_LOCAL_VARIABLES_CLEAR
+#define BS_REINIT_V_DERIVED \
+  _bs_pWidget = this; _bs_wStack.clear(); _bs_lStack.clear(); _bs_active = new QVBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); this->setLayout(_bs_active); _BS_LOCAL_VARIABLES_CLEAR
 
 
 #define BSWIDGET            _bs_pWidget
@@ -109,37 +140,57 @@ enum    _BS_LAYTYPE {   _BS_BOXED_LAYOUT, _BS_NONBOXED_LAYOUT, _BS_NOLAYOUT, _BS
 #define BSADD(...)                          _bs_active->addWidget(__VA_ARGS__);
 
 
+//LAYOUTS
 
-#define BS_START_LAYOUT(boxlayouttype)  _bs_wStack.push(_bs_pWidget); if (_bs_pWidget == nullptr || _bs_boxed == _BS_BOXED_LAYOUT){ _bs_pWidget = nullptr; _bs_lStack.push((QBoxLayout*)_bs_active); } else _bs_pWidget = new QWidget; {   QBoxLayout* _bs_active = new boxlayouttype; _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
-#define BS_START_LAYOUT_HMAX_VMIN(boxlayouttype)   BS_START_LAYOUT(boxlayouttype)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
-#define BS_START_LAYOUT_HMIN_VMIN(boxlayouttype)   BS_START_LAYOUT(boxlayouttype)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-#define BS_START_LAYOUT_HMIN_VMAX(boxlayouttype)   BS_START_LAYOUT(boxlayouttype)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
-#define BS_START_LAYOUT_HMAX_VMAX(boxlayouttype)   BS_START_LAYOUT(boxlayouttype)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+#define BS_START_LAY_H          _bs_wStack.push(_bs_pWidget); if (_bs_pWidget == nullptr || _bs_boxed == _BS_BOXED_LAYOUT){ _bs_pWidget = nullptr; _bs_lStack.push((QBoxLayout*)_bs_active); } else _bs_pWidget = new QWidget; {   QBoxLayout* _bs_active = new QHBoxLayout; _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_START_LAY_H_HMAX_VMIN   BS_START_LAY_H  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_LAY_H_HMIN_VMIN   BS_START_LAY_H  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_LAY_H_HMIN_VMAX   BS_START_LAY_H  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_LAY_H_HMAX_VMAX   BS_START_LAY_H  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
-#define BS_START_LAYOUT_IF(condition, bltypeTrue, bltypeFalse)  _bs_wStack.push(_bs_pWidget);  if (_bs_pWidget == nullptr || _bs_boxed == _BS_BOXED_LAYOUT){ _bs_pWidget = nullptr; _bs_lStack.push((QBoxLayout*)_bs_active); } else _bs_pWidget = new QWidget; { QBoxLayout*  _bs_active = condition? (QBoxLayout*)new bltypeTrue() : (QBoxLayout*)new bltypeFalse(); _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
-#define BS_START_LAYOUT_IF_HMAX_VMIN(condition, bltypeTrue, bltypeFalse)      BS_START_LAYOUT_IF(condition, bltypeTrue, bltypeFalse)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
-#define BS_START_LAYOUT_IF_HMIN_VMIN(condition, bltypeTrue, bltypeFalse)      BS_START_LAYOUT_IF(condition, bltypeTrue, bltypeFalse)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-#define BS_START_LAYOUT_IF_HMIN_VMAX(condition, bltypeTrue, bltypeFalse)      BS_START_LAYOUT_IF(condition, bltypeTrue, bltypeFalse)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
-#define BS_START_LAYOUT_IF_HMAX_VMAX(condition, bltypeTrue, bltypeFalse)      BS_START_LAYOUT_IF(condition, bltypeTrue, bltypeFalse)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+#define BS_START_LAY_V          _bs_wStack.push(_bs_pWidget); if (_bs_pWidget == nullptr || _bs_boxed == _BS_BOXED_LAYOUT){ _bs_pWidget = nullptr; _bs_lStack.push((QBoxLayout*)_bs_active); } else _bs_pWidget = new QWidget; {   QBoxLayout* _bs_active = new QVBoxLayout; _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_START_LAY_V_HMAX_VMIN   BS_START_LAY_V  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_LAY_V_HMIN_VMIN   BS_START_LAY_V  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_LAY_V_HMIN_VMAX   BS_START_LAY_V  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_LAY_V_HMAX_VMAX   BS_START_LAY_V  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
-#define BS_INSERT_LAYOUT_IF(condition, boxlayouttype)  _bs_wStack.push(_bs_pWidget);  if (condition){ if (_bs_pWidget == nullptr || _bs_boxed == _BS_BOXED_LAYOUT){ _bs_pWidget = nullptr; _bs_lStack.push((QBoxLayout*)_bs_active); } else _bs_pWidget = new QWidget; } else _bs_boxed = _BS_EMPTY; { QBoxLayout* _bs_actold = _bs_active; QBoxLayout* _bs_active = _bs_actold; _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT) if (condition){  _bs_active = new boxlayouttype(); _bs_active->setContentsMargins(0,0,0,0); }
-#define BS_INSERT_LAYOUT_IF_HMAX_VMIN(condition, boxlayouttype)      BS_INSERT_LAYOUT_IF(condition, boxlayouttype)  if (condition && _bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
-#define BS_INSERT_LAYOUT_IF_HMIN_VMIN(condition, boxlayouttype)      BS_INSERT_LAYOUT_IF(condition, boxlayouttype)  if (condition && _bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-#define BS_INSERT_LAYOUT_IF_HMIN_VMAX(condition, boxlayouttype)      BS_INSERT_LAYOUT_IF(condition, boxlayouttype)  if (condition && _bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
-#define BS_INSERT_LAYOUT_IF_HMAX_VMAX(condition, boxlayouttype)      BS_INSERT_LAYOUT_IF(condition, boxlayouttype)  if (condition && _bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+#define BS_START_LAY_HV_IF(condition)   _bs_wStack.push(_bs_pWidget);  if (_bs_pWidget == nullptr || _bs_boxed == _BS_BOXED_LAYOUT){ _bs_pWidget = nullptr; _bs_lStack.push((QBoxLayout*)_bs_active); } else _bs_pWidget = new QWidget; { QBoxLayout*  _bs_active = condition? (QBoxLayout*)new QHBoxLayout() : (QBoxLayout*)new QVBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_START_LAY_HV_IF_HMAX_VMIN(condition)      BS_START_LAY_HV_IF(condition)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_LAY_HV_IF_HMIN_VMIN(condition)      BS_START_LAY_HV_IF(condition)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_LAY_HV_IF_HMIN_VMAX(condition)      BS_START_LAY_HV_IF(condition)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_LAY_HV_IF_HMAX_VMAX(condition)      BS_START_LAY_HV_IF(condition)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
+#define BS_START_LAY_VH_IF(condition)   _bs_wStack.push(_bs_pWidget);  if (_bs_pWidget == nullptr || _bs_boxed == _BS_BOXED_LAYOUT){ _bs_pWidget = nullptr; _bs_lStack.push((QBoxLayout*)_bs_active); } else _bs_pWidget = new QWidget; { QBoxLayout*  _bs_active = condition? (QBoxLayout*)new QVBoxLayout() : (QBoxLayout*)new QHBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_START_LAY_VH_IF_HMAX_VMIN(condition)      BS_START_LAY_VH_IF(condition)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_LAY_VH_IF_HMIN_VMIN(condition)      BS_START_LAY_VH_IF(condition)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_LAY_VH_IF_HMIN_VMAX(condition)      BS_START_LAY_VH_IF(condition)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_LAY_VH_IF_HMAX_VMAX(condition)      BS_START_LAY_VH_IF(condition)  if (_bs_pWidget) _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
-#define BS_START_WIDGET(boxlayouttype)  _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget; { QBoxLayout*   _bs_active = new boxlayouttype; _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
-#define BS_START_WIDGET_HMAX_VMIN(boxlayouttype)   BS_START_WIDGET(boxlayouttype)   _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
-#define BS_START_WIDGET_HMIN_VMIN(boxlayouttype)   BS_START_WIDGET(boxlayouttype)   _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-#define BS_START_WIDGET_HMIN_VMAX(boxlayouttype)   BS_START_WIDGET(boxlayouttype)   _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
-#define BS_START_WIDGET_HMAX_VMAX(boxlayouttype)   BS_START_WIDGET(boxlayouttype)   _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+//WIDGETS
 
-#define BS_START_WIDGET_IF(condition, bltypeTrue, bltypeFalse)  _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget; { QBoxLayout*  _bs_active = condition? (QBoxLayout*)new bltypeTrue() : (QBoxLayout*)new bltypeFalse(); _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
-#define BS_START_WIDGET_IF_HMAX_VMIN(condition, bltypeTrue, bltypeFalse)      BS_START_WIDGET_IF(condition, bltypeTrue, bltypeFalse)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
-#define BS_START_WIDGET_IF_HMIN_VMIN(condition, bltypeTrue, bltypeFalse)      BS_START_WIDGET_IF(condition, bltypeTrue, bltypeFalse)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-#define BS_START_WIDGET_IF_HMIN_VMAX(condition, bltypeTrue, bltypeFalse)      BS_START_WIDGET_IF(condition, bltypeTrue, bltypeFalse)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
-#define BS_START_WIDGET_IF_HMAX_VMAX(condition, bltypeTrue, bltypeFalse)      BS_START_WIDGET_IF(condition, bltypeTrue, bltypeFalse)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+#define BS_START_WIDGET_H               _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget; { QBoxLayout*   _bs_active = new QHBoxLayout; _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_START_WIDGET_H_HMAX_VMIN   BS_START_WIDGET_H   _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_WIDGET_H_HMIN_VMIN   BS_START_WIDGET_H   _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_WIDGET_H_HMIN_VMAX   BS_START_WIDGET_H   _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_WIDGET_H_HMAX_VMAX   BS_START_WIDGET_H   _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+
+#define BS_START_WIDGET_V               _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget; { QBoxLayout*   _bs_active = new QVBoxLayout; _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_START_WIDGET_V_HMAX_VMIN   BS_START_WIDGET_V   _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_WIDGET_V_HMIN_VMIN   BS_START_WIDGET_V   _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_WIDGET_V_HMIN_VMAX   BS_START_WIDGET_V   _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_WIDGET_V_HMAX_VMAX   BS_START_WIDGET_V   _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+
+#define BS_START_WIDGET_HV_IF(condition)  _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget; { QBoxLayout*  _bs_active = condition? (QBoxLayout*)new QHBoxLayout() : (QBoxLayout*)new QVBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_START_WIDGET_HV_IF_HMAX_VMIN(condition)      BS_START_WIDGET_HV_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_WIDGET_HV_IF_HMIN_VMIN(condition)      BS_START_WIDGET_HV_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_WIDGET_HV_IF_HMIN_VMAX(condition)      BS_START_WIDGET_HV_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_WIDGET_HV_IF_HMAX_VMAX(condition)      BS_START_WIDGET_HV_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+
+#define BS_START_WIDGET_VH_IF(condition)  _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget; { QBoxLayout*  _bs_active = condition? (QBoxLayout*)new QVBoxLayout() : (QBoxLayout*)new QHBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_START_WIDGET_VH_IF_HMAX_VMIN(condition)      BS_START_WIDGET_VH_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_WIDGET_VH_IF_HMIN_VMIN(condition)      BS_START_WIDGET_VH_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_WIDGET_VH_IF_HMIN_VMAX(condition)      BS_START_WIDGET_VH_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_WIDGET_VH_IF_HMAX_VMAX(condition)      BS_START_WIDGET_VH_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
 #define BS_START_WIDGET_H_TAU(ssid)   _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget; if (ssid>0) _bs_pWidget->setProperty("T", ssid); { QBoxLayout*   _bs_active = new QHBoxLayout; _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
 #define BS_START_WIDGET_H_TAU_HMAX_VMIN(ssid)  BS_START_WIDGET_H_TAU(ssid)    _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
@@ -153,6 +204,7 @@ enum    _BS_LAYTYPE {   _BS_BOXED_LAYOUT, _BS_NONBOXED_LAYOUT, _BS_NOLAYOUT, _BS
 #define BS_START_WIDGET_V_TAU_HMIN_VMAX(ssid)  BS_START_WIDGET_V_TAU(ssid)    _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
 #define BS_START_WIDGET_V_TAU_HMAX_VMAX(ssid)  BS_START_WIDGET_V_TAU(ssid)    _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
+//FRAMES
 
 #define BS_FRAME_NONE      QFrame::NoFrame
 #define BS_FRAME_BOX       QFrame::Box | QFrame::Plain
@@ -172,11 +224,17 @@ enum    _BS_LAYTYPE {   _BS_BOXED_LAYOUT, _BS_NONBOXED_LAYOUT, _BS_NOLAYOUT, _BS
 #define BS_START_FRAME_V_HMIN_VMAX(fstyle, fwidth)  BS_START_FRAME_V(fstyle, fwidth)    _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
 #define BS_START_FRAME_V_HMAX_VMAX(fstyle, fwidth)  BS_START_FRAME_V(fstyle, fwidth)    _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
-#define BS_START_FRAME_IF(condition, bltypeTrue, bltypeFalse, fstyle, fwidth)  _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QFrame; { QBoxLayout*  _bs_active = condition? (QBoxLayout*)new bltypeTrue() : (QBoxLayout*)new bltypeFalse(); ((QFrame*)_bs_pWidget)->setFrameStyle(fstyle); ((QFrame*)_bs_pWidget)->setLineWidth(fwidth);  _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
-#define BS_START_FRAME_IF_HMAX_VMIN(condition, bltypeTrue, bltypeFalse, fstyle, fwidth)      BS_START_FRAME_IF(condition, bltypeTrue, bltypeFalse)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
-#define BS_START_FRAME_IF_HMIN_VMIN(condition, bltypeTrue, bltypeFalse, fstyle, fwidth)      BS_START_FRAME_IF(condition, bltypeTrue, bltypeFalse)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-#define BS_START_FRAME_IF_HMIN_VMAX(condition, bltypeTrue, bltypeFalse, fstyle, fwidth)      BS_START_FRAME_IF(condition, bltypeTrue, bltypeFalse)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
-#define BS_START_FRAME_IF_HMAX_VMAX(condition, bltypeTrue, bltypeFalse, fstyle, fwidth)      BS_START_FRAME_IF(condition, bltypeTrue, bltypeFalse)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+#define BS_START_FRAME_HV_IF(condition, fstyle, fwidth)  _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QFrame; { QBoxLayout*  _bs_active = condition? (QBoxLayout*)new QHBoxLayout() : (QBoxLayout*)new QVBoxLayout(); ((QFrame*)_bs_pWidget)->setFrameStyle(fstyle); ((QFrame*)_bs_pWidget)->setLineWidth(fwidth);  _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_START_FRAME_HV_IF_HMAX_VMIN(condition, fstyle, fwidth)      BS_START_FRAME_HV_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_FRAME_HV_IF_HMIN_VMIN(condition, fstyle, fwidth)      BS_START_FRAME_HV_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_FRAME_HV_IF_HMIN_VMAX(condition, fstyle, fwidth)      BS_START_FRAME_HV_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_FRAME_HV_IF_HMAX_VMAX(condition, fstyle, fwidth)      BS_START_FRAME_HV_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+
+#define BS_START_FRAME_VH_IF(condition, fstyle, fwidth)  _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QFrame; { QBoxLayout*  _bs_active = condition? (QBoxLayout*)new QVBoxLayout() : (QBoxLayout*)new QHBoxLayout(); ((QFrame*)_bs_pWidget)->setFrameStyle(fstyle); ((QFrame*)_bs_pWidget)->setLineWidth(fwidth);  _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_START_FRAME_VH_IF_HMAX_VMIN(condition, fstyle, fwidth)      BS_START_FRAME_VH_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_FRAME_VH_IF_HMIN_VMIN(condition, fstyle, fwidth)      BS_START_FRAME_VH_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_FRAME_VH_IF_HMIN_VMAX(condition, fstyle, fwidth)      BS_START_FRAME_VH_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_FRAME_VH_IF_HMAX_VMAX(condition, fstyle, fwidth)      BS_START_FRAME_VH_IF(condition)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
 #define BS_START_FRAME_E(fstyle, fwidth)   _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QFrame;  { ((QFrame*)_bs_pWidget)->setFrameStyle(fstyle);  ((QFrame*)_bs_pWidget)->setLineWidth(fwidth);  QBoxLayout* _bs_active = NULL;    _BS_LOCAL_VARIABLES(_BS_NOLAYOUT)
 #define BS_START_FRAME_CONTINUE(fstyle, fwidth, layout)   _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QFrame;  { ((QFrame*)_bs_pWidget)->setFrameStyle(fstyle);  ((QFrame*)_bs_pWidget)->setLineWidth(fwidth);  QBoxLayout* _bs_active = layout;    _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
@@ -193,26 +251,21 @@ enum    _BS_LAYTYPE {   _BS_BOXED_LAYOUT, _BS_NONBOXED_LAYOUT, _BS_NOLAYOUT, _BS
 #define BS_START_FRAME_V_TAU_HMIN_VMAX(ssid)  BS_START_FRAME_V_TAU(ssid)    _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
 #define BS_START_FRAME_V_TAU_HMAX_VMAX(ssid)  BS_START_FRAME_V_TAU(ssid)    _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
-//////////////////////
+//GROUPBOXEX
 
+#define BS_START_GROUP_H(title)  _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QGroupBox(title);  { QBoxLayout*   _bs_active = new QHBoxLayout();   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_START_GROUP_H_HMAX_VMIN(title)            BS_START_GROUP_H(title)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_GROUP_H_HMIN_VMIN(title)            BS_START_GROUP_H(title)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_GROUP_H_HMIN_VMAX(title)            BS_START_GROUP_H(title)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_GROUP_H_HMAX_VMAX(title)            BS_START_GROUP_H(title)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
-#define BS_START_STACK                     _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget; {   QStackedLayout*  _bs_active = new QStackedLayout(); _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_NONBOXED_LAYOUT)
-#define BS_START_STACK_HMAX_VMIN            BS_START_STACK  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
-#define BS_START_STACK_HMIN_VMIN            BS_START_STACK  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-#define BS_START_STACK_HMIN_VMAX            BS_START_STACK  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
-#define BS_START_STACK_HMAX_VMAX            BS_START_STACK  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
-#define BS_STACK_SWITCH(idx)  ((QStackedLayout*)_bs_active)->setCurrentIndex(idx);
-#define BS_STACK_CONNECT_TABBAR(pTabBar)           QObject::connect(pTabBar, SIGNAL(currentChanged(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
-#define BS_STACK_CONNECT_MAPPER(pMapper)           QObject::connect(pMapper, SIGNAL(mapped(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
-#define BS_STACK_CONNECT_BGROUP(pBgroup)           QObject::connect(pBgroup, SIGNAL(buttonClicked(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
-#define BS_STACK_CONNECT_COMBOBOX(pCombo)           QObject::connect(pCombo, SIGNAL(currentIndexChanged(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
-#define BS_STACKLAYOUT ((QStackedLayout*)_bs_active)
+#define BS_START_GROUP_V(title)  _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QGroupBox(title);  { QBoxLayout*   _bs_active = new QVBoxLayout();   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_START_GROUP_V_HMAX_VMIN(title)            BS_START_GROUP_V(title)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_GROUP_V_HMIN_VMIN(title)            BS_START_GROUP_V(title)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_GROUP_V_HMIN_VMAX(title)            BS_START_GROUP_V(title)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_GROUP_V_HMAX_VMAX(title)            BS_START_GROUP_V(title)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
-#define BS_START_GROUP(title, layouttype)  _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QGroupBox(title);  { layouttype*   _bs_active = new layouttype();   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
-#define BS_START_GROUP_HMAX_VMIN(title, layouttype)            BS_START_GROUP(title, layouttype)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
-#define BS_START_GROUP_HMIN_VMIN(title, layouttype)            BS_START_GROUP(title, layouttype)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-#define BS_START_GROUP_HMIN_VMAX(title, layouttype)            BS_START_GROUP(title, layouttype)  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
-#define BS_START_GROUP_HMAX_VMAX(title, layouttype)            BS_START_GROUP(title, layouttype)  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+//SPLITTERS
 
 #define BS_START_SPLITTER_H                 _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QSplitter;  { QSplitter*   _bs_active = (QSplitter*)_bs_pWidget; _bs_active->setContentsMargins(0,0,0,0); _bs_active->setOrientation(Qt::Horizontal); _bs_active->setChildrenCollapsible(false);     _BS_LOCAL_VARIABLES(_BS_NOLAYOUT)
 #define BS_START_SPLITTER_H_HMAX_VMIN       BS_START_SPLITTER_H  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
@@ -232,6 +285,49 @@ enum    _BS_LAYTYPE {   _BS_BOXED_LAYOUT, _BS_NONBOXED_LAYOUT, _BS_NOLAYOUT, _BS
 
 //////////////////////
 
+//STACKLAYOUT
+
+#define BS_START_STACK                     _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget; {   QStackedLayout*  _bs_active = new QStackedLayout(); _bs_active->setContentsMargins(0,0,0,0); _BS_LOCAL_VARIABLES(_BS_NONBOXED_LAYOUT)
+#define BS_START_STACK_HMAX_VMIN            BS_START_STACK  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_STACK_HMIN_VMIN            BS_START_STACK  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_STACK_HMIN_VMAX            BS_START_STACK  _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_STACK_HMAX_VMAX            BS_START_STACK  _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+#define BS_STACK_SWITCH(idx)  ((QStackedLayout*)_bs_active)->setCurrentIndex(idx);
+#define BS_STACK_CONNECT_TABBAR(pTabBar)           QObject::connect(pTabBar, SIGNAL(currentChanged(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
+#define BS_STACK_CONNECT_MAPPER(pMapper)           QObject::connect(pMapper, SIGNAL(mapped(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
+#define BS_STACK_CONNECT_BGROUP(pBgroup)           QObject::connect(pBgroup, SIGNAL(buttonClicked(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
+#define BS_STACK_CONNECT_COMBOBOX(pCombo)           QObject::connect(pCombo, SIGNAL(currentIndexChanged(int)), (QStackedLayout*)_bs_active, SLOT(setCurrentIndex(int)));
+#define BS_STACKLAYOUT ((QStackedLayout*)_bs_active)
+
+//SCROLLAREA
+
+#define BS_START_SCROLL_H                   _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget;  { \
+                                            QScrollArea*    scrollArea = new QScrollArea; scrollArea->setWidgetResizable(true); \
+                                            scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff); scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn); \
+                                            QBoxLayout* _bs_active = new QHBoxLayout;   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT) \
+                                            _bs_topScroll = scrollArea;
+#define BS_START_SCROLL_H_HMAX_VMIN         BS_START_SCROLL_H    _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_SCROLL_H_HMIN_VMIN         BS_START_SCROLL_H    _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_SCROLL_H_HMIN_VMAX         BS_START_SCROLL_H    _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_SCROLL_H_HMAX_VMAX         BS_START_SCROLL_H    _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+
+#define BS_START_SCROLL_V                   _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget;  { \
+                                            QScrollArea*    scrollArea = new QScrollArea; scrollArea->setWidgetResizable(true); \
+                                            scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn); scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff); \
+                                            QBoxLayout* _bs_active = new QVBoxLayout;   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT) \
+                                            _bs_topScroll = scrollArea;
+#define BS_START_SCROLL_V_HMAX_VMIN         BS_START_SCROLL_V    _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
+#define BS_START_SCROLL_V_HMIN_VMIN         BS_START_SCROLL_V    _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+#define BS_START_SCROLL_V_HMIN_VMAX         BS_START_SCROLL_V    _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
+#define BS_START_SCROLL_V_HMAX_VMAX         BS_START_SCROLL_V    _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+
+#define BS_SCROLL_NOFRAME     _bs_topScroll->setFrameShape(QFrame::NoFrame);
+#define BS_SCROLLAREA         scrollArea
+
+
+//////////////////////  SPECIAL
+
+//PAGE = 
 
 #define BS_START_PAGE_H  _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget; _bs_boxed = _BS_EMPTY; { QBoxLayout*   _bs_active = new QHBoxLayout; _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
 #define BS_START_PAGE_H_HMAX_VMIN   BS_START_PAGE_H   _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
@@ -258,32 +354,6 @@ enum    _BS_LAYTYPE {   _BS_BOXED_LAYOUT, _BS_NONBOXED_LAYOUT, _BS_NOLAYOUT, _BS
 #define BS_START_DERIVED_V_HMAX_VMAX(ClassName)   BS_START_DERIVED_V(ClassName)   _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
 
-#define BS_START_SCROLL_V                   _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget;  { \
-  QScrollArea*    scrollArea = new QScrollArea;   \
-  scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);  \
-  scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff); \
-  scrollArea->setWidgetResizable(true); \
-  QBoxLayout* _bs_active = new QVBoxLayout;   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT) \
-  _bs_topScroll = scrollArea;
-#define BS_START_SCROLL_V_HMAX_VMIN         BS_START_SCROLL_V    _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
-#define BS_START_SCROLL_V_HMIN_VMIN         BS_START_SCROLL_V    _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-#define BS_START_SCROLL_V_HMIN_VMAX         BS_START_SCROLL_V    _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
-#define BS_START_SCROLL_V_HMAX_VMAX         BS_START_SCROLL_V    _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
-
-#define BS_START_SCROLL_H                   _bs_wStack.push(_bs_pWidget);  _bs_pWidget = new QWidget;  { \
-  QScrollArea*    scrollArea = new QScrollArea;   \
-  scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);  \
-  scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn); \
-  scrollArea->setWidgetResizable(true); \
-  QBoxLayout* _bs_active = new QHBoxLayout;   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT) \
-  _bs_topScroll = scrollArea;
-#define BS_START_SCROLL_H_HMAX_VMIN         BS_START_SCROLL_H    _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Maximum);
-#define BS_START_SCROLL_H_HMIN_VMIN         BS_START_SCROLL_H    _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-#define BS_START_SCROLL_H_HMIN_VMAX         BS_START_SCROLL_H    _bs_pWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Minimum);
-#define BS_START_SCROLL_H_HMAX_VMAX         BS_START_SCROLL_H    _bs_pWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
-
-#define BS_SCROLL_NOFRAME     _bs_topScroll->setFrameShape(QFrame::NoFrame);
-#define BS_SCROLLAREA         scrollArea
 
 
 class BSFakeEba{  QWidget**  pwdg;  QWidget*  native; public:   

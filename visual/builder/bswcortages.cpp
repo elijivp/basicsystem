@@ -33,8 +33,8 @@ QxCortages::QxCortages(int columns, int mode, int rowsmin, int rowsmax, QWidget*
 {
   m_cortage.reserve(rowsmax);
   
-  BS_INIT(QVBoxLayout)
-  BS_START_LAYOUT_HMAX_VMAX(QVBoxLayout)
+  BS_INIT_V
+  BS_START_LAY_V_HMAX_VMAX
     m_lay = BSLAYOUT;
   BS_STOP
   BS_SPACING(8);
@@ -127,7 +127,7 @@ void QxCortages::addRow()
 {
   int current_count = m_lay->count();
   BS_INIT_FOR(m_lay)
-  BS_START_WIDGET_HMAX_VMAX(QHBoxLayout)
+  BS_START_WIDGET_H_HMAX_VMAX
   {
     QLabel* lblNum = new QLabel(QString::number(current_count));
     lblNum->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
