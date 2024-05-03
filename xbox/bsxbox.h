@@ -195,8 +195,6 @@ struct  xbox2swapper_t
 };
 
 
-//#include <QDebug>
-
 /// i1 - only one inner, iN - multiple inners
 /// o1 - only one outer, oN - multiple outers
 /// 
@@ -327,6 +325,70 @@ public:
 };
 
 //////
+
+
+struct  xbox2copyer_t
+{
+  void*   innerBuf;
+  void*   outerBuf;
+  int     outerFlags;
+  size_t  copyedSize;
+  void  copy(int i2oFlags, size_t size)
+  {
+    memcpy(outerBuf, innerBuf, size);
+    outerFlags = i2oFlags;
+    copyedSize = size;
+  }  
+};
+
+/// i1 - only one inner, iN - multiple inners
+/// o1 - only one outer, oN - multiple outers
+/// 
+/// i1, oN with std readonly's, IP - inner-protected
+template <class Guard>
+class XBox2Copy_IP: public XBox
+{
+  Guard   m_guard;
+  xbox2copyer_t __copy, *m_copy;
+  size_t  m_size;
+public:
+  XBox2Copy_IP(void* ptrInnerBuf, void* ptrOuterBuf, size_t size, int startFlags=0): 
+              m_copy(&__copy), m_size(size)
+  {
+    m_copy->innerBuf = ptrInnerBuf;
+    m_copy->outerBuf = ptrOuterBuf;
+    m_copy->outerFlags = startFlags;
+    m_copy->copyedSize = 0;
+  }
+  const Guard&  guard() const { return m_guard; }
+public:
+  Guard*        _cpy_share_1(){ return &m_guard; }
+  void          _cpy_share_2(xbox2copyer_t** copy, size_t* size){  *copy = m_copy; *size = m_size; }
+  template <class OGuard>
+  XBox2Copy_IP(XBox2Copy_IP<OGuard>& cpy): m_guard(cpy._cpy_share_1()) { cpy._cpy_share_2(&m_copy, &m_size); }
+public:
+  virtual void	innerGetMemory(char** pbuffer){ *pbuffer = (char*)m_copy->innerBuf;	}
+  virtual void	innerToOuter(int i2oFlags, unsigned int size=0)
+  { 
+    m_guard.lockIn(); 
+    m_copy->copy(i2oFlags, size == 0? m_size : size); 
+    m_guard.unlockIn(i2oFlags);
+  }
+  virtual int   outerGetMemory(char** pbuffer, bool wasPreaquired=false)
+  {
+    if (!wasPreaquired)   m_guard.lockOut();
+    *pbuffer = (char*)m_copy->outerBuf;
+    int result = m_copy->outerFlags;
+    return result;
+  }
+  virtual void	outerReleaseMemory(){ m_guard.unlockOut(); }
+public:
+  virtual void	innerAcquire(){}
+  virtual void	innerRelease(int i2oFlags){  m_guard.lockIn(); m_copy->outerFlags = i2oFlags; m_guard.unlockIn(i2oFlags); }
+  virtual int   outerAcquire(){ m_guard.lockOut(); int result = m_copy->outerFlags; return result; }
+  virtual void	outerRelease(){ m_guard.unlockOut(); }
+};
+
 
 
 /// i1 - only one inner, iN - multiple inners
