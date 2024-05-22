@@ -582,6 +582,12 @@ template <> class   ConnectAllocator<QVector<vstpack_iif_t>>: public ConnectAllo
 template <> class   ConnectAllocator<QVector<vstpack_ifi_t>>: public ConnectAllocatorCortageVST<vstpack_ifi_t> { public: ConnectAllocator(const QVector<vstpack_ifi_t>& vd, QVector<vstpack_ifi_t>* vr): ConnectAllocatorCortageVST(vd, vr){} };
 template <> class   ConnectAllocator<QVector<vstpack_iff_t>>: public ConnectAllocatorCortageVST<vstpack_iff_t> { public: ConnectAllocator(const QVector<vstpack_iff_t>& vd, QVector<vstpack_iff_t>* vr): ConnectAllocatorCortageVST(vd, vr){} };
 template <> class   ConnectAllocator<QVector<vstpack_fff_t>>: public ConnectAllocatorCortageVST<vstpack_fff_t> { public: ConnectAllocator(const QVector<vstpack_fff_t>& vd, QVector<vstpack_fff_t>* vr): ConnectAllocatorCortageVST(vd, vr){} };
+template <> class   ConnectAllocator<QVector<vstpack_iiii_t>>: public ConnectAllocatorCortageVST<vstpack_iiii_t> { public: ConnectAllocator(const QVector<vstpack_iiii_t>& vd, QVector<vstpack_iiii_t>* vr): ConnectAllocatorCortageVST(vd, vr){} };
+template <> class   ConnectAllocator<QVector<vstpack_iiif_t>>: public ConnectAllocatorCortageVST<vstpack_iiif_t> { public: ConnectAllocator(const QVector<vstpack_iiif_t>& vd, QVector<vstpack_iiif_t>* vr): ConnectAllocatorCortageVST(vd, vr){} };
+template <> class   ConnectAllocator<QVector<vstpack_iiff_t>>: public ConnectAllocatorCortageVST<vstpack_iiff_t> { public: ConnectAllocator(const QVector<vstpack_iiff_t>& vd, QVector<vstpack_iiff_t>* vr): ConnectAllocatorCortageVST(vd, vr){} };
+template <> class   ConnectAllocator<QVector<vstpack_ifff_t>>: public ConnectAllocatorCortageVST<vstpack_ifff_t> { public: ConnectAllocator(const QVector<vstpack_ifff_t>& vd, QVector<vstpack_ifff_t>* vr): ConnectAllocatorCortageVST(vd, vr){} };
+template <> class   ConnectAllocator<QVector<vstpack_ffii_t>>: public ConnectAllocatorCortageVST<vstpack_ffii_t> { public: ConnectAllocator(const QVector<vstpack_ffii_t>& vd, QVector<vstpack_ffii_t>* vr): ConnectAllocatorCortageVST(vd, vr){} };
+template <> class   ConnectAllocator<QVector<vstpack_ffff_t>>: public ConnectAllocatorCortageVST<vstpack_ffff_t> { public: ConnectAllocator(const QVector<vstpack_ffff_t>& vd, QVector<vstpack_ffff_t>* vr): ConnectAllocatorCortageVST(vd, vr){} };
 
 
 
@@ -2073,7 +2079,8 @@ vstpack_ffff_t  BSBuilder::watch(const bhbkey_t& key, const vstpack_ffff_t& valu
     pImpl->serialize(be);
 
 #define BSMUP_OPEN_SD(SD)         BSMUP_OPEN  Q_ASSERT(be.dataops._sd_debug == SD); 
-#define BSMUP_CLOSE_SD(Type)      *(Type*)be.data = value; BSMUP_CLOSE
+//#define BSMUP_CLOSE_SD(Type)      *(Type*)be.data = value; BSMUP_CLOSE
+#define BSMUP_CLOSE_SD(Type)      be.fnp_assign_out2in(&value, be.data); BSMUP_CLOSE
   
 
 void BSBuilder::update(const bhbkey_t& key, bool value){  bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_frombool(value, be.data);  BSMUP_CLOSE }
@@ -2157,6 +2164,24 @@ BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const 
 BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const vstpack_ifff_t& value, vstpack_ifff_t* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
 BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const vstpack_ffii_t& value, vstpack_ffii_t* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
 BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const vstpack_ffff_t& value, vstpack_ffff_t* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_i_t>& value, QVector<vstpack_i_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_f_t>& value, QVector<vstpack_f_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ii_t>& value, QVector<vstpack_ii_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_if_t>& value, QVector<vstpack_if_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_fi_t>& value, QVector<vstpack_fi_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ff_t>& value, QVector<vstpack_ff_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_iii_t>& value, QVector<vstpack_iii_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_iif_t>& value, QVector<vstpack_iif_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ifi_t>& value, QVector<vstpack_ifi_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_iff_t>& value, QVector<vstpack_iff_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_fff_t>& value, QVector<vstpack_fff_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_iiii_t>& value, QVector<vstpack_iiii_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_iiif_t>& value, QVector<vstpack_iiif_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_iiff_t>& value, QVector<vstpack_iiff_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ifff_t>& value, QVector<vstpack_ifff_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ffii_t>& value, QVector<vstpack_ffii_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
+BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ffff_t>& value, QVector<vstpack_ffff_t>* pvalue, int flags, IBSFeedback* sigup, QObject* parent){ BSB_RETEMPLATE_CBMU }
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -3392,3 +3417,21 @@ void BSBuilderManualUpdater::update(const vstpack_iiff_t& value){  BSMUP_OPEN_SD
 void BSBuilderManualUpdater::update(const vstpack_ifff_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ifff_t) }
 void BSBuilderManualUpdater::update(const vstpack_ffii_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ffii_t) }
 void BSBuilderManualUpdater::update(const vstpack_ffff_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ffff_t) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_i_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_i_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_f_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_f_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_ii_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ii_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_if_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_if_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_fi_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_fi_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_ff_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ff_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_iii_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iii_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_iif_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iif_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_ifi_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ifi_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_iff_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iff_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_fff_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_fff_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_iiii_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iiii_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_iiif_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iiif_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_iiff_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iiff_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_ifff_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ifff_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_ffii_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ffii_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_ffff_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ffff_t>) }
+

@@ -439,6 +439,24 @@ public:
   BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_ifff_t& value, vstpack_ifff_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
   BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_ffii_t& value, vstpack_ffii_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
   BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const vstpack_ffff_t& value, vstpack_ffff_t* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_i_t>& value, QVector<vstpack_i_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_f_t>& value, QVector<vstpack_f_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ii_t>& value, QVector<vstpack_ii_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_if_t>& value, QVector<vstpack_if_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_fi_t>& value, QVector<vstpack_fi_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ff_t>& value, QVector<vstpack_ff_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_iii_t>& value, QVector<vstpack_iii_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_iif_t>& value, QVector<vstpack_iif_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ifi_t>& value, QVector<vstpack_ifi_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_iff_t>& value, QVector<vstpack_iff_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_fff_t>& value, QVector<vstpack_fff_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_iiii_t>& value, QVector<vstpack_iiii_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_iiif_t>& value, QVector<vstpack_iiif_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_iiff_t>& value, QVector<vstpack_iiff_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ifff_t>& value, QVector<vstpack_ifff_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ffii_t>& value, QVector<vstpack_ffii_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
+  BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ffff_t>& value, QVector<vstpack_ffff_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* sigup=nullptr, QObject* parent=NULL);
 signals:
   
   void  sectionLoaded(int);
@@ -538,6 +556,24 @@ public slots:
   void            update(const vstpack_ifff_t& value);
   void            update(const vstpack_ffii_t& value);
   void            update(const vstpack_ffff_t& value);
+  
+  void            update(const QVector<vstpack_i_t>& value);
+  void            update(const QVector<vstpack_f_t>& value);
+  void            update(const QVector<vstpack_ii_t>& value);
+  void            update(const QVector<vstpack_if_t>& value);
+  void            update(const QVector<vstpack_fi_t>& value);
+  void            update(const QVector<vstpack_ff_t>& value);
+  void            update(const QVector<vstpack_iii_t>& value);
+  void            update(const QVector<vstpack_iif_t>& value);
+  void            update(const QVector<vstpack_ifi_t>& value);
+  void            update(const QVector<vstpack_iff_t>& value);
+  void            update(const QVector<vstpack_fff_t>& value);
+  void            update(const QVector<vstpack_iiii_t>& value);
+  void            update(const QVector<vstpack_iiif_t>& value);
+  void            update(const QVector<vstpack_iiff_t>& value);
+  void            update(const QVector<vstpack_ifff_t>& value);
+  void            update(const QVector<vstpack_ffii_t>& value);
+  void            update(const QVector<vstpack_ffff_t>& value);
 };
 
 #endif // BSHASHBUILDER_H

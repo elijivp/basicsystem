@@ -871,9 +871,11 @@ static QString style_addButtons(const sscolorset_ex_t& cs, const colorex_t& clre
                                         TTB_GREEN,          TTB_CHECKED_GREEN,        TTB_GREEN_FRIEND,
                                         TTB_YELLOW,         TTB_CHECKED_YELLOW,       TTB_YELLOW_FRIEND,
                                         TTB_YELLOWDARK,     TTB_CHECKED_YELLOWDARK,
+                                        TTB_REDDARK,        TTB_CHECKED_REDDARK,
                                         TTB_GREENDARK,      TTB_CHECKED_GREENDARK,
                                         TTB_ORANGE,         TTB_CHECKED_ORANGE,
-                                        TTB_BROWN,          TTB_CHECKED_BROWN
+                                        TTB_BROWN,          TTB_CHECKED_BROWN, 
+                                        TTB_BLUE,           TTB_CHECKED_BLUE, 
                                 };
       
       for (unsigned int c=0; c<sizeof(coloredlist)/sizeof(int); c++)
@@ -886,9 +888,11 @@ static QString style_addButtons(const sscolorset_ex_t& cs, const colorex_t& clre
       result += _style_button(clrex.colors_bg[clrex.YELLOW], TTB_YELLOW, TTB_CHECKED_YELLOW, TTB_YELLOW_FRIEND, mms[i], cs, snip_pressing, 0x1F1F00);
       
       result += _style_button(clrex.colors_bg[clrex.YELLOWDARK], TTB_YELLOWDARK, TTB_CHECKED_YELLOWDARK, mms[i], cs, snip_pressing, 0xFFFFFF);
+      result += _style_button(clrex.colors_bg[clrex.REDDARK], TTB_REDDARK, TTB_CHECKED_REDDARK, mms[i], cs, snip_pressing, 0xFFFFFF);
       result += _style_button(clrex.colors_bg[clrex.GREENDARK], TTB_GREENDARK, TTB_CHECKED_GREENDARK, mms[i], cs, snip_pressing, 0xFFFFFF);
       result += _style_button(clrex.colors_bg[clrex.ORANGE], TTB_ORANGE, TTB_CHECKED_ORANGE, mms[i], cs, snip_pressing, 0x000000);
       result += _style_button(clrex.colors_bg[clrex.BROWN], TTB_BROWN, TTB_CHECKED_BROWN, mms[i], cs, snip_pressing, 0xFFFFFF);
+      result += _style_button(clrex.colors_bg[clrex.BLUE], TTB_BLUE, TTB_CHECKED_BLUE, mms[i], cs, snip_pressing, 0xFFFFFF);
     }
     
     if (nocontrastbtns)
