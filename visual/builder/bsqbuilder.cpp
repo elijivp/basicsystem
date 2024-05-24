@@ -2076,23 +2076,25 @@ vstpack_ffff_t  BSBuilder::watch(const bhbkey_t& key, const vstpack_ffff_t& valu
     if (be.param_towidget_ntbelocked)  be.param_towidget_widget->blockSignals(false); \
   } \
   if (pImpl->setsModeWrite == BSBuilder::WRITE_IMMEDIATE) \
-    pImpl->serialize(be);
+    pImpl->serialize(be); \
+  if (call_sigup && be.sigup) \
+    be.sigup->onValueUpdate(key); \
 
 #define BSMUP_OPEN_SD(SD)         BSMUP_OPEN  Q_ASSERT(be.dataops._sd_debug == SD); 
 //#define BSMUP_CLOSE_SD(Type)      *(Type*)be.data = value; BSMUP_CLOSE
 #define BSMUP_CLOSE_SD(Type)      be.fnp_assign_out2in(&value, be.data); BSMUP_CLOSE
   
 
-void BSBuilder::update(const bhbkey_t& key, bool value){  bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_frombool(value, be.data);  BSMUP_CLOSE }
-void BSBuilder::update(const bhbkey_t& key, int value){   bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromint(value, be.data);  BSMUP_CLOSE     }
-void BSBuilder::update(const bhbkey_t& key, unsigned int value){ bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromuint(value, be.data);  BSMUP_CLOSE  }
-void BSBuilder::update(const bhbkey_t& key, short value){ bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromshort(value, be.data);  BSMUP_CLOSE }
-void BSBuilder::update(const bhbkey_t& key, unsigned short value){ bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromushort(value, be.data);  BSMUP_CLOSE }
-void BSBuilder::update(const bhbkey_t& key, float value){ bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromfloat(value, be.data);  BSMUP_CLOSE }
-void BSBuilder::update(const bhbkey_t& key, double value){ bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromdouble(value, be.data);  BSMUP_CLOSE }
-void BSBuilder::update(const bhbkey_t& key, const QString& value){ bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromstring(value, be.data);  BSMUP_CLOSE }
-void BSBuilder::update(const bhbkey_t& key, const QStringList& value){ bool upWdg=true;  BSMUP_OPEN_SD(SD_STRINGLIST)  BSMUP_CLOSE_SD(QStringList) }
-void BSBuilder::update(const bhbkey_t& key, const QByteArray& value){ bool upWdg=true;   BSMUP_OPEN_SD(SD_BYTEARRAY) BSMUP_CLOSE_SD(QByteArray) }
+void BSBuilder::update(const bhbkey_t& key, bool value, bool call_sigup){  bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_frombool(value, be.data);  BSMUP_CLOSE }
+void BSBuilder::update(const bhbkey_t& key, int value, bool call_sigup){   bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromint(value, be.data);  BSMUP_CLOSE     }
+void BSBuilder::update(const bhbkey_t& key, unsigned int value, bool call_sigup){ bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromuint(value, be.data);  BSMUP_CLOSE  }
+void BSBuilder::update(const bhbkey_t& key, short value, bool call_sigup){ bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromshort(value, be.data);  BSMUP_CLOSE }
+void BSBuilder::update(const bhbkey_t& key, unsigned short value, bool call_sigup){ bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromushort(value, be.data);  BSMUP_CLOSE }
+void BSBuilder::update(const bhbkey_t& key, float value, bool call_sigup){ bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromfloat(value, be.data);  BSMUP_CLOSE }
+void BSBuilder::update(const bhbkey_t& key, double value, bool call_sigup){ bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromdouble(value, be.data);  BSMUP_CLOSE }
+void BSBuilder::update(const bhbkey_t& key, const QString& value, bool call_sigup){ bool upWdg=true;  BSMUP_OPEN  be.dataops.fnp_fromstring(value, be.data);  BSMUP_CLOSE }
+void BSBuilder::update(const bhbkey_t& key, const QStringList& value, bool call_sigup){ bool upWdg=true;  BSMUP_OPEN_SD(SD_STRINGLIST)  BSMUP_CLOSE_SD(QStringList) }
+void BSBuilder::update(const bhbkey_t& key, const QByteArray& value, bool call_sigup){ bool upWdg=true;   BSMUP_OPEN_SD(SD_BYTEARRAY) BSMUP_CLOSE_SD(QByteArray) }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -3390,48 +3392,48 @@ vstpack_ifff_t  BSBuilderManualUpdater::watchVst_ifff() const {  BSMUP_FAST_SD(S
 vstpack_ffii_t  BSBuilderManualUpdater::watchVst_ffii() const {  BSMUP_FAST_SD(SD_VST, vstpack_ffii_t) }
 vstpack_ffff_t  BSBuilderManualUpdater::watchVst_ffff() const {  BSMUP_FAST_SD(SD_VST, vstpack_ffff_t) }
 
-void BSBuilderManualUpdater::update(bool value){  BSMUP_OPEN  be.dataops.fnp_frombool(value, be.data);  BSMUP_CLOSE }
-void BSBuilderManualUpdater::update(int value){   BSMUP_OPEN  be.dataops.fnp_fromint(value, be.data);  BSMUP_CLOSE     }
-void BSBuilderManualUpdater::update(unsigned int value){ BSMUP_OPEN  be.dataops.fnp_fromuint(value, be.data);  BSMUP_CLOSE  }
-void BSBuilderManualUpdater::update(short value){ BSMUP_OPEN  be.dataops.fnp_fromshort(value, be.data);  BSMUP_CLOSE }
-void BSBuilderManualUpdater::update(unsigned short value){ BSMUP_OPEN  be.dataops.fnp_fromushort(value, be.data);  BSMUP_CLOSE }
-void BSBuilderManualUpdater::update(float value){ BSMUP_OPEN  be.dataops.fnp_fromfloat(value, be.data);  BSMUP_CLOSE }
-void BSBuilderManualUpdater::update(double value){ BSMUP_OPEN  be.dataops.fnp_fromdouble(value, be.data);  BSMUP_CLOSE }
-void BSBuilderManualUpdater::update(const QString& value){ BSMUP_OPEN  be.dataops.fnp_fromstring(value, be.data);  BSMUP_CLOSE }
-void BSBuilderManualUpdater::update(const QStringList& value){  BSMUP_OPEN_SD(SD_STRINGLIST) BSMUP_CLOSE_SD(QStringList) }
-void BSBuilderManualUpdater::update(const QByteArray& value){  BSMUP_OPEN_SD(SD_BYTEARRAY) BSMUP_CLOSE_SD(QByteArray) }
-void BSBuilderManualUpdater::update(const vstpack_i_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_i_t) }
-void BSBuilderManualUpdater::update(const vstpack_f_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_f_t) }
-void BSBuilderManualUpdater::update(const vstpack_ii_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ii_t) }
-void BSBuilderManualUpdater::update(const vstpack_if_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_if_t) }
-void BSBuilderManualUpdater::update(const vstpack_fi_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_fi_t) }
-void BSBuilderManualUpdater::update(const vstpack_ff_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ff_t) }
-void BSBuilderManualUpdater::update(const vstpack_iii_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_iii_t) }
-void BSBuilderManualUpdater::update(const vstpack_iif_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_iif_t) }
-void BSBuilderManualUpdater::update(const vstpack_ifi_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ifi_t) }
-void BSBuilderManualUpdater::update(const vstpack_iff_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_iff_t) }
-void BSBuilderManualUpdater::update(const vstpack_fff_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_fff_t) }
-void BSBuilderManualUpdater::update(const vstpack_iiii_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_iiii_t) }
-void BSBuilderManualUpdater::update(const vstpack_iiif_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_iiif_t) }
-void BSBuilderManualUpdater::update(const vstpack_iiff_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_iiff_t) }
-void BSBuilderManualUpdater::update(const vstpack_ifff_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ifff_t) }
-void BSBuilderManualUpdater::update(const vstpack_ffii_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ffii_t) }
-void BSBuilderManualUpdater::update(const vstpack_ffff_t& value){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ffff_t) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_i_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_i_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_f_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_f_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_ii_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ii_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_if_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_if_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_fi_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_fi_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_ff_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ff_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_iii_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iii_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_iif_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iif_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_ifi_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ifi_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_iff_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iff_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_fff_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_fff_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_iiii_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iiii_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_iiif_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iiif_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_iiff_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iiff_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_ifff_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ifff_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_ffii_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ffii_t>) }
-void BSBuilderManualUpdater::update(const QVector<vstpack_ffff_t>& value){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ffff_t>) }
+void BSBuilderManualUpdater::update(bool value, bool call_sigup){  BSMUP_OPEN  be.dataops.fnp_frombool(value, be.data);  BSMUP_CLOSE }
+void BSBuilderManualUpdater::update(int value, bool call_sigup){   BSMUP_OPEN  be.dataops.fnp_fromint(value, be.data);  BSMUP_CLOSE     }
+void BSBuilderManualUpdater::update(unsigned int value, bool call_sigup){ BSMUP_OPEN  be.dataops.fnp_fromuint(value, be.data);  BSMUP_CLOSE  }
+void BSBuilderManualUpdater::update(short value, bool call_sigup){ BSMUP_OPEN  be.dataops.fnp_fromshort(value, be.data);  BSMUP_CLOSE }
+void BSBuilderManualUpdater::update(unsigned short value, bool call_sigup){ BSMUP_OPEN  be.dataops.fnp_fromushort(value, be.data);  BSMUP_CLOSE }
+void BSBuilderManualUpdater::update(float value, bool call_sigup){ BSMUP_OPEN  be.dataops.fnp_fromfloat(value, be.data);  BSMUP_CLOSE }
+void BSBuilderManualUpdater::update(double value, bool call_sigup){ BSMUP_OPEN  be.dataops.fnp_fromdouble(value, be.data);  BSMUP_CLOSE }
+void BSBuilderManualUpdater::update(const QString& value, bool call_sigup){ BSMUP_OPEN  be.dataops.fnp_fromstring(value, be.data);  BSMUP_CLOSE }
+void BSBuilderManualUpdater::update(const QStringList& value, bool call_sigup){  BSMUP_OPEN_SD(SD_STRINGLIST) BSMUP_CLOSE_SD(QStringList) }
+void BSBuilderManualUpdater::update(const QByteArray& value, bool call_sigup){  BSMUP_OPEN_SD(SD_BYTEARRAY) BSMUP_CLOSE_SD(QByteArray) }
+void BSBuilderManualUpdater::update(const vstpack_i_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_i_t) }
+void BSBuilderManualUpdater::update(const vstpack_f_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_f_t) }
+void BSBuilderManualUpdater::update(const vstpack_ii_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ii_t) }
+void BSBuilderManualUpdater::update(const vstpack_if_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_if_t) }
+void BSBuilderManualUpdater::update(const vstpack_fi_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_fi_t) }
+void BSBuilderManualUpdater::update(const vstpack_ff_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ff_t) }
+void BSBuilderManualUpdater::update(const vstpack_iii_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_iii_t) }
+void BSBuilderManualUpdater::update(const vstpack_iif_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_iif_t) }
+void BSBuilderManualUpdater::update(const vstpack_ifi_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ifi_t) }
+void BSBuilderManualUpdater::update(const vstpack_iff_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_iff_t) }
+void BSBuilderManualUpdater::update(const vstpack_fff_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_fff_t) }
+void BSBuilderManualUpdater::update(const vstpack_iiii_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_iiii_t) }
+void BSBuilderManualUpdater::update(const vstpack_iiif_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_iiif_t) }
+void BSBuilderManualUpdater::update(const vstpack_iiff_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_iiff_t) }
+void BSBuilderManualUpdater::update(const vstpack_ifff_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ifff_t) }
+void BSBuilderManualUpdater::update(const vstpack_ffii_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ffii_t) }
+void BSBuilderManualUpdater::update(const vstpack_ffff_t& value, bool call_sigup){  BSMUP_OPEN_SD(SD_VST) BSMUP_CLOSE_SD(vstpack_ffff_t) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_i_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_i_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_f_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_f_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_ii_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ii_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_if_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_if_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_fi_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_fi_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_ff_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ff_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_iii_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iii_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_iif_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iif_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_ifi_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ifi_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_iff_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iff_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_fff_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_fff_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_iiii_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iiii_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_iiif_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iiif_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_iiff_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_iiff_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_ifff_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ifff_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_ffii_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ffii_t>) }
+void BSBuilderManualUpdater::update(const QVector<vstpack_ffff_t>& value, bool call_sigup){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ffff_t>) }
 

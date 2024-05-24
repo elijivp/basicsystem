@@ -88,7 +88,7 @@ public:
         }
         
         m_pTcpSocket = m_pTcpServer->nextPendingConnection();
-        m_pTcpSocket->waitForConnected(1000);
+        m_pTcpSocket->waitForConnected(2000);
         m_pTcpSocket->setReadBufferSize(innersize);
 #ifdef SOCK_QT_LOWDELAY
         m_pTcpSocket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
@@ -383,7 +383,7 @@ public:
     return PDR_NORMAL;
   }
   
-  qint64 availableDataSize()
+  qint64 availableDataSize() // if you check availableDS without this flag and not in readyRead'slot, you can get 0 every time
   {
 #ifndef NDEBUG
     if (socketConnected() == false)
@@ -393,6 +393,21 @@ public:
     }
 #endif
 #ifdef SOCK_QT
+    return m_pTcpSocket->bytesAvailable();
+#elif defined SOCK_UNIX
+#endif
+  }
+  qint64 availableDataSizeOutsideSLOTS()
+  {
+#ifndef NDEBUG
+    if (socketConnected() == false)
+    {
+      L2G_("Reading failed. TCPSocket is not connected\n");
+      return (qint64)-1;
+    }
+#endif
+#ifdef SOCK_QT
+    m_pTcpSocket->waitForReadyRead(0);
     return m_pTcpSocket->bytesAvailable();
 #elif defined SOCK_UNIX
 #endif
