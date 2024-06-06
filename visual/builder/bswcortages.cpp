@@ -290,22 +290,22 @@ void QxCortages::slt_remove()
   emit globalChanged();
 }
 
-#define   ASSIGN_NEW_VALUE \
+#define   ASSIGN_NEW_VALUE(rfrom, rto) \
               { \
-                m_cortview[r].items[c]->blockSignals(true); \
+                m_cortview[rto].items[c]->blockSignals(true); \
                 if (m_cortage.is_int(c)) \
                 { \
-                  int v = cpy.int_at(r, c); \
-                  m_cortage.set(r, c, v); \
-                  ((QSpinBox*)m_cortview[r].items[c])->setValue(v); \
+                  int v = cpy.int_at(rfrom, c); \
+                  m_cortage.set(rto, c, v); \
+                  ((QSpinBox*)m_cortview[rto].items[c])->setValue(v); \
                 } \
                 else \
                 { \
-                  float v = cpy.float_at(r, c); \
-                  m_cortage.set(r, c, v); \
-                  ((QDoubleSpinBox*)m_cortview[r].items[c])->setValue(v); \
+                  float v = cpy.float_at(rfrom, c); \
+                  m_cortage.set(rto, c, v); \
+                  ((QDoubleSpinBox*)m_cortview[rto].items[c])->setValue(v); \
                 } \
-                m_cortview[r].items[c]->blockSignals(false); \
+                m_cortview[rto].items[c]->blockSignals(false); \
               }
 
 //qDebug()<<"Assign float "<<v<<((QDoubleSpinBox*)m_cortview[r].items[c])->minimum()<<((QDoubleSpinBox*)m_cortview[r].items[c])->maximum();
@@ -323,20 +323,54 @@ void QxCortages::setCortages(const BSCortages& cpy)
   {
     int c=0;
     for (int r=0; r<rcount; r++)
-      ASSIGN_NEW_VALUE;
+      ASSIGN_NEW_VALUE(r,r);
   }
   else
   {
     for (int r=0; r<rcount; r++)
       for (int c=0; c<m_cortage.columns(); c++)
-        ASSIGN_NEW_VALUE
+        ASSIGN_NEW_VALUE(r,r)
   }
+  emit globalChanged();
+}
+
+
+void QxCortages::addCortages(const BSCortages& cpy)
+{
+  int scount = m_cortage.count();
+  int rcount = construct(scount + cpy.count());
+  Q_ASSERT(rcount <= m_cortage.rows());
+  rcount -= scount;
+  
+  if (m_cortage.columns() == 1)
+  {
+    int c=0;
+    for (int r=0; r<rcount; r++)
+      ASSIGN_NEW_VALUE(r, scount+r);
+  }
+  else
+  {
+    for (int r=0; r<rcount; r++)
+      for (int c=0; c<m_cortage.columns(); c++)
+        ASSIGN_NEW_VALUE(r, scount+r);
+  }
+  emit globalChanged();
+}
+
+void QxCortages::clearCortages()
+{
+  construct(0);
   emit globalChanged();
 }
 
 const BSCortages&   QxCortages::cortages() const
 {
   return m_cortage;
+}
+
+bool QxCortages::emptyOrMinimal() const
+{
+  return m_cortage.count() == m_rowsmin;
 }
 
 

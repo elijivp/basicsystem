@@ -75,7 +75,10 @@ public:
   void    applyProperty(QxCortagesProperties qpv);
 public:
   void                setCortages(const BSCortages& s);
+  void                addCortages(const BSCortages& s);
+  void                clearCortages();
   const BSCortages&   cortages() const;
+  bool                emptyOrMinimal() const;
 protected slots:
   void    int_valueChanged(int);
   void    double_valueChanged(double);
@@ -105,7 +108,7 @@ signals:
 //    }
 //    presult->first  = bswxcast_sub<T1>(qsl[0]);
 //    presult->second = bswxcast_sub<T2>(qsl[1]);
-//  }
+  //  }
 };
 
 

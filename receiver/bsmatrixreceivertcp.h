@@ -4,6 +4,7 @@
 #include "bsmddreceiver.h"
 #include "xchg/bsxchgresult.h"
 #include "cmdhdl/bstcp.h"
+#include "stimtypes.h"
 
 template <typename SizeType>
 class BSMATRIXReceiverTCP: public BSMDDReceiver
@@ -75,9 +76,8 @@ protected:
       return innerError;
     SizeType*   starr = (SizeType*)data;
     *dsize = _DF_COUNT*sizeof(SizeType);
-    const int softypes[] = { 4, 4, 4, 4, 4, 4 };
-    if (starr[DF_TYPE] >= 0 && starr[DF_TYPE] < sizeof(softypes)/sizeof(softypes[0]))
-      *dsize += starr[DF_ROWS]*starr[DF_COLS]*softypes[starr[DF_TYPE]];
+    if (starr[DF_TYPE] >= 0 && starr[DF_TYPE] < sizeof(g_sttsize)/sizeof(g_sttsize[0]))
+      *dsize += starr[DF_ROWS]*starr[DF_COLS]*g_sttsize[starr[DF_TYPE]];
     if (*dsize > sizeLimit)
     {
       qDebug()<<"Size failure on port:"<<port<<"....."<<"Limit = "<<sizeLimit<<";  got = "<<*dsize;
