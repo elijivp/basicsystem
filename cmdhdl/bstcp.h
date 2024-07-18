@@ -70,14 +70,7 @@ public:
       bool bTimed = false;
       bool bConnected = m_pTcpServer->waitForNewConnection(mstolisten, &bTimed);
       result = PDR_SOCKERR_NEEDREINIT;
-      if (bConnected == false)
-      {
-        m_pTcpServer->close();
-        delete m_pTcpServer;
-        m_pTcpServer = NULL;
-        result = PDR_SOCKERR_NEEDREINIT;
-      }
-      else
+      if (bConnected)
       {
         L3G_("Connection accepted.\n");
         
@@ -88,17 +81,30 @@ public:
         }
         
         m_pTcpSocket = m_pTcpServer->nextPendingConnection();
-        m_pTcpSocket->waitForConnected(2000);
-        m_pTcpSocket->setReadBufferSize(innersize);
+        if (m_pTcpSocket == nullptr)
+          bConnected = false;
+        else
+        {
+          m_pTcpSocket->waitForConnected(2000);
+          m_pTcpSocket->setReadBufferSize(innersize);
 #ifdef SOCK_QT_LOWDELAY
-        m_pTcpSocket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
+          m_pTcpSocket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
 #endif
 #ifdef SOCK_QT_KEEPALIVE
-        m_pTcpSocket->setSocketOption(QAbstractSocket::KeepAliveOption, 1);
+          m_pTcpSocket->setSocketOption(QAbstractSocket::KeepAliveOption, 1);
 #endif
-        m_pTcpServer->close();
-        result = PDR_NORMAL;
+          m_pTcpServer->close();
+        }
       }
+      if (bConnected == false)
+      {
+        m_pTcpServer->close();
+        delete m_pTcpServer;
+        m_pTcpServer = NULL;
+        result = PDR_SOCKERR_NEEDREINIT;
+      }
+      else
+        result = PDR_NORMAL;
     }
 #elif defined SOCK_UNIX
     if (fdTcp != -1)
