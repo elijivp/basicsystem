@@ -2760,21 +2760,21 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QButtonGr
   if (uncheckable == false)
   {
 #if QT_VERSION >= 0x060000
-    QObject::connect(result, &QButtonGroup::idPressed, pbsb, &BSBuilder::slt_changedidx);
+    QObject::connect(result, &QButtonGroup::idClicked, pbsb, &BSBuilder::slt_changedidx);
 #elif QT_VERSION >= 0x050000
-    QObject::connect(result, static_cast<void (QButtonGroup::*)(int)>(&QButtonGroup::buttonPressed), pbsb, &BSBuilder::slt_changedidx);
+    QObject::connect(result, static_cast<void (QButtonGroup::*)(int)>(&QButtonGroup::buttonClicked), pbsb, &BSBuilder::slt_changedidx);
 #else
-    QObject::connect(result, SIGNAL(buttonPressed(int)), pbsb, SLOT(slt_changedidx(int)));
+    QObject::connect(result, SIGNAL(buttonClicked(int)), pbsb, SLOT(slt_changedidx(int)));
 #endif
   }
   else
   {
 #if QT_VERSION >= 0x060000
-    QObject::connect(result, &QButtonGroup::idPressed, pbsb, &BSBuilder::slt_changedidxucx);
+    QObject::connect(result, &QButtonGroup::idClicked, pbsb, &BSBuilder::slt_changedidxucx);
 #elif QT_VERSION >= 0x050000
-    QObject::connect(result, static_cast<void (QButtonGroup::*)(int)>(&QButtonGroup::buttonPressed), pbsb, &BSBuilder::slt_changedidxucx);
+    QObject::connect(result, static_cast<void (QButtonGroup::*)(int)>(&QButtonGroup::buttonClicked), pbsb, &BSBuilder::slt_changedidxucx);
 #else
-    QObject::connect(result, SIGNAL(buttonPressed(int)), pbsb, SLOT(slt_changedidxucx(int)));
+    QObject::connect(result, SIGNAL(buttonClicked(int)), pbsb, SLOT(slt_changedidxucx(int)));
 #endif
   }
 }
