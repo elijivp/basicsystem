@@ -868,20 +868,20 @@ public:
   template <class T>
   QComboBox* addComboBox(const bhbkey_t& key, int startsfrom, QComboBox* result, T value, T* pvalue, int flags, IBSFeedback* feedback);
   
-  QButtonGroup* addRadioGroup(const bhbkey_t& key, int startsfrom, int value, int* pvalue, int flags, IBSFeedback* feedback, int count, ...);
+  QBGset    addRadioGroup(const bhbkey_t& key, int startsfrom, int value, int* pvalue, int flags, IBSFeedback* feedback, int count, ...);
   
   template <class T>
-  QButtonGroup* addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T *pvalue, int flags, IBSFeedback* feedback);
+  QBGset    addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T *pvalue, int flags, IBSFeedback* feedback);
   template <class T>
-  QButtonGroup* addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* feedback);
+  QBGset    addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* feedback);
   template <class T>
-  QButtonGroup* addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result);
+  QBGset    addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbg);
   template <class T>
-  QButtonGroup* addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result);
+  QBGset    addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbg);
   template <class T>
-  QButtonGroup* addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result);
+  QBGset    addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbg);
   template <class T>
-  QButtonGroup* addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result);
+  QBGset    addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbg);
   
   
   template <typename T>
@@ -1641,63 +1641,63 @@ QComboBox* BSBuilder::addComboBox(const bhbkey_t& key, int startsfrom, QComboBox
 {   return pImpl->addComboBox(key, startsfrom, result, value, pvalue, flags, feedback); }
 
 
-//QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int value, int* pvalue, int flags, IBSFeedback* feedback, int count, ...)
+//QBGset   BSBuilder::addRadioGroup(const bhbkey_t& key, int value, int* pvalue, int flags, IBSFeedback* feedback, int count, ...)
 
-QButtonGroup *BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback)
+QBGset   BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback)
 {   return pImpl->addRadioGroup(key, startsfrom, names, value, pvalue, flags, feedback); }
-QButtonGroup *BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, int value, int *pvalue, int flags, IBSFeedback* feedback)
+QBGset   BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, int value, int *pvalue, int flags, IBSFeedback* feedback)
 {   return pImpl->addRadioGroup(key, startsfrom, names, value, pvalue, flags, feedback); }
-QButtonGroup *BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* feedback)
+QBGset   BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* feedback)
 {   return pImpl->addRadioGroup(key, startsfrom, names, value, pvalue, flags, feedback); }
-QButtonGroup *BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, short value, short *pvalue, int flags, IBSFeedback* feedback)
+QBGset   BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, short value, short *pvalue, int flags, IBSFeedback* feedback)
 {   return pImpl->addRadioGroup(key, startsfrom, names, value, pvalue, flags, feedback); }
 
 
-QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* feedback)
+QBGset   BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* feedback)
 {   return pImpl->addRadioGroup(key, startsfrom, itemscount, items, value, pvalue, flags, feedback); }  
-QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue, int flags, IBSFeedback* feedback)
+QBGset   BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue, int flags, IBSFeedback* feedback)
 {   return pImpl->addRadioGroup(key, startsfrom, itemscount, items, value, pvalue, flags, feedback); }  
-QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* feedback)
+QBGset   BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* feedback)
 {   return pImpl->addRadioGroup(key, startsfrom, itemscount, items, value, pvalue, flags, feedback); }  
-QButtonGroup* BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short* pvalue, int flags, IBSFeedback* feedback)
+QBGset   BSBuilder::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short* pvalue, int flags, IBSFeedback* feedback)
 {   return pImpl->addRadioGroup(key, startsfrom, itemscount, items, value, pvalue, flags, feedback); }  
 
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, flags, feedback, result); }
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, int value, int *pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, flags, feedback, result); }
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, flags, feedback, result); }
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, short value, short *pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, flags, feedback, result); }
+QBGset   BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, flags, feedback, qbgexisting); }
+QBGset   BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, int value, int *pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, flags, feedback, qbgexisting); }
+QBGset   BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, flags, feedback, qbgexisting); }
+QBGset   BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, short value, short *pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroup(key, startsfrom, names, value, pvalue, flags, feedback, qbgexisting); }
 
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, flags, feedback, result);  }
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, flags, feedback, result);  }
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, flags, feedback, result);  }
-QButtonGroup* BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short *pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, flags, feedback, result);  }
+QBGset   BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, flags, feedback, qbgexisting);  }
+QBGset   BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], int value, int* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, flags, feedback, qbgexisting);  }
+QBGset   BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, flags, feedback, qbgexisting);  }
+QBGset   BSBuilder::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], short value, short *pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroup(key, startsfrom, itemscount, items, value, pvalue, flags, feedback, qbgexisting);  }
 
 
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, names, value, pvalue, flags, feedback, result); }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, int value, int *pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, names, value, pvalue, flags, feedback, result); }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, names, value, pvalue, flags, feedback, result); }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, short value, short *pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, names, value, pvalue, flags, feedback, result); }
+QBGset   BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, names, value, pvalue, flags, feedback, qbgexisting); }
+QBGset   BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, int value, int *pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, names, value, pvalue, flags, feedback, qbgexisting); }
+QBGset   BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, unsigned short value, unsigned short *pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, names, value, pvalue, flags, feedback, qbgexisting); }
+QBGset   BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, short value, short *pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, names, value, pvalue, flags, feedback, qbgexisting); }
 
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, feedback, result);  }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], int value, int* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, feedback, result);  }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, feedback, result);  }
-QButtonGroup* BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], short value, short* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
-{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, feedback, result);  }
+QBGset   BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], unsigned int value, unsigned int* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, feedback, qbgexisting);  }
+QBGset   BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], int value, int* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, feedback, qbgexisting);  }
+QBGset   BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, feedback, qbgexisting);  }
+QBGset   BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], short value, short* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
+{   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, feedback, qbgexisting);  }
 
 
 QTabBar*  BSBuilder::addTabBar(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback, QTabBar *result, bool applysets)
@@ -3205,9 +3205,9 @@ QComboBox* BSBuilderPrivate::addComboBox(const bhbkey_t& key, int startsfrom, QC
   return result;
 }
 
-QButtonGroup* BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfrom, int value, int* pvalue, int flags, IBSFeedback* feedback, int count, ...)
+QBGset   BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfrom, int value, int* pvalue, int flags, IBSFeedback* feedback, int count, ...)
 {
-  QButtonGroup* result = new QButtonGroup();
+  QBGset result = { new QButtonGroup(), 0, {} };
   {
     va_list vl;
     va_start( vl, count );
@@ -3215,122 +3215,125 @@ QButtonGroup* BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfro
     {
       QAbstractButton* qab = reinterpret_cast<QAbstractButton*>(va_arg(vl, void*));
       Q_ASSERT(qab != nullptr);
-      result->addButton(qab, i);
+      result.group->addButton(qab, i);
+      result.btn[result.count++] = qab;
     }
     va_end(vl);
   }
   
   hash_iterator_t pelem = connectHash(key, value, startsfrom, startsfrom + count - 1, flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, feedback);
-  connectWidget(pelem, flags, result, 0, false, 0);
+  connectWidget(pelem, flags, result.group, 0, false, 0);
   return result;
 }
 
 template <class T>
-QButtonGroup *BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T *pvalue, int flags, IBSFeedback* feedback)
+QBGset  BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T *pvalue, int flags, IBSFeedback* feedback)
 {
-  QButtonGroup* result = new QButtonGroup();
+  QBGset result = { new QButtonGroup(), 0, {} };
   int count = names.count();
   for (int i=0; i<count; i++)
   {
     QAbstractButton* qab = new QRadioButton(names[i]);
-    result->addButton(qab, i);
+    result.group->addButton(qab, i);
+    result.btn[result.count++] = qab;
   }
   
   hash_iterator_t pelem = connectHash(key, value, (T)startsfrom, (T)(startsfrom + names.count() - 1), flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, feedback);
-  connectWidget(pelem, flags, result, startsfrom, false, 0);
+  connectWidget(pelem, flags, result.group, startsfrom, false, 0);
   return result;
 }
 
 template <class T>
-QButtonGroup* BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* feedback)
+QBGset  BSBuilderPrivate::addRadioGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* feedback)
 {
-  QButtonGroup* result = new QButtonGroup();
+  QBGset result = { new QButtonGroup(), 0, {} };
   for (int i=0; i<int(itemscount); i++)
   {
     QAbstractButton* qab = new QRadioButton(items[i]);
     if (qab == nullptr)
       continue;
-    result->addButton(qab, i);
+    result.group->addButton(qab, i);
+    result.btn[result.count++] = qab;
   }
   
   hash_iterator_t pelem = connectHash(key, value, (T)startsfrom, (T)(startsfrom + itemscount - 1), flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, feedback);
-  connectWidget(pelem, flags, result, startsfrom, false, 0);
+  connectWidget(pelem, flags, result.group, startsfrom, false, 0);
   return result;
 }
 
 template <class T>
-QButtonGroup* BSBuilderPrivate::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
+QBGset   BSBuilderPrivate::addButtonGroup(const bhbkey_t& key, int startsfrom, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbg)
 {
-  if (result == NULL)
-    result = new QButtonGroup();
+  QBGset result = { qbg == NULL ? new QButtonGroup() : qbg, 0, {} };
   int idxctr=0;
   for (QStringList::const_iterator iter = names.begin(); iter != names.end(); ++iter)
   {
     QPushButton* pb = new QPushButton(*iter);
     pb->setCheckable(true);
-    result->addButton(pb, idxctr++);
+    result.group->addButton(pb, idxctr++);
+    result.btn[result.count++] = pb;
   }
   
   hash_iterator_t pelem = connectHash(key, value, (T)startsfrom, (T)(startsfrom + names.count() - 1), flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, feedback);
-  connectWidget(pelem, flags, result, startsfrom, false, 0);
+  connectWidget(pelem, flags, result.group, startsfrom, false, 0);
   return result;
 }
 
 template <class T>
-QButtonGroup* BSBuilderPrivate::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
+QBGset   BSBuilderPrivate::addButtonGroup(const bhbkey_t& key, int startsfrom, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbg)
 {
-  if (result == NULL)
-    result = new QButtonGroup();
+  QBGset result = { qbg == NULL ? new QButtonGroup() : qbg, 0, {} };
   for (unsigned int i=0; i<itemscount; i++)
   {
     QPushButton* pb = new QPushButton(items[i]);
     pb->setCheckable(true);
-    result->addButton(pb, i);
+    result.group->addButton(pb, i);
+    result.btn[result.count++] = pb;
   }
   hash_iterator_t pelem = connectHash(key, value, (T)startsfrom, (T)(startsfrom + itemscount - 1), flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, feedback);
-  connectWidget(pelem, flags, result, startsfrom, false, 0);
+  connectWidget(pelem, flags, result.group, startsfrom, false, 0);
   return result;
 }
 
 /////
 
 template <class T>
-QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
+QBGset   BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, const QStringList &names, T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbg)
 {
-  if (result == NULL)
-    result = new QButtonGroup();
-  result->setExclusive(false);
+  QBGset result = { qbg == NULL ? new QButtonGroup() : qbg, 0, {} };
+  result.group->setExclusive(false);
   int idxctr=0;
   for (QStringList::const_iterator iter = names.begin(); iter != names.end(); ++iter)
   {
     QPushButton* pb = new QPushButton(*iter);
     pb->setCheckable(true);
-    result->addButton(pb, idxctr++);
+    result.group->addButton(pb, idxctr++);
+    result.btn[result.count++] = pb;
   }
   
   hash_iterator_t pelem = connectHash(key, value, (T)startsfrom, (T)(startsfrom + names.count() - 1), (T)offstate, flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, feedback);
 //  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
 //    if ((int)value != offstate)
 //      result->button((int)*pdata - startsfrom)->setChecked(true);
-  connectWidget(pelem, flags, result, startsfrom, true, offstate);
+  connectWidget(pelem, flags, result.group, startsfrom, true, offstate);
   return result;
 }
 
 template <class T>
-QButtonGroup* BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup *result)
+QBGset   BSBuilderPrivate::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbg)
 {
-  if (result == NULL)
-    result = new QButtonGroup();
-  result->setExclusive(false);
+  QBGset result = { qbg == NULL ? new QButtonGroup() : qbg, 0, {} };
+  result.group->setExclusive(false);
   for (unsigned int i=0; i<itemscount; i++)
   {
     QPushButton* pb = new QPushButton(items[i]);
     pb->setCheckable(true);
-    result->addButton(pb, i);
+    result.group->addButton(pb, i);
+    result.btn[result.count++] = pb;
   }
   
   hash_iterator_t pelem = connectHash(key, value, (T)startsfrom, (T)(startsfrom + itemscount - 1), (T)offstate, flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, feedback);
-  connectWidget(pelem, flags, result, startsfrom, true, offstate);
+  connectWidget(pelem, flags, result.group, startsfrom, true, offstate);
   return result;
 }
 

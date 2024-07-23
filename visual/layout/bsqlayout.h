@@ -497,6 +497,23 @@ struct  TauSetup
 
 
 
+#define BGSET_ADD(bgset, tauid) \
+  for (int i=0; i<bgset.count; i++) \
+  { \
+    TAU_PROPERTY(bgset.btn[i], tauid) \
+    BSADD(bgset.btn[i]) \
+  }
+
+#define BGSET_ADD_SPACED(bgset, tauid, spacing) \
+  for (int i=0; i<bgset.count; i++) \
+  { \
+    TAU_PROPERTY(bgset.btn[i], tauid) \
+    BSADD(bgset.btn[i]) \
+    BS_SPACING(spacing) \
+  }
+
+
+
 
 
 #ifndef TAU_CAST_TEXT
