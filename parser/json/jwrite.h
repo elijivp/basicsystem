@@ -125,7 +125,7 @@ struct jWriteControl{
 
 // Returns '\0'-termianted string describing the error (as returned by jwClose())
 //
-char *jwErrorToString( int err );
+const char* jwErrorToString( int err );
 
 
 #ifdef JW_GLOBAL_CONTROL_STRUCT		/* USING GLOBAL g_jWriteControl */

@@ -266,7 +266,7 @@ void jwArr_array( JWC_DECL0 )
 // jwErrorToString
 // - returns string describing error code
 //
-char *jwErrorToString( int err )
+const char* jwErrorToString( int err )
 {
 	switch( err )
 	{
