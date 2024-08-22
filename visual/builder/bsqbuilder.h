@@ -352,24 +352,24 @@ public:
   QxCortages*        addCortagesP(const bhbkey_t& key, int mincount, int maxcount, float min0, float max0, float def0, float min1, float max1, float def1, float min2, float max2, float def2, const QVector<vstpack_fff_t>& value, QVector<vstpack_fff_t>*  pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* feedback=nullptr, QxCortages* ptr=NULL)
   { return addCortages(key, mincount, maxcount, min0, max0, def0, min1, max1, def1, min2, max2, def2, value, pvalue, flags, feedback, ptr, P1, S1, P2, S2, P3, S3); }
 public:
-  bool              watch(const bhbkey_t& key, bool value) const;
-  int               watch(const bhbkey_t& key, int value) const;
-  unsigned int      watch(const bhbkey_t& key, unsigned int value) const;
-  short             watch(const bhbkey_t& key, short value) const;
-  unsigned short    watch(const bhbkey_t& key, unsigned short value) const;
-  float             watch(const bhbkey_t& key, float value) const;
-  double            watch(const bhbkey_t& key, double value) const;
-  QString           watch(const bhbkey_t& key, const QString& value) const;
+  bool              watch(const bhbkey_t& key, bool value, bool allownativecast=false) const;
+  int               watch(const bhbkey_t& key, int value, bool allownativecast=false) const;
+  unsigned int      watch(const bhbkey_t& key, unsigned int value, bool allownativecast=false) const;
+  short             watch(const bhbkey_t& key, short value, bool allownativecast=false) const;
+  unsigned short    watch(const bhbkey_t& key, unsigned short value, bool allownativecast=false) const;
+  float             watch(const bhbkey_t& key, float value, bool allownativecast=false) const;
+  double            watch(const bhbkey_t& key, double value, bool allownativecast=false) const;
+  QString           watch(const bhbkey_t& key, const QString& value, bool allownativecast=false) const;
   QStringList       watch(const bhbkey_t& key, const QStringList& value) const;
   QByteArray        watch(const bhbkey_t& key, const QByteArray& value) const;
-  bool              watchBool(const bhbkey_t& key, bool value=false) const;
-  int               watchInt(const bhbkey_t& key, int value=0) const;
-  unsigned int      watchUInt(const bhbkey_t& key, unsigned int value=0) const;
-  short             watchShort(const bhbkey_t& key, short value=0) const;
-  unsigned short    watchUShort(const bhbkey_t& key, unsigned short value=0) const;
-  float             watchFloat(const bhbkey_t& key, float value=0) const;
-  double            watchDouble(const bhbkey_t& key, double value=0) const;
-  QString           watchString(const bhbkey_t& key, const QString& value=QString()) const;
+  bool              watchBool(const bhbkey_t& key, bool value=false, bool allownativecast=false) const;
+  int               watchInt(const bhbkey_t& key, int value=0, bool allownativecast=false) const;
+  unsigned int      watchUInt(const bhbkey_t& key, unsigned int value=0, bool allownativecast=false) const;
+  short             watchShort(const bhbkey_t& key, short value=0, bool allownativecast=false) const;
+  unsigned short    watchUShort(const bhbkey_t& key, unsigned short value=0, bool allownativecast=false) const;
+  float             watchFloat(const bhbkey_t& key, float value=0, bool allownativecast=false) const;
+  double            watchDouble(const bhbkey_t& key, double value=0, bool allownativecast=false) const;
+  QString           watchString(const bhbkey_t& key, const QString& value=QString(), bool allownativecast=false) const;
   QStringList       watchStrings(const bhbkey_t& key, const QStringList& value=QStringList()) const;
   QByteArray        watchBytes(const bhbkey_t& key, const QByteArray& value=QByteArray()) const;
   

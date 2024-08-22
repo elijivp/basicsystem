@@ -1979,21 +1979,34 @@ QxCortages* BSBuilder::addCortages(const bhbkey_t& key, int mincount, int maxcou
 
 //////////////////////////////////////////////////////////////
 
-#define BSMWATCH_ELEMENTARY(func) \
+#define BSMWATCH_ELEMENTARY(func, func2) \
                                           if (pImpl->srswHash.contains(key) == false) \
                                             return value; \
                                           bhbelem_t& be = pImpl->srswHash[key]; \
                                           if (be.dataops.func) return be.dataops.func(be.data); \
+                                          if (allownativecast && be.data_prer.isEmpty() == false)   return be.data_prer.func2(); \
                                           return value;
 
-bool BSBuilder::watch(const bhbkey_t& key, bool value) const{ BSMWATCH_ELEMENTARY(fnp_tobool) }
-int BSBuilder::watch(const bhbkey_t& key, int value) const{ BSMWATCH_ELEMENTARY(fnp_toint) }
-unsigned int BSBuilder::watch(const bhbkey_t& key, unsigned int value) const{ BSMWATCH_ELEMENTARY(fnp_touint) }
-short BSBuilder::watch(const bhbkey_t& key, short value) const{ BSMWATCH_ELEMENTARY(fnp_toshort) }
-unsigned short BSBuilder::watch(const bhbkey_t& key, unsigned short value) const{ BSMWATCH_ELEMENTARY(fnp_toushort) }
-float BSBuilder::watch(const bhbkey_t& key, float value) const{ BSMWATCH_ELEMENTARY(fnp_tofloat) }
-double BSBuilder::watch(const bhbkey_t& key, double value) const{ BSMWATCH_ELEMENTARY(fnp_todouble) }
-QString BSBuilder::watch(const bhbkey_t& key, const QString& value) const
+bool BSBuilder::watch(const bhbkey_t& key, bool value, bool allownativecast) const 
+{ 
+  if (pImpl->srswHash.contains(key) == false)
+    return value;
+  bhbelem_t& be = pImpl->srswHash[key];
+  if (be.dataops.fnp_tobool) return be.dataops.fnp_tobool(be.data);
+  if (allownativecast && be.data_prer.isEmpty() == false)
+  {
+    if (be.data_prer == "true")   return true;
+    if (be.data_prer == "false")   return false;
+  }
+  return value;
+}
+int BSBuilder::watch(const bhbkey_t& key, int value, bool allownativecast) const{ BSMWATCH_ELEMENTARY(fnp_toint, toInt) }
+unsigned int BSBuilder::watch(const bhbkey_t& key, unsigned int value, bool allownativecast) const{ BSMWATCH_ELEMENTARY(fnp_touint, toUInt) }
+short BSBuilder::watch(const bhbkey_t& key, short value, bool allownativecast) const{ BSMWATCH_ELEMENTARY(fnp_toshort, toShort) }
+unsigned short BSBuilder::watch(const bhbkey_t& key, unsigned short value, bool allownativecast) const{ BSMWATCH_ELEMENTARY(fnp_toushort, toUShort) }
+float BSBuilder::watch(const bhbkey_t& key, float value, bool allownativecast) const{ BSMWATCH_ELEMENTARY(fnp_tofloat, toFloat) }
+double BSBuilder::watch(const bhbkey_t& key, double value, bool allownativecast) const{ BSMWATCH_ELEMENTARY(fnp_todouble, toDouble) }
+QString BSBuilder::watch(const bhbkey_t& key, const QString& value, bool allownativecast) const
 {
   if (pImpl->srswHash.contains(key) == false)
     return value;
@@ -2004,6 +2017,8 @@ QString BSBuilder::watch(const bhbkey_t& key, const QString& value) const
     be.dataops.fnp_tostring(be.data, &result);
     return result;
   }
+  if (allownativecast)
+    return be.data_prer;
   return value;
 }
 QStringList BSBuilder::watch(const bhbkey_t& key, const QStringList& value) const
@@ -2025,14 +2040,14 @@ QByteArray BSBuilder::watch(const bhbkey_t& key, const QByteArray& value) const
   return value;
 }
 
-bool              BSBuilder::watchBool(const bhbkey_t& key, bool value) const { return watch(key, value); }
-int               BSBuilder::watchInt(const bhbkey_t& key, int value) const { return watch(key, value); }
-unsigned int      BSBuilder::watchUInt(const bhbkey_t& key, unsigned int value) const { return watch(key, value); }
-short             BSBuilder::watchShort(const bhbkey_t& key, short value) const { return watch(key, value); }
-unsigned short    BSBuilder::watchUShort(const bhbkey_t& key, unsigned short value) const { return watch(key, value); }
-float             BSBuilder::watchFloat(const bhbkey_t& key, float value) const { return watch(key, value); }
-double            BSBuilder::watchDouble(const bhbkey_t& key, double value) const { return watch(key, value); }
-QString           BSBuilder::watchString(const bhbkey_t& key, const QString& value) const { return watch(key, value); }
+bool              BSBuilder::watchBool(const bhbkey_t& key, bool value, bool allownativecast) const { return watch(key, value, allownativecast); }
+int               BSBuilder::watchInt(const bhbkey_t& key, int value, bool allownativecast) const { return watch(key, value, allownativecast); }
+unsigned int      BSBuilder::watchUInt(const bhbkey_t& key, unsigned int value, bool allownativecast) const { return watch(key, value, allownativecast); }
+short             BSBuilder::watchShort(const bhbkey_t& key, short value, bool allownativecast) const { return watch(key, value, allownativecast); }
+unsigned short    BSBuilder::watchUShort(const bhbkey_t& key, unsigned short value, bool allownativecast) const { return watch(key, value, allownativecast); }
+float             BSBuilder::watchFloat(const bhbkey_t& key, float value, bool allownativecast) const { return watch(key, value, allownativecast); }
+double            BSBuilder::watchDouble(const bhbkey_t& key, double value, bool allownativecast) const { return watch(key, value, allownativecast); }
+QString           BSBuilder::watchString(const bhbkey_t& key, const QString& value, bool allownativecast) const { return watch(key, value, allownativecast); }
 QStringList       BSBuilder::watchStrings(const bhbkey_t& key, const QStringList& value) const { return watch(key, value); }
 QByteArray        BSBuilder::watchBytes(const bhbkey_t& key, const QByteArray& value) const { return watch(key, value); }
 
