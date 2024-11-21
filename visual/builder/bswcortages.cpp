@@ -281,12 +281,12 @@ void QxCortages::slt_remove()
     
   QWidget* rmbtn = (QWidget*)sender();
   int row = m_lay->indexOf((QWidget*)rmbtn->parent());
-  Q_ASSERT(row != -1);
-  
+  if (row == -1)    // situation of double-click
+    return;
+  m_lay->takeAt(row)->widget()->deleteLater();
   m_cortage.remove(row);
   m_cortview.remove(row);
   Q_ASSERT(m_cortage.count() == m_cortview.count());
-  m_lay->takeAt(row)->widget()->deleteLater();
   emit globalChanged();
 }
 

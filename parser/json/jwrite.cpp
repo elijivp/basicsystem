@@ -65,8 +65,9 @@ void jwPush( JWC_DECL enum jwNodeType nodeType );
 // - isPretty=JW_PRETTY adds \n and spaces to prettify output (else JW_COMPACT)
 //
 void jwOpen( JWC_DECL char *buffer, unsigned int buflen, 
-				   enum jwNodeType rootType, int isPretty )
+				   enum jwNodeType rootType, int isPretty, int adIndent )
 {
+  int i;
 	memset( buffer, 0, buflen );	// zap the whole destination buffer
 	JWC(buffer)= buffer;
 	JWC(buflen)= buflen;
@@ -74,11 +75,29 @@ void jwOpen( JWC_DECL char *buffer, unsigned int buflen,
 	JWC(nodeStack)[0].nodeType= rootType;
 	JWC(nodeStack)[0].elementNo= 0;
 	JWC(stackpos)=0;
+  JWC(adIndent)=adIndent;
 	JWC(error)= JWRITE_OK;
 	JWC(callNo)= 1;
 	JWC(isPretty)= isPretty;
   if (rootType != JW_ROOT_NONE)
+  {
+    for( i=0; i<JWC(adIndent); i++ )
+			jwPutraw( JWC_PARAM "    " );
     jwPutch( JWC_PARAM (rootType==JW_OBJECT) ? '{' : '[' );
+  }
+}
+
+//------------------------------------------
+// jwAdIndent
+// - set up additional indent
+//
+void jwAdIndent( JWC_DECL int adIndent)
+{
+  JWC(adIndent)=adIndent;
+}
+int jwAdIndent( JWC_DECL0 )
+{
+  return JWC(adIndent);
 }
 
 //------------------------------------------
@@ -88,6 +107,7 @@ void jwOpen( JWC_DECL char *buffer, unsigned int buflen,
 //
 int jwClose( JWC_DECL int* len)
 {
+  int i;
 	if( JWC(error) == JWRITE_OK )
 	{
 		if( JWC(stackpos) == 0 )
@@ -96,7 +116,11 @@ int jwClose( JWC_DECL int* len)
 			if( JWC(isPretty) )
 				jwPutch( JWC_PARAM '\n' );
       if (node != JW_ROOT_NONE)
+      {
+        for( i=0; i<JWC(adIndent); i++ )
+          jwPutraw( JWC_PARAM "    " );
         jwPutch( JWC_PARAM (node == JW_OBJECT) ? '}' : ']');
+      }
 		}else{
 			JWC(error)= JWRITE_NEST_ERROR;	// nesting error, not all objects closed when jwClose() called
 		}
@@ -111,6 +135,7 @@ int jwClose( JWC_DECL int* len)
 //
 int jwEnd( JWC_DECL0 )
 {
+  int i;
 	if( JWC(error) == JWRITE_OK )
 	{
 		enum jwNodeType node;
@@ -119,7 +144,11 @@ int jwEnd( JWC_DECL0 )
 		if( lastElemNo > 0 )
 			jwPretty( JWC_PARAM0 );
     if (node != JW_ROOT_NONE)
+    {
+//      for( i=0; i<JWC(adIndent); i++ )
+//        jwPutraw( JWC_PARAM "    " );
       jwPutch( JWC_PARAM (node == JW_OBJECT) ? '}' : ']');
+    }
 	}
 	return JWC(error);
 }
@@ -290,7 +319,7 @@ void jwPretty( JWC_DECL0 )
 	if( JWC(isPretty) )
 	{
 		jwPutch( JWC_PARAM '\n' );
-		for( i=0; i<JWC(stackpos)+1; i++ )
+		for( i=0; i<JWC(stackpos)+1 + JWC(adIndent); i++ )
 			jwPutraw( JWC_PARAM "    " );
 	}
 }
