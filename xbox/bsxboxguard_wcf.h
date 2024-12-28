@@ -32,11 +32,11 @@ public:
 
 #define   GUARDF_M_IN_LOCK        guardfullwakecore_t<POW>::mtx.lock();
 #define   GUARDF_S_IN_LOCK        master->mtx.lock();
-#define   GUARDF_M_IN_UNLOCK      guardfullwakecore_t<POW>::semlent_i2oFlags[guardfullwakecore_t<POW>::semmaster % guardfullwakecore_t<POW>::SDVM] = i2oFlags; \
+#define   GUARDF_M_IN_UNLOCK      guardfullwakecore_t<POW>::semlent_i2oFlags[guardfullwakecore_t<POW>::semmaster % guardfullwakecore_t<POW>::SDVM] = i2omsg; \
                                   guardfullwakecore_t<POW>::semmaster++; \
                                   guardfullwakecore_t<POW>::wc.wakeAll(); \
                                   guardfullwakecore_t<POW>::mtx.unlock();
-#define   GUARDF_S_IN_UNLOCK      master->semlent_i2oFlags[master->semmaster % master->SDVM] = i2oFlags; \
+#define   GUARDF_S_IN_UNLOCK      master->semlent_i2oFlags[master->semmaster % master->SDVM] = i2omsg; \
                                   master->semmaster++; \
                                   master->wc.wakeAll(); \
                                   master->mtx.unlock();
@@ -70,7 +70,7 @@ class GuardFullWake_ULUL_Master: public guardfullwakecore_t<POW>
 {
 public:
   void  lockIn(){}
-  void  unlockIn(int i2oFlags){ GUARDF_M_IN_LOCK GUARDF_M_IN_UNLOCK }
+  void  unlockIn(int i2omsg){ GUARDF_M_IN_LOCK GUARDF_M_IN_UNLOCK }
   int   lockOut(){  GUARDF_M_OUT_LOCK  GUARDF_M_OUT_UNLOCK  GUARDF_OUT_RETURN }
   void  unlockOut(){}  
 };
@@ -82,7 +82,7 @@ class GuardFullWake_ULUL_Slave
 public:
   GuardFullWake_ULUL_Slave(guardfullwakecore_t<POW>* pmstr): GUARDF_S_CONSTRUCTOR
   void  lockIn(){}
-  void  unlockIn(int i2oFlags){ GUARDF_S_IN_LOCK GUARDF_S_IN_UNLOCK  }
+  void  unlockIn(int i2omsg){ GUARDF_S_IN_LOCK GUARDF_S_IN_UNLOCK  }
   int   lockOut(){  GUARDF_S_OUT_LOCK  GUARDF_S_OUT_UNLOCK GUARDF_OUT_RETURN   }
   void  unlockOut(){}
 };
@@ -99,7 +99,7 @@ class GuardFullWake_ULL_Master: public guardfullwakecore_t<POW>
 {
 public:
   void  lockIn(){}
-  void  unlockIn(int i2oFlags){ GUARDF_M_IN_LOCK GUARDF_M_IN_UNLOCK }
+  void  unlockIn(int i2omsg){ GUARDF_M_IN_LOCK GUARDF_M_IN_UNLOCK }
   int   lockOut(){  GUARDF_M_OUT_LOCK  GUARDF_OUT_RETURN }
   void  unlockOut(){  GUARDF_M_OUT_UNLOCK  }  
 };
@@ -111,7 +111,7 @@ class GuardFullWake_ULL_Slave
 public:
   GuardFullWake_ULL_Slave(guardfullwakecore_t<POW>* pmstr): GUARDF_S_CONSTRUCTOR
   void  lockIn(){}
-  void  unlockIn(int i2oFlags){ GUARDF_S_IN_LOCK GUARDF_S_IN_UNLOCK  }
+  void  unlockIn(int i2omsg){ GUARDF_S_IN_LOCK GUARDF_S_IN_UNLOCK  }
   int   lockOut(){  GUARDF_S_OUT_LOCK GUARDF_OUT_RETURN   }
   void  unlockOut(){  GUARDF_S_OUT_UNLOCK  }
 };
@@ -128,7 +128,7 @@ class GuardFullWake_LUL_Master: public guardfullwakecore_t<POW>
 {
 public:
   void  lockIn(){ GUARDF_M_IN_LOCK }
-  void  unlockIn(int i2oFlags){ GUARDF_M_IN_UNLOCK }
+  void  unlockIn(int i2omsg){ GUARDF_M_IN_UNLOCK }
   int   lockOut(){  GUARDF_M_OUT_LOCK GUARDF_M_OUT_UNLOCK GUARDF_OUT_RETURN }
   void  unlockOut(){}  
 };
@@ -140,7 +140,7 @@ class GuardFullWake_LUL_Slave
 public:
   GuardFullWake_LUL_Slave(guardfullwakecore_t<POW>* pmstr): GUARDF_S_CONSTRUCTOR
   void  lockIn(){ GUARDF_S_IN_LOCK }
-  void  unlockIn(int i2oFlags){ GUARDF_S_IN_UNLOCK  }
+  void  unlockIn(int i2omsg){ GUARDF_S_IN_UNLOCK  }
   int   lockOut(){  GUARDF_S_OUT_LOCK GUARDF_S_OUT_UNLOCK GUARDF_OUT_RETURN   }
   void  unlockOut(){}
 };
@@ -158,7 +158,7 @@ class GuardFullWake_LL_Master: public guardfullwakecore_t<POW>
 {
 public:
   void  lockIn(){ GUARDF_M_IN_LOCK }
-  void  unlockIn(int i2oFlags){ GUARDF_M_IN_UNLOCK }
+  void  unlockIn(int i2omsg){ GUARDF_M_IN_UNLOCK }
   int   lockOut(){  GUARDF_M_OUT_LOCK  GUARDF_OUT_RETURN }
   void  unlockOut(){  GUARDF_M_OUT_UNLOCK  }  
 };
@@ -170,7 +170,7 @@ class GuardFullWake_LL_Slave
 public:
   GuardFullWake_LL_Slave(guardfullwakecore_t<POW>* pmstr): GUARDF_S_CONSTRUCTOR
   void  lockIn(){ GUARDF_S_IN_LOCK }
-  void  unlockIn(int i2oFlags){ GUARDF_S_IN_UNLOCK  }
+  void  unlockIn(int i2omsg){ GUARDF_S_IN_UNLOCK  }
   int   lockOut(){  GUARDF_S_OUT_LOCK GUARDF_OUT_RETURN   }
   void  unlockOut(){  GUARDF_S_OUT_UNLOCK  }
 };

@@ -14,10 +14,10 @@ class guardincwakecore_t
 public:
   QMutex          mtx;
   QWaitCondition  wc;
-  int             i2oFlags;
+  int             i2omsg;
   unsigned int    increasers[1 + N];
   int             lastid;
-  guardincwakecore_t(): i2oFlags(0), lastid(1)
+  guardincwakecore_t(): i2omsg(0), lastid(1)
   { for (int i=0; i<1 + N; i++) increasers[i] = 0;  }
 public:
   enum 
@@ -37,12 +37,12 @@ public:
 
 #define   GUARDINC_M_IN_LOCK      guardincwakecore_t<N>::mtx.lock();
 #define   GUARDINC_S_IN_LOCK      master->mtx.lock();
-#define   GUARDINC_M_IN_UNLOCK    this->i2oFlags = i2oFlags; \
+#define   GUARDINC_M_IN_UNLOCK    this->i2omsg = i2omsg; \
                                   for (int i=0; i<guardincwakecore_t<N>::TOTAL; i++) \
                                     guardincwakecore_t<N>::increasers[i]++; \
                                   guardincwakecore_t<N>::wc.wakeAll(); \
                                   guardincwakecore_t<N>::mtx.unlock();
-#define   GUARDINC_S_IN_UNLOCK    master->i2oFlags = i2oFlags; \
+#define   GUARDINC_S_IN_UNLOCK    master->i2omsg = i2omsg; \
                                   master->increasers[midx]++; \
                                   master->wc.wakeAll(); \
                                   master->mtx.unlock(); \
@@ -51,13 +51,13 @@ public:
                                   while (guardincwakecore_t<N>::increasers[0] == 0) \
                                     guardincwakecore_t<N>::wc.wait(&(guardincwakecore_t<N>::mtx)); \
                                   guardincwakecore_t<N>::increasers[0] -= 1; \
-                                  int rslt = guardincwakecore_t<N>::i2oFlags;
+                                  int rslt = guardincwakecore_t<N>::i2omsg;
 
 #define   GUARDINC_S_OUT_LOCK     master->mtx.lock(); \
                                   while (master->increasers[midx] == 0) \
                                     master->wc.wait(&master->mtx); \
                                   master->increasers[midx] -= 1; \
-                                  int rslt = master->i2oFlags;
+                                  int rslt = master->i2omsg;
     
 #define   GUARDINC_M_OUT_UNLOCK   guardincwakecore_t<N>::mtx.unlock();
 #define   GUARDINC_S_OUT_UNLOCK   master->mtx.unlock();
@@ -76,7 +76,7 @@ class GuardIncWake_ULUL_Master: public guardincwakecore_t<N>
 {
 public:
   void  lockIn(){}
-  void  unlockIn(int i2oFlags){ GUARDINC_M_IN_LOCK GUARDINC_M_IN_UNLOCK }
+  void  unlockIn(int i2omsg){ GUARDINC_M_IN_LOCK GUARDINC_M_IN_UNLOCK }
   int   lockOut(){  GUARDINC_M_OUT_LOCK  GUARDINC_M_OUT_UNLOCK  GUARDINC_OUT_RETURN }
   void  unlockOut(){}  
 };
@@ -88,7 +88,7 @@ class GuardIncWake_ULUL_Slave
 public:
   GuardIncWake_ULUL_Slave(guardincwakecore_t<N>* pmstr): GUARDINC_S_CONSTRUCTOR
   void  lockIn(){}
-  void  unlockIn(int i2oFlags){ GUARDINC_S_IN_LOCK GUARDINC_S_IN_UNLOCK  }
+  void  unlockIn(int i2omsg){ GUARDINC_S_IN_LOCK GUARDINC_S_IN_UNLOCK  }
   int   lockOut(){  GUARDINC_S_OUT_LOCK  GUARDINC_S_OUT_UNLOCK GUARDINC_OUT_RETURN   }
   void  unlockOut(){}
 };
@@ -105,7 +105,7 @@ class GuardIncWake_ULL_Master: public guardincwakecore_t<N>
 {
 public:
   void  lockIn(){}
-  void  unlockIn(int i2oFlags){ GUARDINC_M_IN_LOCK GUARDINC_M_IN_UNLOCK }
+  void  unlockIn(int i2omsg){ GUARDINC_M_IN_LOCK GUARDINC_M_IN_UNLOCK }
   int   lockOut(){  GUARDINC_M_OUT_LOCK  GUARDINC_OUT_RETURN }
   void  unlockOut(){  GUARDINC_M_OUT_UNLOCK  }  
 };
@@ -117,7 +117,7 @@ class GuardIncWake_ULL_Slave
 public:
   GuardIncWake_ULL_Slave(guardincwakecore_t<N>* pmstr): GUARDINC_S_CONSTRUCTOR
   void  lockIn(){}
-  void  unlockIn(int i2oFlags){ GUARDINC_S_IN_LOCK GUARDINC_S_IN_UNLOCK  }
+  void  unlockIn(int i2omsg){ GUARDINC_S_IN_LOCK GUARDINC_S_IN_UNLOCK  }
   int   lockOut(){  GUARDINC_S_OUT_LOCK GUARDINC_OUT_RETURN   }
   void  unlockOut(){  GUARDINC_S_OUT_UNLOCK  }
 };
@@ -134,7 +134,7 @@ class GuardIncWake_LUL_Master: public guardincwakecore_t<N>
 {
 public:
   void  lockIn(){ GUARDINC_M_IN_LOCK }
-  void  unlockIn(int i2oFlags){ GUARDINC_M_IN_UNLOCK }
+  void  unlockIn(int i2omsg){ GUARDINC_M_IN_UNLOCK }
   int   lockOut(){  GUARDINC_M_OUT_LOCK GUARDINC_M_OUT_UNLOCK GUARDINC_OUT_RETURN }
   void  unlockOut(){}  
 };
@@ -146,7 +146,7 @@ class GuardIncWake_LUL_Slave
 public:
   GuardIncWake_LUL_Slave(guardincwakecore_t<N>* pmstr): GUARDINC_S_CONSTRUCTOR
   void  lockIn(){ GUARDINC_S_IN_LOCK }
-  void  unlockIn(int i2oFlags){ GUARDINC_S_IN_UNLOCK  }
+  void  unlockIn(int i2omsg){ GUARDINC_S_IN_UNLOCK  }
   int   lockOut(){  GUARDINC_S_OUT_LOCK GUARDINC_S_OUT_UNLOCK GUARDINC_OUT_RETURN   }
   void  unlockOut(){}
 };
@@ -164,7 +164,7 @@ class GuardIncWake_LL_Master: public guardincwakecore_t<N>
 {
 public:
   void  lockIn(){ GUARDINC_M_IN_LOCK }
-  void  unlockIn(int i2oFlags){ GUARDINC_M_IN_UNLOCK }
+  void  unlockIn(int i2omsg){ GUARDINC_M_IN_UNLOCK }
   int   lockOut(){  GUARDINC_M_OUT_LOCK  GUARDINC_OUT_RETURN }
   void  unlockOut(){  GUARDINC_M_OUT_UNLOCK  }  
 };
@@ -176,7 +176,7 @@ class GuardIncWake_LL_Slave
 public:
   GuardIncWake_LL_Slave(guardincwakecore_t<N>* pmstr): GUARDINC_S_CONSTRUCTOR
   void  lockIn(){ GUARDINC_S_IN_LOCK }
-  void  unlockIn(int i2oFlags){ GUARDINC_S_IN_UNLOCK  }
+  void  unlockIn(int i2omsg){ GUARDINC_S_IN_UNLOCK  }
   int   lockOut(){  GUARDINC_S_OUT_LOCK GUARDINC_OUT_RETURN   }
   void  unlockOut(){  GUARDINC_S_OUT_UNLOCK  }
 };
@@ -189,7 +189,7 @@ public:
     mtx.lock();	
     while (increasers[0] == 0)  wc.wait(&mtx);
     increasers[0] -= 1; 
-    int rslt = i2oFlags; 
+    int rslt = i2omsg; 
     mtx.unlock();
     return rslt;
   }

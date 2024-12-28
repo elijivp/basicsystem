@@ -72,13 +72,13 @@ void  XTSender::run()
     
     if (errcode == PDR_NORMAL)    // recvalifying after sendData
     {
-      int retcode = m_pBox->outerGetMemory(&databuffer);
-      if (retcode != m_codenormal)
+      XRet ret = m_pBox->outerGetMemory(&databuffer);
+      if (ret.i2omsg != m_codenormal)
       {
         m_pBox->outerReleaseMemory();
-        if (retcode == m_codefinish)
+        if (ret.i2omsg == m_codefinish)
           errcode = PDR_SOCKEX_FINISHED;
-        else if (retcode == m_codereinit)
+        else if (ret.i2omsg == m_codereinit)
           errcode = PDR_SOCKERR_NEEDREINIT;
       }
       else

@@ -17,11 +17,11 @@ template <int CODEREDO=2>
 class I2OTraits0XC
 {
 public:
-  static BSSTPROCESS test(int i2oFlags)
+  static BSSTPROCESS test(int i2omsg)
   {
-    if (i2oFlags == 0)  return BSST_PROCESS;
-    if (i2oFlags == 1)  return BSST_FINISH;
-    if (i2oFlags == CODEREDO)  return BSST_REDO;
+    if (i2omsg == 0)  return BSST_PROCESS;
+    if (i2omsg == 1)  return BSST_FINISH;
+    if (i2omsg == CODEREDO)  return BSST_REDO;
     return BSST_FINISH;
   }
   static int codewake(BSSTPROCESS proc){  return proc==BSST_PROCESS? 0 : proc == BSST_REDO? CODEREDO : 1;  }
@@ -31,9 +31,9 @@ public:
 class I2OTraits0X
 {
 public:
-  static BSSTPROCESS test(int i2oFlags)
+  static BSSTPROCESS test(int i2omsg)
   {
-    if (i2oFlags == 0)  return BSST_PROCESS;
+    if (i2omsg == 0)  return BSST_PROCESS;
     return BSST_FINISH;
   }
   static int codewake(BSSTPROCESS proc){  return proc==BSST_PROCESS || proc==BSST_REDO? 0 : 1;  }
@@ -44,10 +44,10 @@ template <int CODEFINISH=1, int CODEREDO=2>
 class I2OTraitsXCC
 {
 public:
-  static BSSTPROCESS test(int i2oFlags)
+  static BSSTPROCESS test(int i2omsg)
   {
-    if (i2oFlags == CODEFINISH)  return BSST_FINISH;
-    if (i2oFlags == CODEREDO)  return BSST_REDO;
+    if (i2omsg == CODEFINISH)  return BSST_FINISH;
+    if (i2omsg == CODEREDO)  return BSST_REDO;
     return BSST_PROCESS;
   }
   static int codewake(BSSTPROCESS proc){  return proc==BSST_FINISH? CODEFINISH : proc == BSST_REDO? CODEREDO : 0;  }

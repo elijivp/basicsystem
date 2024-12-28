@@ -23,8 +23,8 @@ public:
   BSBufler(XBufInner* xbi, int ret_i2oflags): lastsize(0), flags(1), decastedXBuf(xbi), saved_i2oflags(ret_i2oflags)
   { xbi->innerGetMemory(&ptr); ptrbeg = ptr; }
   BSBufler(XBufOuter* xbo): lastsize(0), flags(2), decastedXBuf(xbo)
-  { saved_i2oflags = xbo->outerGetMemory(&ptr); ptrbeg = ptr; }
-  int i2oFlags() const { return saved_i2oflags; }
+  { XRet ret = xbo->outerGetMemory(&ptr); saved_i2oflags = ret.i2omsg; ptrbeg = ptr; }
+  int i2omsg() const { return saved_i2oflags; }
 #endif
 public:
   ~BSBufler()

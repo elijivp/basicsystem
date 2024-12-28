@@ -39,7 +39,8 @@ void  XTransfererC::run()
   {
     if (m_pConCtrl)
     {
-      int pcc = m_pConCtrl->outerAcquire();
+      XRet ret = m_pConCtrl->outerAcquire();
+      int pcc = ret.i2omsg;
       m_pConCtrl->outerRelease();
       if (pcc != m_pcc_prev)  // PCC_NOTHING
       {

@@ -22,12 +22,10 @@ template <class MTX=SLock>
 class GuardCS   /// Critical section
 {
   MTX     mtx;
-  int     i2oFlags;
 public:
-  GuardCS(int startFlags=0): i2oFlags(startFlags){}
   void  lockIn(){ mtx.lock(); }
-  void  unlockIn(int i2oFlags){ this->i2oFlags = i2oFlags; mtx.unlock(); }
-  int   lockOut(){ mtx.lock(); return i2oFlags; }
+  void  unlockIn(int /*i2omsg*/){ mtx.unlock(); }
+  void  lockOut(){ mtx.lock(); }
   void  unlockOut(){ mtx.unlock(); }
 };
 

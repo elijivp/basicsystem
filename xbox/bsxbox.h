@@ -19,13 +19,19 @@
 
 class GuardSYNCOFF
 {
-  int   i2oFlags;
 public:
-  GuardSYNCOFF(int startFlags=0): i2oFlags(startFlags){}
   void  lockIn(){}
-  void  unlockIn(int i2oFlags){ this->i2oFlags = i2oFlags; }
-  int   lockOut(){  return i2oFlags;  }
+  void  unlockIn(int /*i2omsg*/){}
+  void  lockOut(){}
   void  unlockOut(){}
+};
+
+struct XRet
+{
+  typedef unsigned long ctrtype_t;
+  int             i2omsg;
+  ctrtype_t       icounter;
+  XRet(int i2omsg=0, ctrtype_t icounter=0): i2omsg(i2omsg), icounter(icounter) {}
 };
 
 
@@ -41,14 +47,14 @@ class XBallInner
 {
 public:
   virtual void	innerAcquire()=0;
-  virtual void	innerRelease(int i2oFlags)=0;
+  virtual void	innerRelease(int i2omsg)=0;
   virtual ~XBallInner(){}
 };
 
 class XBallOuter
 {
 public:
-  virtual int 	outerAcquire()=0;
+  virtual XRet	outerAcquire()=0;
   virtual void	outerRelease()=0;
   virtual ~XBallOuter(){}
 };
@@ -59,12 +65,13 @@ template <class Guard>
 class XBall1: public XBall
 {
   Guard   m_guard;
+  XRet    m_ret;
 public:
   const Guard&  guard() const { return m_guard; }
 public:
   virtual void	innerAcquire(){ m_guard.lockIn(); }
-  virtual void	innerRelease(int i2oFlags){ m_guard.unlockIn(i2oFlags); }
-  virtual int 	outerAcquire(){ return m_guard.lockOut(); }
+  virtual void	innerRelease(int i2omsg){ m_ret.i2omsg = i2omsg; ++m_ret.icounter; m_guard.unlockIn(i2omsg); }
+  virtual XRet	outerAcquire(){ m_guard.lockOut(); return m_ret; }
   virtual void	outerRelease(){ m_guard.unlockOut(); }
 };
 
@@ -80,14 +87,14 @@ class XBufInner
 {
 public:
   virtual void	innerGetMemory(char** pbuffer)=0;
-  virtual void	innerToOuter(int i2oFlags, unsigned int preparedSize=0)=0;
+  virtual void	innerToOuter(int i2omsg, unsigned int preparedSize=0)=0;
   virtual ~XBufInner(){}
 };
 
 class XBufOuter
 {
 public:
-  virtual int 	outerGetMemory(char** pbuffer, bool wasPreaquired=false)=0;
+  virtual XRet	outerGetMemory(char** pbuffer, bool wasPreaquired=false)=0;
   virtual void	outerReleaseMemory()=0;
   virtual ~XBufOuter(){}
 };
@@ -108,6 +115,7 @@ class XBox: public XBBI, public XBBO {};
 template <class TargetStruct>
 class XOpenInner
 {
+protected:
   XBufInner*    in;
   TargetStruct* ts;
   int           fc;
@@ -121,22 +129,74 @@ public:
   TargetStruct& operator*(){ return *ts; }
   const TargetStruct& operator*() const { return *ts; }
 };
+
 template <class TargetStruct>
 class XOpenOuter
 {
+protected:
   XBufOuter*    out;
   TargetStruct* ts;
-  int           _i2oresult;
+  XRet          fr;
 public:
   XOpenOuter(XBufOuter* outer): out(outer) 
-  { char* buffer; _i2oresult = out->outerGetMemory(&buffer); ts = (TargetStruct*)buffer; }
+  { char* buffer; fr = out->outerGetMemory(&buffer); ts = (TargetStruct*)buffer; }
   ~XOpenOuter(){ out->outerReleaseMemory(); }
   TargetStruct* operator->(){ return ts; }
   const TargetStruct* operator->() const { return ts; }
   TargetStruct& operator*(){ return *ts; }
   const TargetStruct& operator*() const { return *ts; }
-  int i2oresult() const { return _i2oresult; }
+  XRet  ret() const { return fr; }
+  int   i2omsg() const { return fr.i2omsg; }
+  XRet::ctrtype_t icounter () const { return fr.icounter; }
+  bool  operator>(int value)  const { return fr.icounter > value; }
+  bool  operator>=(int value) const { return fr.icounter >= value; }
 };
+
+template <class TargetStruct>
+class XWorkOuter_CheckCounter
+{
+protected:
+  XBufOuter*    out;
+  TargetStruct* ts;
+  XRet          fr;
+  XRet          pr;
+public:
+  XWorkOuter_CheckCounter(XBufOuter* outer, XRet::ctrtype_t skipto=0): out(outer), ts(nullptr), pr(0, skipto){}
+  bool    open()
+  { 
+    char* buffer;
+    fr = out->outerGetMemory(&buffer);
+    bool is_actual = fr.icounter > pr.icounter;
+    if (is_actual == false)
+    {
+      ts = nullptr;
+      out->outerReleaseMemory();
+    }
+    else
+    {
+      ts = (TargetStruct*)buffer;
+      pr = fr;
+    }
+    
+    return is_actual;
+  }
+  void    closeOpened()
+  { 
+    out->outerReleaseMemory();
+  }
+public:
+  TargetStruct* operator->(){ return ts; }
+  const TargetStruct* operator->() const { return ts; }
+  TargetStruct& operator*(){ return *ts; }
+  const TargetStruct& operator*() const { return *ts; }
+  XRet  ret() const { return fr; }
+  int   i2omsg() const { return fr.i2omsg; }
+  XRet::ctrtype_t icounter () const { return fr.icounter; }
+  bool  operator>(int value)  const { return fr.icounter > value; }
+  bool  operator>=(int value) const { return fr.icounter >= value; }
+};
+
+
 
 
 /// i1 - only one inner, iN - multiple inners
@@ -149,32 +209,42 @@ class XBox1: public XBox
 {
   Guard   m_guard;
   void*   m_buffer;
-  int*    m_flags;
   size_t  m_size;
-  int     m_i2oFlags;
+  XRet    m_ret_main;
+  XRet*   m_prets;
 public:
-  XBox1(void* buffer, size_t size, int startFlags=0): m_buffer(buffer), m_size(size), m_i2oFlags(startFlags), m_flags(&m_i2oFlags){}
+  XBox1(void* buffer, size_t size, int startResult=0): m_buffer(buffer), m_size(size), m_ret_main(startResult, 0), m_prets(&m_ret_main){}
   const Guard&  guard() const { return m_guard; }
 public:
   Guard*        _cpy_share_1(){ return &m_guard; }
-  void          _cpy_share_2(void** pbuf, size_t* size, int** pFlags){  *pbuf = m_buffer; *size = m_size; *pFlags = m_flags; }
+  void          _cpy_share_2(void** pbuf, size_t* size, XRet** prets){  *pbuf = m_buffer; *size = m_size; *prets = m_prets; }
   template <class OGuard>
-  XBox1(XBox1<OGuard>& cpy): m_guard(cpy._cpy_share_1()){ cpy._cpy_share_2(&m_buffer, &m_size, &m_flags); }
+  XBox1(XBox1<OGuard>& cpy): m_guard(cpy._cpy_share_1()){ cpy._cpy_share_2(&m_buffer, &m_size, &m_prets); }
 public:
   virtual void	innerGetMemory(char** pbuffer){ m_guard.lockIn(); *pbuffer = (char*)m_buffer; }
-  virtual void	innerToOuter(int i2oFlags, unsigned int=0){ m_guard.unlockIn(*m_flags = i2oFlags); }
+  virtual void	innerToOuter(int i2omsg, unsigned int=0)
+  {
+    m_prets->i2omsg = i2omsg;
+    ++m_prets->icounter;
+    m_guard.unlockIn(i2omsg); 
+  }
 public:
-  virtual int 	outerGetMemory(char** pbuffer, bool wasPreaquired=false)
+  virtual XRet 	outerGetMemory(char** pbuffer, bool wasPreaquired=false)
   {
     if (!wasPreaquired) m_guard.lockOut();
     *pbuffer = (char*)m_buffer;
-    return *m_flags; 
+    return *m_prets; 
   }
   virtual void	outerReleaseMemory(){ m_guard.unlockOut(); }
 public:
   virtual void	innerAcquire(){ m_guard.lockIn(); }
-  virtual void	innerRelease(int i2oFlags){ m_guard.unlockIn(*m_flags = i2oFlags); }
-  virtual int   outerAcquire(){ m_guard.lockOut(); return *m_flags; }
+  virtual void	innerRelease(int i2omsg)
+  {
+    m_prets->i2omsg = i2omsg;
+    ++m_prets->icounter;
+    m_guard.unlockIn(i2omsg);
+  }
+  virtual XRet  outerAcquire(){ m_guard.lockOut(); return *m_prets; }
   virtual void	outerRelease(){ m_guard.unlockOut(); }
 };
 
@@ -184,13 +254,15 @@ public:
 
 struct  xbox2swapper_t
 {
-  void*   innerBuf;
-  void*   outerBuf;
-  int     outerFlags;
-  void  swap(int i2oFlags)
+  struct { 
+    void* buf; int i2omsg;
+  }         inner, outer;
+  int       icounter;
+  void  inswap(int i2omsg)
   {
-    void* t1  = outerBuf; outerBuf = innerBuf;  innerBuf = t1;   
-    outerFlags = i2oFlags;
+    inner.i2omsg = i2omsg;
+    std::swap(inner, outer);
+    icounter += 1;
   }  
 };
 
@@ -206,12 +278,13 @@ class XBox2Swap_OP: public XBox
   xbox2swapper_t __swap, *m_swap;
   size_t  m_size;
 public:
-  XBox2Swap_OP(void* ptrInnerBuf, void* ptrOuterBuf, size_t size, int startFlags=0): 
+  XBox2Swap_OP(void* ptrInnerBuf, void* ptrOuterBuf, size_t size, int startResult=0): 
               m_swap(&__swap), m_size(size)
   {
-    m_swap->innerBuf = ptrInnerBuf;
-    m_swap->outerBuf = ptrOuterBuf;
-    m_swap->outerFlags = startFlags;
+    m_swap->inner.buf = ptrInnerBuf;
+    m_swap->outer.buf = ptrOuterBuf;
+    m_swap->outer.i2omsg = startResult;
+    m_swap->icounter = 0;
   }
   const Guard&  guard() const { return m_guard; }
 public:
@@ -220,19 +293,29 @@ public:
   template <class OGuard>
   XBox2Swap_OP(XBox2Swap_OP<OGuard>& cpy): m_guard(cpy._cpy_share_1()) { cpy._cpy_share_2(&m_swap, &m_size); }
 public:
-  virtual void	innerGetMemory(char** pbuffer){ *pbuffer = (char*)m_swap->innerBuf;	}
-  virtual void	innerToOuter(int i2oFlags, unsigned int=0){ m_guard.lockIn(); m_swap->swap(i2oFlags); m_guard.unlockIn(i2oFlags); }
-  virtual int   outerGetMemory(char** pbuffer, bool wasPreaquired=false)
+  virtual void	innerGetMemory(char** pbuffer){ *pbuffer = (char*)m_swap->inner.buf;	}
+  virtual void	innerToOuter(int i2omsg, unsigned int=0)
+  { 
+    m_guard.lockIn(); 
+    m_swap->inswap(i2omsg); 
+    m_guard.unlockIn(i2omsg);
+  }
+  virtual XRet  outerGetMemory(char** pbuffer, bool wasPreaquired=false)
   {
     if (!wasPreaquired) m_guard.lockOut();
-    *pbuffer = (char*)m_swap->outerBuf;
-    return m_swap->outerFlags;
+    *pbuffer = (char*)m_swap->outer.buf;
+    return XRet(m_swap->outer.i2omsg, m_swap->icounter);
   }
   virtual void	outerReleaseMemory(){ m_guard.unlockOut();  }
 public:
   virtual void	innerAcquire(){}
-  virtual void	innerRelease(int i2oFlags){ m_guard.lockIn(); m_swap->outerFlags = i2oFlags; m_guard.unlockIn(i2oFlags); }
-  virtual int   outerAcquire(){ m_guard.lockOut(); return m_swap->outerFlags; }
+  virtual void	innerRelease(int i2omsg)
+  { 
+    m_guard.lockIn();
+    m_swap->inswap(i2omsg); 
+    m_guard.unlockIn(i2omsg);
+  }
+  virtual XRet  outerAcquire(){ m_guard.lockOut(); return XRet(m_swap->outer.i2omsg, m_swap->icounter); }
   virtual void	outerRelease(){ m_guard.unlockOut(); }
 };
 
@@ -248,12 +331,13 @@ class XBox2Swap_IP: public XBox
   xbox2swapper_t __swap, *m_swap;
   size_t  m_size;
 public:
-  XBox2Swap_IP(void* ptrInnerBuf, void* ptrOuterBuf, size_t size, int startFlags=0): 
+  XBox2Swap_IP(void* ptrInnerBuf, void* ptrOuterBuf, size_t size, int startResult=0): 
               m_swap(&__swap), m_size(size)
   {
-    m_swap->innerBuf = ptrInnerBuf;
-    m_swap->outerBuf = ptrOuterBuf;
-    m_swap->outerFlags = startFlags;
+    m_swap->inner.buf = ptrInnerBuf;
+    m_swap->outer.buf = ptrOuterBuf;
+    m_swap->outer.i2omsg = startResult;
+    m_swap->icounter = 0;
   }
   const Guard&  guard() const { return m_guard; }
 public:
@@ -262,21 +346,35 @@ public:
   template <class OGuard>
   XBox2Swap_IP(XBox2Swap_IP<OGuard>& cpy): m_guard(cpy._cpy_share_1()) { cpy._cpy_share_2(&m_swap, &m_size); }
 public:
-  virtual void	innerGetMemory(char** pbuffer){ m_guard.lockIn(); *pbuffer = (char*)m_swap->innerBuf;	}
-  virtual void	innerToOuter(int i2oFlags, unsigned int=0){ m_swap->swap(i2oFlags); m_guard.unlockIn(i2oFlags); }
-  virtual int   outerGetMemory(char** pbuffer, bool wasPreaquired=false)
+  virtual void	innerGetMemory(char** pbuffer){ m_guard.lockIn(); *pbuffer = (char*)m_swap->inner.buf;	}
+  virtual void	innerToOuter(int i2omsg, unsigned int=0)
+  {
+    m_swap->inswap(i2omsg);
+    m_guard.unlockIn(i2omsg);
+  }
+  virtual XRet  outerGetMemory(char** pbuffer, bool wasPreaquired=false)
   {
     if (!wasPreaquired)   m_guard.lockOut();
-    *pbuffer = (char*)m_swap->outerBuf;
-    int result = m_swap->outerFlags;
+    *pbuffer = (char*)m_swap->outer.buf;
+    XRet result(m_swap->outer.i2omsg, m_swap->icounter);
     m_guard.unlockOut();
     return result;
   }
   virtual void	outerReleaseMemory(){}
 public:
   virtual void	innerAcquire(){ m_guard.lockIn(); }
-  virtual void	innerRelease(int i2oFlags){  m_swap->outerFlags = i2oFlags; m_guard.unlockIn(i2oFlags); }
-  virtual int   outerAcquire(){ m_guard.lockOut(); int result = m_swap->outerFlags; m_guard.unlockOut(); return result; }
+  virtual void	innerRelease(int i2omsg)
+  {
+    m_swap->inswap(i2omsg);
+    m_guard.unlockIn(i2omsg); 
+  }
+  virtual XRet  outerAcquire()
+  {
+    m_guard.lockOut();
+    XRet result(m_swap->outer.i2omsg, m_swap->icounter);
+    m_guard.unlockOut();
+    return result;
+  }
   virtual void	outerRelease(){}
 };
 
@@ -292,12 +390,13 @@ class XBox2Swap_GR: public XBox     //
   xbox2swapper_t __swap, *m_swap;
   size_t  m_size;
 public:
-  XBox2Swap_GR(void* ptrInnerBuf, void* ptrOuterBuf, size_t size, int startFlags=0): 
+  XBox2Swap_GR(void* ptrInnerBuf, void* ptrOuterBuf, size_t size, int startResult=0): 
               m_swap(&__swap), m_size(size)
   {
-    m_swap->innerBuf = ptrInnerBuf;
-    m_swap->outerBuf = ptrOuterBuf;
-    m_swap->outerFlags = startFlags;
+    m_swap->inner.buf = ptrInnerBuf;
+    m_swap->outer.buf = ptrOuterBuf;
+    m_swap->outer.i2omsg = startResult;
+    m_swap->icounter = 0;
   }
   const Guard&  guard() const { return m_guard; }
 public:
@@ -306,21 +405,37 @@ public:
   template <class OGuard>
   XBox2Swap_GR(XBox2Swap_IP<OGuard>& cpy): m_guard(cpy._cpy_share_1()) { cpy._cpy_share_2(&m_swap, &m_size); }
 public:
-  virtual void	innerGetMemory(char** pbuffer){ *pbuffer = (char*)m_swap->innerBuf;	}
-  virtual void	innerToOuter(int i2oFlags, unsigned int=0){ m_guard.lockIn(); m_swap->swap(i2oFlags); m_guard.unlockIn(i2oFlags); }
-  virtual int   outerGetMemory(char** pbuffer, bool wasPreaquired=false)
+  virtual void	innerGetMemory(char** pbuffer){ *pbuffer = (char*)m_swap->inner.buf;	}
+  virtual void	innerToOuter(int i2omsg, unsigned int=0)
+  { 
+    m_guard.lockIn();
+    m_swap->inswap(i2omsg);
+    m_guard.unlockIn(i2omsg); 
+  }
+  virtual XRet  outerGetMemory(char** pbuffer, bool wasPreaquired=false)
   {
     if (!wasPreaquired)   m_guard.lockOut();
-    *pbuffer = (char*)m_swap->outerBuf;
-    int result = m_swap->outerFlags;
+    *pbuffer = (char*)m_swap->outer.buf;
+    XRet result(m_swap->outer.i2omsg, m_swap->icounter);
     m_guard.unlockOut();
     return result;
   }
   virtual void	outerReleaseMemory(){}
 public:
   virtual void	innerAcquire(){}
-  virtual void	innerRelease(int i2oFlags){ m_guard.lockIn(); m_swap->outerFlags = i2oFlags; m_guard.unlockIn(i2oFlags); }
-  virtual int   outerAcquire(){ m_guard.lockOut(); int result = m_swap->outerFlags; m_guard.unlockOut(); return result; }
+  virtual void	innerRelease(int i2omsg)
+  { 
+    m_guard.lockIn();
+    m_swap->inswap(i2omsg);
+    m_guard.unlockIn(i2omsg); 
+  }
+  virtual XRet  outerAcquire()
+  { 
+    m_guard.lockOut();
+    XRet result(m_swap->outer.i2omsg, m_swap->icounter);
+    m_guard.unlockOut();
+    return result; 
+  }
   virtual void	outerRelease(){}
 };
 
@@ -329,16 +444,26 @@ public:
 
 struct  xbox2copyer_t
 {
-  void*   innerBuf;
-  void*   outerBuf;
-  int     outerFlags;
-  size_t  copyedSize;
-  void  copy(int i2oFlags, size_t size)
+  struct { 
+    void* buf; int i2omsg;
+  }         inner, outer;
+  int       icounter;
+  size_t    copyedSize;
+  void  incopy(int i2omsg, size_t size)
   {
-    memcpy(outerBuf, innerBuf, size);
-    outerFlags = i2oFlags;
+    inner.i2omsg = i2omsg;
+    outer.i2omsg = inner.i2omsg;
+    memcpy(outer.buf, inner.buf, size);
+    icounter += 1;
     copyedSize = size;
-  }  
+  }
+  void  inskip(int i2omsg)
+  {
+    inner.i2omsg = i2omsg;
+    outer.i2omsg = inner.i2omsg;
+    icounter += 1;
+    copyedSize = 0;
+  }
 };
 
 /// i1 - only one inner, iN - multiple inners
@@ -352,12 +477,13 @@ class XBox2Copy_IP: public XBox
   xbox2copyer_t __copy, *m_copy;
   size_t  m_size;
 public:
-  XBox2Copy_IP(void* ptrInnerBuf, void* ptrOuterBuf, size_t size, int startFlags=0): 
+  XBox2Copy_IP(void* ptrInnerBuf, void* ptrOuterBuf, size_t size, int startResult=0): 
               m_copy(&__copy), m_size(size)
   {
-    m_copy->innerBuf = ptrInnerBuf;
-    m_copy->outerBuf = ptrOuterBuf;
-    m_copy->outerFlags = startFlags;
+    m_copy->inner.buf = ptrInnerBuf;
+    m_copy->outer.buf = ptrOuterBuf;
+    m_copy->outer.i2omsg = startResult;
+    m_copy->icounter = 0;
     m_copy->copyedSize = 0;
   }
   const Guard&  guard() const { return m_guard; }
@@ -367,25 +493,25 @@ public:
   template <class OGuard>
   XBox2Copy_IP(XBox2Copy_IP<OGuard>& cpy): m_guard(cpy._cpy_share_1()) { cpy._cpy_share_2(&m_copy, &m_size); }
 public:
-  virtual void	innerGetMemory(char** pbuffer){ *pbuffer = (char*)m_copy->innerBuf;	}
-  virtual void	innerToOuter(int i2oFlags, unsigned int size=0)
+  virtual void	innerGetMemory(char** pbuffer){ *pbuffer = (char*)m_copy->inner.buf;	}
+  virtual void	innerToOuter(int i2omsg, unsigned int size=0)
   { 
     m_guard.lockIn(); 
-    m_copy->copy(i2oFlags, size == 0? m_size : size); 
-    m_guard.unlockIn(i2oFlags);
+    m_copy->incopy(i2omsg, size == 0? m_size : size); 
+    m_guard.unlockIn(i2omsg);
   }
-  virtual int   outerGetMemory(char** pbuffer, bool wasPreaquired=false)
+  virtual XRet  outerGetMemory(char** pbuffer, bool wasPreaquired=false)
   {
     if (!wasPreaquired)   m_guard.lockOut();
-    *pbuffer = (char*)m_copy->outerBuf;
-    int result = m_copy->outerFlags;
+    *pbuffer = (char*)m_copy->outer.buf;
+    XRet result(m_copy->outer.i2omsg, m_copy->icounter);
     return result;
   }
   virtual void	outerReleaseMemory(){ m_guard.unlockOut(); }
 public:
   virtual void	innerAcquire(){}
-  virtual void	innerRelease(int i2oFlags){  m_guard.lockIn(); m_copy->outerFlags = i2oFlags; m_guard.unlockIn(i2oFlags); }
-  virtual int   outerAcquire(){ m_guard.lockOut(); int result = m_copy->outerFlags; return result; }
+  virtual void	innerRelease(int i2omsg){  m_guard.lockIn(); m_copy->inskip(i2omsg); m_guard.unlockIn(i2omsg); }
+  virtual XRet  outerAcquire(){ m_guard.lockOut(); XRet result(m_copy->outer.i2omsg, m_copy->icounter); return result; }
   virtual void	outerRelease(){ m_guard.unlockOut(); }
 };
 
@@ -406,30 +532,36 @@ class XBoxTape: public XBox
   int           stepIn, stepOut;
   struct  offpair_t
   {
-    int         i2oFlags;
     ptrdiff_t   offset;
+    XRet        ret;
   }*  ofpair;
+  XRet::ctrtype_t m_icounter;
 public:
   XBoxTape(void* buffer, size_t sizeUndefined, int steps = 11):   // 1 for extra code
-    m_buffer(buffer), m_sizeundefined(sizeUndefined), stepsCount(steps), stepIn(0), stepOut(0)
-    { ofpair = new offpair_t[stepsCount];  for (int i=0; i<stepsCount; i++) ofpair[i].offset = 0;  }
+    m_buffer(buffer), m_sizeundefined(sizeUndefined), stepsCount(steps), stepIn(0), stepOut(0), m_icounter(0)
+  { 
+    ofpair = new offpair_t[stepsCount];
+    for (int i=0; i<stepsCount; i++)
+      ofpair[i].offset = 0;
+  }
   ~XBoxTape(){ delete []ofpair; }
   const Guard&  guard() const { return m_guard; }
 public:
   int     late() const { int result = stepIn - stepOut; if (result >= 0) return result;  return result + stepsCount;  }
 public:
   virtual void	innerGetMemory(char** pbuffer){ *pbuffer = (char*)m_buffer + ofpair[stepIn].offset; }
-  virtual void	innerToOuter(int i2oFlags, unsigned int preparedSize=0){
+  virtual void	innerToOuter(int i2omsg, unsigned int preparedSize=0){
     int left = stepIn < stepOut ? stepOut - stepIn - 1 : stepsCount + stepOut - stepIn - 1;
     if (left == 0)  return;
     if (left == 1)
     {
-//      qDebug()<<"l! "<<stepIn<<stepOut<<stepsCount<<"          flags: "<<i2oFlags;
-      if (i2oFlags == 0)
+//      qDebug()<<"l! "<<stepIn<<stepOut<<stepsCount<<"          flags: "<<i2omsg;
+      if (i2omsg == 0)
         return;
     }
     m_guard.lockIn();
-    ofpair[stepIn].i2oFlags = i2oFlags;
+    ofpair[stepIn].ret.i2omsg = i2omsg;
+    ofpair[stepIn].ret.icounter = ++m_icounter;
     if (stepIn + 1 >= stepsCount)
     {
       ofpair[0].offset = 0;
@@ -440,33 +572,37 @@ public:
       ofpair[stepIn + 1].offset = ofpair[stepIn].offset + (preparedSize? preparedSize : m_sizeundefined);
       stepIn++;
     }
-    m_guard.unlockIn(ofpair[stepOut].i2oFlags);
+    m_guard.unlockIn(ofpair[stepOut].ret.i2omsg);
   }
-  virtual int 	outerGetMemory(char** pbuffer, bool wasPreaquired=false){
+  virtual XRet 	outerGetMemory(char** pbuffer, bool wasPreaquired=false){
     if (!wasPreaquired) m_guard.lockOut();
     *pbuffer = (char*)m_buffer + ofpair[stepOut].offset;
-    int rslt = ofpair[stepOut].i2oFlags;
+    XRet rslt = ofpair[stepOut].ret;
     stepOut = stepOut + 1 >= stepsCount? 0 : stepOut + 1;
     m_guard.unlockOut();
     return rslt;
   }
-  virtual void	outerReleaseMemory(){  }
+  virtual void	outerReleaseMemory(){}
 public:
   virtual void	innerAcquire(){}
-  virtual void	innerRelease(int i2oFlags){ 
+  virtual void	innerRelease(int i2omsg)
+  { 
     m_guard.lockIn();
-    ofpair[stepIn].i2oFlags = i2oFlags;
+    ofpair[stepIn].ret.i2omsg = i2omsg;
+    ofpair[stepIn].ret.icounter = ++m_icounter;
     if (stepIn + 1 >= stepsCount){ ofpair[0].offset = ofpair[stepIn].offset; stepIn = 0; }
     else { ofpair[stepIn + 1].offset = ofpair[stepIn].offset; stepIn++; }
-    m_guard.unlockIn(ofpair[stepOut].i2oFlags);
+    m_guard.unlockIn(ofpair[stepOut].ret.i2omsg);
   }
-  virtual int   outerAcquire(){ 
+  virtual XRet  outerAcquire()
+  {
     m_guard.lockOut();
-    int rslt = ofpair[stepOut].i2oFlags;
+    XRet rslt = ofpair[stepOut].ret;
     stepOut = stepOut + 1 >= stepsCount? 0 : stepOut + 1;
+    m_guard.unlockOut();
     return rslt;
   }
-  virtual void	outerRelease(){ m_guard.unlockOut(); }
+  virtual void	outerRelease(){}
 };
 
 
@@ -478,9 +614,10 @@ public:
 template <class Guard>
 class XBoxTapeImmediate: public XBox
 {
-  Guard   m_guard;
-  void*   m_buffer;
-  size_t  m_sizeundefined;
+  Guard         m_guard;
+  void*         m_buffer;
+  size_t        m_sizeundefined;
+  XRet          m_ret;
   
   int           stepsCount;
   int           stepIn, stepOut;
@@ -493,7 +630,7 @@ public:
   const Guard&  guard() const { return m_guard; }
 public:
   virtual void	innerGetMemory(char** pbuffer){ *pbuffer = (char*)m_buffer + offsets[stepIn]; }
-  virtual void	innerToOuter(int i2oFlags, unsigned int preparedSize=0){  
+  virtual void	innerToOuter(int i2omsg, unsigned int preparedSize=0){  
     m_guard.lockIn();
     if (stepIn + 1 >= stepsCount) offsets[stepIn = 0] = 0;
     else
@@ -501,163 +638,45 @@ public:
       offsets[stepIn + 1] = offsets[stepIn] + (preparedSize? preparedSize : m_sizeundefined);
       stepIn++;
     }
-    m_guard.unlockIn(i2oFlags);
+    m_ret.i2omsg = i2omsg;
+    m_ret.icounter += 1;
+    m_guard.unlockIn(i2omsg);
   }
-  virtual int 	outerGetMemory(char** pbuffer, bool wasPreaquired=false){
-    int rslt=0;
+  virtual XRet 	outerGetMemory(char** pbuffer, bool wasPreaquired=false){
     if (!wasPreaquired)
-      rslt = m_guard.lockOut();
+      m_guard.lockOut();
     *pbuffer = (char*)m_buffer + offsets[stepOut];
     stepOut = stepOut + 1 >= stepsCount? 0 : stepOut + 1;
+    XRet ret = m_ret;
     m_guard.unlockOut();
-    return rslt;
-  }
-  virtual void	outerReleaseMemory(){  }
-public:
-  virtual void	innerAcquire(){}
-  virtual void	innerRelease(int i2oFlags){ 
-    m_guard.lockIn();
-    if (stepIn + 1 >= stepsCount){ offsets[0] = offsets[stepIn]; stepIn = 0; }
-    else { offsets[stepIn + 1] = offsets[stepIn]; stepIn++; }
-    m_guard.unlockIn(i2oFlags);
-  }
-  virtual int   outerAcquire(){ int result = m_guard.lockOut(); stepOut = stepOut + 1 >= stepsCount? 0 : stepOut + 1;  return result; }
-  virtual void	outerRelease(){ m_guard.unlockOut(); }
-};
-
-
-//////
-
-
-//template <class Guard>
-//class XBoxInRondo: public XBox
-//{
-//  Guard          m_guard;
-//  int             m_count;
-//  void**          m_bufs;
-  
-//  int             active_write;
-//  int             active_read;
-//  bool            readlocked;
-//public:
-//  XBoxInRondo(char* ptrBuf[], int count): m_count(count), active_write(0), active_read(0), readlocked(false)
-//  { m_bufs = new void*[m_count];  for (int i=0; i<m_count; i++){ m_bufs[i] = ptrBuf[i]; } }
-//  virtual void	innerGetMemory(char** pbuffer)
-//  {	
-//    m_guard.lockConcurrentIn();
-//    if (active_write == m_count-1)
-//    {
-//      for (int i=1; i<m_count; i++)
-//        m_bufs[i-1] = m_bufs[i];
-//      *pbuffer = m_bufs[active_write];
-//    }
-//    else
-//      *pbuffer = m_bufs[active_write++];
-//    m_guard.unlockConcurrentIn();
-//  }
-//  virtual void	innerFailure(){ m_guard.failureIn(); }
-//  virtual void	innerToOuter(unsigned int){}
-//  virtual void	outerGetMemory(char** pbuffer)
-//  {
-//    m_guard.lockOut();
-//    *pbuffer = m_bufs[0];
-//  }
-//  virtual void	outerReleaseMemory()
-//  {	
-//    m_guard.unlockOut();
-//  }
-//};
-
-
-#endif // BSXBOX_H
-
-/*
- * 
- * 
-template <class Guard>
-class XBox2SwapOP: public XBox
-{
-  Guard   m_guard;
-  xbox2swapper_t __swap, *m_swap;
-  size_t  m_size;
-private:
-public:
-  XBox2SwapOP(void* ptrInnerBuf, void* ptrOuterBuf, size_t size): m_swap(&__swap), m_size(size)
-  {
-    m_swap->innerBuf = ptrInnerBuf;
-    m_swap->outerBuf = ptrOuterBuf;
-  }
-  const Guard&  guard() const { return m_guard; }
-public:
-  Guard*  _cpy_guard(){ return &m_guard; }
-  void    _cpy_datas(xbox2swapper_t** swap, size_t* size, int* i2oFlags){  *swap = m_swap; *size = m_size; *i2oFlags = ??? }
-  template <class OGuard>
-  XBox2SwapOP(XBox2SwapOP<OGuard>& cpy): m_guard(cpy._cpy_guard()) { cpy._cpy_datas(&m_swap, &m_size); }
-public:
-  virtual void	innerGetMemory(char** pbuffer){ *pbuffer = (char*)m_swap->innerBuf;	}
-  virtual void	innerToOuter(int i2oFlags, unsigned int=0){ m_guard.lockIn(); m_swap->swap(); m_guard.unlockIn(i2oFlags); }
-  virtual int   outerGetMemory(char** pbuffer, bool wasPreaquired=false)
-  {
-    int rslt=0;
-    if (!wasPreaquired)
-      rslt = m_guard.lockOut();
-    *pbuffer = (char*)m_swap->outerBuf;
-    m_guard.unlockOut();
-    return rslt;
+    return ret;
   }
   virtual void	outerReleaseMemory(){}
 public:
   virtual void	innerAcquire(){}
-  virtual void	innerRelease(int i2oFlags){ m_guard.lockIn(); m_guard.unlockIn(i2oFlags); }
-  virtual int   outerAcquire(){ int result = m_guard.lockOut(); m_guard.unlockOut(); return result; }
+  virtual void	innerRelease(int i2omsg){ 
+    m_guard.lockIn();
+    if (stepIn + 1 >= stepsCount){ offsets[0] = offsets[stepIn]; stepIn = 0; }
+    else { offsets[stepIn + 1] = offsets[stepIn]; stepIn++; }
+    m_ret.i2omsg = i2omsg;
+    m_ret.icounter += 1;
+    m_guard.unlockIn(i2omsg);
+  }
+  virtual XRet  outerAcquire()
+  {
+    m_guard.lockOut(); 
+    stepOut = stepOut + 1 >= stepsCount? 0 : stepOut + 1;
+    XRet ret = m_ret;
+    m_guard.unlockOut();
+    return ret;
+  }
   virtual void	outerRelease(){}
 };
 
-  
 //////
 
-template <class Guard>
-class XBox2Copy: public XBox
-{
-  Guard   m_guard;
-  void*   m_innerBuf;
-  void*   m_outerBuf;
-  size_t  m_size;
-  int     m_outerGets;
-  int     m_outerFlags;   /// factically attached to m_outerBuf
-public:
-  XBox2Copy(void* ptrInnerBuf, void* ptrOuterBuf, size_t size, int startFlags=0):
-    m_innerBuf(ptrInnerBuf), m_outerBuf(ptrOuterBuf), m_size(size), m_outerGets(0), m_outerFlags(startFlags){}
-  const Guard&  guard() const { return m_guard; }
-public:
-  Guard*  _cpy_guard(){ return &m_guard; }
-  void    _cpy_datas(void** innerbuf, void** outerbuf, size_t* size, int* i2oFlags){  *innerbuf = m_innerBuf; *outerbuf = m_outerBuf; *size = m_size; *i2oFlags = m_outerFlags;  }
-  template <class OGuard>
-  XBox2Copy(XBox2Copy<OGuard>& cpy): m_guard(cpy._cpy_guard()) { cpy._cpy_datas(&m_innerBuf, &m_outerBuf,&m_size); }
-public:
-  virtual void	innerGetMemory(char** pbuffer){ *pbuffer = (char*)m_innerBuf;	}
-  virtual void	innerToOuter(int i2oFlags, unsigned int preparedSize=0)
-  { 
-    m_guard.lockIn();
-    
-    memcpy(m_outerBuf, m_innerBuf, preparedSize? preparedSize : m_size); 
-    m_outerFlags = i2oFlags;
-    m_guard.unlockIn(m_outerFlags);
-  }
-  virtual int 	outerGetMemory(char** pbuffer, bool wasPreaquired=false)
-  {
-    if (!wasPreaquired) m_guard.lockOut();
-    *pbuffer = (char*)m_outerBuf;
-    return m_outerFlags;
-  }
-  virtual void	outerReleaseMemory(){ m_guard.unlockOut();  }
-public:
-  virtual void	innerAcquire(){}
-  virtual void	innerRelease(int i2oFlags){ m_guard.lockIn(); m_outerFlags = i2oFlags; m_guard.unlockIn(); }
-  virtual int   outerAcquire(){ m_guard.lockOut(); return m_outerFlags; }
-  virtual void	outerRelease(){ m_guard.unlockOut(); }
-};
-*/
+#endif // BSXBOX_H
+
 
 //////////////////////////////////////////////////////////////////////////////////////
 ///                             Notificator
@@ -677,7 +696,7 @@ public:
 //public:                       /// Guard Interface
 //  void  lockIn(){}
 //  void  unlockIn(int){}
-//  int   lockOut(){ int i2oFlags = pGuard->waitOut();   Nevent::operator()(i2oFlags); return i2oFlags;   }
+//  int   lockOut(){ int i2omsg = pGuard->waitOut();   Nevent::operator()(i2omsg); return i2omsg;   }
 //  void  unlockOut(){}
 //public:                       /// XBallOuter Interface
 //  virtual int 	outerAcquire(){ return lockOut(); }

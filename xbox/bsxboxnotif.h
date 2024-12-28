@@ -10,7 +10,7 @@ class NeventSignalRC: public QObject
 public:
   void  operator()(int);
 signals:
-  void notif(int i2oFlags);
+  void notif(int i2omsg);
 };
 
 class NeventSignal: public QObject
@@ -39,9 +39,9 @@ class XBallNotif: public QObject, public XBallInner
   Q_OBJECT
 public:
   virtual void	innerAcquire();
-  virtual void	innerRelease(int i2oFlags);
+  virtual void	innerRelease(int i2omsg);
 signals:
-  void stateChanged(int i2oFlags);
+  void stateChanged(int i2omsg);
 };
 
 #endif // BSXBOXNOTIF_H

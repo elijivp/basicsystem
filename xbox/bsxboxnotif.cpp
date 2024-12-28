@@ -3,12 +3,12 @@
 #include <QThreadPool>
 #include <QVector>
 
-void NeventSignalRC::operator()(int i2oFlags)
+void NeventSignalRC::operator()(int i2omsg)
 {
-  emit notif(i2oFlags);
+  emit notif(i2omsg);
 }
 
-void NeventSignal::operator()(int i2oFlags)
+void NeventSignal::operator()(int i2omsg)
 {
   emit notif();
 }
@@ -32,9 +32,9 @@ protected:
   {
     while (true)
     {
-      int retcode = pBO->outerAcquire();
+      XRet ret = pBO->outerAcquire();
       pBO->outerRelease();
-      if (retcode == finish)
+      if (ret.i2omsg == finish)
         break;
     }
   }
@@ -65,7 +65,7 @@ void XBallNotif::innerAcquire()
 {
 }
 
-void XBallNotif::innerRelease(int i2oFlags)
+void XBallNotif::innerRelease(int i2omsg)
 {
-  stateChanged(i2oFlags);
+  stateChanged(i2omsg);
 }
