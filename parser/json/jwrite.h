@@ -107,6 +107,7 @@ struct jWriteControl{
 	struct jwNodeStack nodeStack[JWRITE_STACK_DEPTH];	// stack of array/object nodes
 	int stackpos;
   int adIndent;             // additional indent
+  int doubleAlwaysDot;       // rounded double values have point
 	int isPretty;						// 1= pretty output (inserts \n and spaces)
 };
 

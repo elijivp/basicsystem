@@ -802,6 +802,59 @@ struct  TauSetup
 #define BS_FL_DISTANCE(count)                         _bs_qfl->setHorizontalSpacing(count);
 #define BS_FL_SPACING(count)                          _bs_qfl->setVerticalSpacing(count);
 
+/***************************************************************************************************************************************************************************/
+
+#define BS_GL_BEGIN                                 { QGridLayout* _bs_qgl = new QGridLayout(); \
+                                                      int _bs_qgl_startrow = 0;
+#define BS_GL_ADD_CAPS_EX(ssid, capsarr, AL)          for (unsigned int i=0; i<sizeof(capsarr)/sizeof(capsarr[0]); i++) \
+                                                      { TAU_LBL(_bs_lbl, TauSetup(capsarr[i], ssid)) \
+                                                        _bs_lbl->setAlignment(AL); \
+                                                        _bs_qgl->addWidget(_bs_lbl, _bs_qgl_startrow, 1 + i); \
+                                                      } \
+                                                      _bs_qgl_startrow += 1;
+#define BS_GL_ADD_CAPS1_EX(ssid, text1, AL) const char* caps[] = { text1 };  BS_GL_ADD_CAPS_EX(ssid, caps, AL)
+#define BS_GL_ADD_CAPS2_EX(ssid, text1, text2, AL) const char* caps[] = { text1, text2 };  BS_GL_ADD_CAPS_EX(ssid, caps, AL)
+#define BS_GL_ADD_CAPS3_EX(ssid, text1, text2, text3, AL) const char* caps[] = { text1, text2, text3 };  BS_GL_ADD_CAPS_EX(ssid, caps, AL)
+#define BS_GL_ADD_CAPS4_EX(ssid, text1, text2, text3, text4, AL) const char* caps[] = { text1, text2, text3, text4 };  BS_GL_ADD_CAPS_EX(ssid, caps, AL)
+        
+        
+#define BS_GL_ADD_LCAPS(ssid, capsarr) BS_GL_ADD_CAPS_EX(ssid, capsarr, Qt::AlignLeft | Qt::AlignVCenter)
+#define BS_GL_ADD_RCAPS(ssid, capsarr) BS_GL_ADD_CAPS_EX(ssid, capsarr, Qt::AlignRight | Qt::AlignVCenter)
+#define BS_GL_ADD_CCAPS(ssid, capsarr) BS_GL_ADD_CAPS_EX(ssid, capsarr, Qt::AlignHCenter | Qt::AlignVCenter)
+
+#define BS_GL_ADD_LCAPS1(ssid, text1) BS_GL_ADD_CAPS1_EX(ssid, text1, Qt::AlignLeft | Qt::AlignVCenter)
+#define BS_GL_ADD_LCAPS2(ssid, text1, text2) BS_GL_ADD_CAPS2_EX(ssid, text1, text2, Qt::AlignLeft | Qt::AlignVCenter)
+#define BS_GL_ADD_LCAPS3(ssid, text1, text2, text3) BS_GL_ADD_CAPS3_EX(ssid, text1, text2, text3, Qt::AlignLeft | Qt::AlignVCenter)
+#define BS_GL_ADD_LCAPS4(ssid, text1, text2, text3, text4) BS_GL_ADD_CAPS4_EX(ssid, text1, text2, text3, text4, Qt::AlignLeft | Qt::AlignVCenter)
+#define BS_GL_ADD_RCAPS1(ssid, text1) BS_GL_ADD_CAPS1_EX(ssid, text1, Qt::AlignRight | Qt::AlignVCenter)
+#define BS_GL_ADD_RCAPS2(ssid, text1, text2) BS_GL_ADD_CAPS2_EX(ssid, text1, text2, Qt::AlignRight | Qt::AlignVCenter)
+#define BS_GL_ADD_RCAPS3(ssid, text1, text2, text3) BS_GL_ADD_CAPS3_EX(ssid, text1, text2, text3, Qt::AlignRight | Qt::AlignVCenter)
+#define BS_GL_ADD_RCAPS4(ssid, text1, text2, text3, text4) BS_GL_ADD_CAPS4_EX(ssid, text1, text2, text3, text4, Qt::AlignRight | Qt::AlignVCenter)
+#define BS_GL_ADD_CCAPS1(ssid, text1) BS_GL_ADD_CAPS1_EX(ssid, text1, Qt::AlignHCenter | Qt::AlignVCenter)
+#define BS_GL_ADD_CCAPS2(ssid, text1, text2) BS_GL_ADD_CAPS2_EX(ssid, text1, text2, Qt::AlignHCenter | Qt::AlignVCenter)
+#define BS_GL_ADD_CCAPS3(ssid, text1, text2, text3) BS_GL_ADD_CAPS3_EX(ssid, text1, text2, text3, Qt::AlignHCenter | Qt::AlignVCenter)
+#define BS_GL_ADD_CCAPS4(ssid, text1, text2, text3, text4) BS_GL_ADD_CAPS4_EX(ssid, text1, text2, text3, text4, Qt::AlignHCenter | Qt::AlignVCenter)
+        
+#define BS_GL_ADD_TWS_EX(ssid, text, AL, wdgs)      { TAU_LBL(_bs_lbl, TauSetup(text, ssid)) \
+                                                      _bs_lbl->setAlignment(AL); \
+                                                        _bs_qgl->addWidget(_bs_lbl, _bs_qgl_startrow, 0); \
+                                                        for (unsigned int i=0; i<sizeof(wdgs)/sizeof(wdgs[0]); i++) \
+                                                          _bs_qgl->addWidget(wdgs[i], _bs_qgl_startrow, 1 + i); \
+                                                        _bs_qgl_startrow += 1; \
+                                                      }
+        
+#define BS_GL_ADD_TWS(ssid, text, wdgs)   BS_GL_ADD_TWS_EX(ssid, text, Qt::AlignLeft | Qt::AlignVCenter, wdgs)
+#define BS_GL_ADD_LTWS(ssid, text, wdgs)   BS_GL_ADD_TWS_EX(ssid, text, Qt::AlignLeft | Qt::AlignVCenter, wdgs)
+#define BS_GL_ADD_RTWS(ssid, text, wdgs)   BS_GL_ADD_TWS_EX(ssid, text, Qt::AlignRight | Qt::AlignVCenter, wdgs)
+#define BS_GL_ADD_CTWS(ssid, text, wdgs)   BS_GL_ADD_TWS_EX(ssid, text, Qt::AlignHCenter | Qt::AlignVCenter, wdgs)
+        
+#define BS_GL_END                                     BSLAYOUT->addLayout(_bs_qgl); \
+                                                    }
+#define BS_GL_END_EX(STRETCH)                         BSLAYOUT->addLayout(_bs_qgl, STRETCH); \
+                                                    }
+
+#define BS_GL_DISTANCE(count)                         _bs_qgl->setHorizontalSpacing(count);
+#define BS_GL_SPACING(count)                          _bs_qgl->setVerticalSpacing(count);
 
 /***************************************************************************************************************************************************************************/
 /***************************************************************************************************************************************************************************/

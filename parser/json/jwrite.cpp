@@ -52,7 +52,7 @@ void jwPutch( JWC_DECL char c );
 void jwPutstr(JWC_DECL const char* str );
 void jwPutraw( JWC_DECL const char *str );
 void modp_itoa10(int32_t value, char* str);
-void modp_dtoa2(double value, char* str, int prec);
+void modp_dtoa2(double value, char* str, int prec, int alwaysDot);
 void jwPretty( JWC_DECL0 );
 enum jwNodeType jwPop( JWC_DECL0 );
 void jwPush( JWC_DECL enum jwNodeType nodeType );
@@ -76,6 +76,7 @@ void jwOpen( JWC_DECL char *buffer, unsigned int buflen,
 	JWC(nodeStack)[0].elementNo= 0;
 	JWC(stackpos)=0;
   JWC(adIndent)=adIndent;
+  JWC(doubleAlwaysDot) = 1;
 	JWC(error)= JWRITE_OK;
 	JWC(callNo)= 1;
 	JWC(isPretty)= isPretty;
@@ -193,7 +194,7 @@ void jwObj_int( JWC_DECL const char *key, int value )
 
 void jwObj_double( JWC_DECL const char *key, double value )
 {
-	modp_dtoa2( value, JWC(tmpbuf), 6 );
+	modp_dtoa2( value, JWC(tmpbuf), 6, JWC(doubleAlwaysDot) );
 	jwObj_raw( JWC_PARAM key, JWC(tmpbuf) );
 }
 
@@ -258,7 +259,7 @@ void jwArr_int( JWC_DECL int value )
 
 void jwArr_double( JWC_DECL double value )
 {
-	modp_dtoa2( value, JWC(tmpbuf), 6 );
+	modp_dtoa2( value, JWC(tmpbuf), 6, JWC(doubleAlwaysDot) );
 	jwArr_raw( JWC_PARAM JWC(tmpbuf) );
 }
 
@@ -484,7 +485,7 @@ static const double pow10[] = {1, 10, 100, 1000, 10000, 100000, 1000000,
  * \param[in] precision  Number of digits to the right of the decimal point.
  *    Can only be 0-9.
  */
-void modp_dtoa2(double value, char* str, int prec)
+void modp_dtoa2(double value, char* str, int prec, int alwaysDot)
 {
     /* if input is larger than thres_max, revert to exponential */
     const double thres_max = (double)(0x7FFFFFFF);
@@ -551,37 +552,41 @@ void modp_dtoa2(double value, char* str, int prec)
     }
 
     if (prec == 0) {
-        diff = value - whole;
-        if (diff > 0.5) {
-            /* greater than 0.5, round up, e.g. 1.6 -> 2 */
-            ++whole;
-        } else if (diff == 0.5 && (whole & 1)) {
-            /* exactly 0.5 and ODD, then round up */
-            /* 1.5 -> 2, but 2.5 -> 2 */
-            ++whole;
-        }
+      diff = value - whole;
+      if (diff > 0.5) {
+          /* greater than 0.5, round up, e.g. 1.6 -> 2 */
+          ++whole;
+      } else if (diff == 0.5 && (whole & 1)) {
+          /* exactly 0.5 and ODD, then round up */
+          /* 1.5 -> 2, but 2.5 -> 2 */
+          ++whole;
+      }
 
         //vvvvvvvvvvvvvvvvvvv  Diff from modp_dto2
     } else if (frac) {
-        count = prec;
-        // now do fractional part, as an unsigned number
-        // we know it is not 0 but we can have leading zeros, these
-        // should be removed
-        while (!(frac % 10)) {
-            --count;
-            frac /= 10;
-        }
-        //^^^^^^^^^^^^^^^^^^^  Diff from modp_dto2
+      count = prec;
+      // now do fractional part, as an unsigned number
+      // we know it is not 0 but we can have leading zeros, these
+      // should be removed
+      while (!(frac % 10)) {
+          --count;
+          frac /= 10;
+      }
+      //^^^^^^^^^^^^^^^^^^^  Diff from modp_dto2
 
-        // now do fractional part, as an unsigned number
-        do {
-            --count;
-            *wstr++ = (char)(48 + (frac % 10));
-        } while (frac /= 10);
-        // add extra 0s
-        while (count-- > 0) *wstr++ = '0';
-        // add decimal
-        *wstr++ = '.';
+      // now do fractional part, as an unsigned number
+      do {
+          --count;
+          *wstr++ = (char)(48 + (frac % 10));
+      } while (frac /= 10);
+      // add extra 0s
+      while (count-- > 0) *wstr++ = '0';
+      // add decimal
+      *wstr++ = '.';
+    }
+    else if (alwaysDot) {
+      *wstr++ = '0';  // reversed, ofc
+      *wstr++ = '.';
     }
 
     // do whole part
@@ -589,7 +594,7 @@ void modp_dtoa2(double value, char* str, int prec)
     // Conversion. Number is reversed.
     do *wstr++ = (char)(48 + (whole % 10)); while (whole /= 10);
     if (neg) {
-        *wstr++ = '-';
+      *wstr++ = '-';
     }
     *wstr='\0';
     strreverse(str, wstr-1);
