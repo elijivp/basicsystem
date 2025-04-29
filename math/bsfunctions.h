@@ -4,6 +4,12 @@
 #include <math.h>
 
 inline float  fclamp(float v, float a, float b){ return v < a? a : v > b? b : v; }
+inline float  fclamp_from(float v, float a){ return v < a? a : v; }
+inline float  fclamp_to(float v, float b){ return v > b? b : v; }
+inline float  fmix(float a, float b, float c){ return a*(1.0f - c) + c*b; }
+inline float  fsqr(float a){ return a*a; }
+inline float  fquad(float a){ return a*a*a*a; }
+inline float  fsixt(float a){ return a*a*a*a*a*a; }
 inline int    fround(float v){ return v >= 0.0f ? int(v + 0.5f) : int(v - float(int(v-1)) + 0.5f) + int(v-1); }
 inline void   framp01(float* varr, int count){ for (int i=0; i<count; i++)  varr[i] = i/float(count-1); }
 

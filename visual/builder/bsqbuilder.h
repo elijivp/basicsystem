@@ -69,7 +69,8 @@ class BSBuilderManualUpdater;
 enum BSB_FLAGS {  BSB_NOFLAGS   =0,
                   BSB_PTRLOCAL      =0x1,
                   BSB_DONTPRESELECT =0x2,
-                  BSB_GOTODEFAULT   =0x4
+                  BSB_GOTODEFAULT   =0x4,
+                  BSB_FORCEEMITSUPPRESS  =0x8
                };
 
 class BSBuilderPrivate;
@@ -81,7 +82,7 @@ public:
   ~BSBuilder();
 public:
   enum BS_WRITEMODE { WRITE_OFF, WRITE_MANUAL, WRITE_IMMEDIATE };
-  enum  { READ_LAST=-1  };
+  enum  { READ_LAST=-1, READ_INITIAL=-2  };
   bool              setSettings(QString fname, QString prefix, QString firstGroup, BS_WRITEMODE, int section_to_read=READ_LAST, bool directwrite=false);  // own file. if bswritemode == WRITE_OFF, only read is available
   bool              setSettingsNoLoad(QString fname, QString prefix, QString firstGroup, BS_WRITEMODE, bool directwrite=false);  // own file. if bswritemode == WRITE_OFF, only read is available
   bool              setSettings(QSettings*, QString prefix, QString firstGroup, BS_WRITEMODE, int section_to_read=READ_LAST, bool directwrite=false);
@@ -92,6 +93,8 @@ public:
   int               settingsSectionsCount() const;        // -1 if settings not specified
   int               settingsSectionCurrent() const; // -1 if settings not specified
   const QString&    settingsSectionPrefix() const;
+  const QString&    settingsSectionInitial() const;
+  QString           settingsSectionName() const;
   void              settingsSectionsReview();
   QStringList       settingsSectionsNames();
   int               settingsSectionIndex(QString groupname);  //  -1 if not found
@@ -101,8 +104,9 @@ public slots:
   bool              settingsLoad(int section_index, bool restorewdgs=true);
   bool              settingsWStore();               // -1 if settings not specified
   bool              settingsWStoreNew(QString groupname);  // Place "" for numerable group name
-  int               settingsRemove(QString groupname);
-  int               settingsRemove(int section_index);    // returns current section
+  int               settingsRemove(QString groupname, int ifthis_nextload=-1, bool ifthis_restorewdgs=true);
+  int               settingsRemove(int section_index, int ifthis_nextload=-1, bool ifthis_restorewdgs=true);    // returns current section
+  bool              settingsSectionRename(QString newgroupname);    // returns current section
   void              settingsClearAll();
 public:
   QString           settingsRepresent(int section);

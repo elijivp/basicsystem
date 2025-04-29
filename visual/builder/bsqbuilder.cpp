@@ -55,7 +55,7 @@ enum  { SD_ELEMENTARY, SD_CORTAGE, SD_VECTOR, SD_STRINGLIST, SD_BYTEARRAY, SD_VS
 
 
 
-union bhbdataex_t;
+struct bhbdataex_t;
 struct hexfake_t{  unsigned int v; };
 struct bsszmem_t{  void* v; };
 inline void  deploy(bsszmem_t** p, unsigned int limit)
@@ -196,7 +196,7 @@ struct dataops_t
   fnp_fromushort_t    fnp_fromushort;
 };
 
-typedef void  (*fnp_towidget_t)(const void* data, const dataops_t&, const bhbdataex_t&, QObject* result);
+typedef void  (*fnp_towidget_t)(const void* data, const dataops_t&, const bhbdataex_t&, bool* noaction, QObject* result);
 
 
 template <typename T>
@@ -591,14 +591,12 @@ template <> class   ConnectAllocator<QVector<vstpack_ffff_t>>: public ConnectAll
 
 
 
-union bhbdataex_t
+struct  bhbdataex_t
 {
-  struct  
-  {
-    int           additiv;
-    int           special;
-  }   indexer;
-//  int           limit;
+  int           additiv;
+  int           special;
+  bool          esup_check;
+  bool          esup_register_next_action;
 };
 
 struct bhbelem_t
@@ -614,7 +612,9 @@ struct bhbelem_t
   
   void*               default_data_copy;
   void*               data;
-  QString             data_prer;
+  bool                data_contains;
+  QString             data_origin;
+  bool                data_prer;
   bhbdataex_t         dataex;
   dataops_t           dataops;
   
@@ -631,7 +631,7 @@ struct bhbelem_t
 Q_DECLARE_TYPEINFO(bhbelem_t, Q_MOVABLE_TYPE);
 
 template <class T>
-void   updatewdg_edit(const void* data, const dataops_t& cc, const bhbdataex_t&, QObject* dst)
+void   updatewdg_edit(const void* data, const dataops_t& cc, const bhbdataex_t&, bool*, QObject* dst)
 {
   QString text;
   cc.fnp_tostring(data, &text);
@@ -643,67 +643,85 @@ void   updatewdg_edit(const void* data, const dataops_t& cc, const bhbdataex_t&,
 //  ((QLineEdit*)result)->setText(from.toByteArray().data());
 //}
 
-static void updatewdg_abchecked_bool(const void* data, const dataops_t& cc, const bhbdataex_t&, QObject* result)
+static void updatewdg_abchecked_bool(const void* data, const dataops_t& cc, const bhbdataex_t&, bool*, QObject* result)
 { ((QAbstractButton*)result)->setChecked(cc.fnp_tobool(data));  }
-static void updatewdg_abchecked_int(const void* data, const dataops_t& cc, const bhbdataex_t& dex, QObject* result)
-{ ((QAbstractButton*)result)->setChecked(cc.fnp_toint(data) - dex.indexer.additiv);  }
-static void updatewdg_btngroup(const void* data, const dataops_t& cc, const bhbdataex_t& dex, QObject* result)
+static void updatewdg_abchecked_int(const void* data, const dataops_t& cc, const bhbdataex_t& dex, bool*, QObject* result)
+{ ((QAbstractButton*)result)->setChecked(cc.fnp_toint(data) - dex.additiv);  }
+static void updatewdg_btngroup(const void* data, const dataops_t& cc, const bhbdataex_t& dex, bool* noaction, QObject* result)
 {
-  int idchecked = cc.fnp_toint(data) - dex.indexer.additiv;
+  int idchecked = cc.fnp_toint(data) - dex.additiv;
   if (idchecked != ((QButtonGroup*)result)->checkedId())
 //    ((QButtonGroup*)result)->button(idchecked)->setChecked(true);
     ((QButtonGroup*)result)->button(idchecked)->click();
+  else
+    *noaction = true;
 }
-static void updatewdg_btngroupucx(const void* data, const dataops_t& cc, const bhbdataex_t& dex, QObject* result)
+static void updatewdg_btngroupucx(const void* data, const dataops_t& cc, const bhbdataex_t& dex, bool* noaction, QObject* result)
 {
   int idata = cc.fnp_toint(data);
-//  qDebug()<<idata<<dex.indexer.special<<dex.indexer.additiv;
-  if (idata == dex.indexer.special)
+  int cid = ((QButtonGroup*)result)->checkedId();
+//  qDebug()<<idata<<dex.special<<dex.additiv<<"            "<<cid;
+  if (idata == dex.special)
   {
-    int cid = ((QButtonGroup*)result)->checkedId();
     if (cid != -1)
       ((QButtonGroup*)result)->button(cid)->click();
+    else
+      *noaction = true;
   }
   else
   {
-    int idchecked = idata - dex.indexer.additiv;
-    if (idchecked != ((QButtonGroup*)result)->checkedId())
-  //    ((QButtonGroup*)result)->button(idchecked)->setChecked(true);
+    int idchecked = idata - dex.additiv;
+    if (cid != idchecked)
+    {
+      if (cid != -1)
+      {
+        ((QButtonGroup*)result)->blockSignals(true);
+        ((QButtonGroup*)result)->button(cid)->click();
+        ((QButtonGroup*)result)->blockSignals(false);
+      }
       ((QButtonGroup*)result)->button(idchecked)->click();
+    }
+    else
+      *noaction = true;
+//    qDebug()<<"CHEEEEEEEEEEEEKING: "<<idchecked<<((QButtonGroup*)result)->button(idchecked)->text();
   }
 }
-static void updatewdg_spinbox(const void* data, const dataops_t& cc, const bhbdataex_t& dex, QObject* result)
-{ ((QSpinBox*)result)->setValue(cc.fnp_toint(data) - dex.indexer.additiv); }
-static void updatewdg_doublespinbox(const void* data, const dataops_t& cc, const bhbdataex_t& /*dex*/, QObject* result)
+static void updatewdg_spinbox(const void* data, const dataops_t& cc, const bhbdataex_t& dex, bool*, QObject* result)
+{ ((QSpinBox*)result)->setValue(cc.fnp_toint(data) - dex.additiv); }
+static void updatewdg_doublespinbox(const void* data, const dataops_t& cc, const bhbdataex_t& /*dex*/, bool*, QObject* result)
 { ((QDoubleSpinBox*)result)->setValue(cc.fnp_todouble(data)); }
-static void updatewdg_combobox(const void* data, const dataops_t& cc, const bhbdataex_t& dex, QObject* result)
+static void updatewdg_combobox(const void* data, const dataops_t& cc, const bhbdataex_t& dex, bool* noaction, QObject* result)
 {
-  int id = cc.fnp_toint(data) - dex.indexer.additiv;
+  int id = cc.fnp_toint(data) - dex.additiv;
   if (id != ((QComboBox*)result)->currentIndex())
     ((QComboBox*)result)->setCurrentIndex(id);
+  else
+    *noaction = true;
 }
-static void updatewdg_tabbar(const void* data, const dataops_t& cc, const bhbdataex_t& dex, QObject* result)
+static void updatewdg_tabbar(const void* data, const dataops_t& cc, const bhbdataex_t& dex, bool* noaction, QObject* result)
 {
-  int id = cc.fnp_toint(data) - dex.indexer.additiv;
+  int id = cc.fnp_toint(data) - dex.additiv;
   if (id != ((QTabBar*)result)->currentIndex())
     ((QTabBar*)result)->setCurrentIndex(id);
+  else
+    *noaction = true;
 }
-static void updatewdg_tabwidget(const void* data, const dataops_t& cc, const bhbdataex_t& dex, QObject* result)
+static void updatewdg_tabwidget(const void* data, const dataops_t& cc, const bhbdataex_t& dex, bool*, QObject* result)
 {
-  int id = cc.fnp_toint(data) - dex.indexer.additiv;
+  int id = cc.fnp_toint(data) - dex.additiv;
   ((QTabWidget*)result)->setCurrentIndex(id);
 }
-static void updatewdg_slider_int(const void* data, const dataops_t& cc, const bhbdataex_t& dex, QObject* result)
+static void updatewdg_slider_int(const void* data, const dataops_t& cc, const bhbdataex_t& dex, bool*, QObject* result)
 {
-  int id = cc.fnp_toint(data) - dex.indexer.additiv;
+  int id = cc.fnp_toint(data) - dex.additiv;
   ((QAbstractSlider*)result)->setValue(id);
 }
-static void updatewdg_slider_float(const void* data, const dataops_t& cc, const bhbdataex_t& dex, QObject* result)
+static void updatewdg_slider_float(const void* data, const dataops_t& cc, const bhbdataex_t& dex, bool*, QObject* result)
 {
-  int id = int(cc.fnp_tofloat(data)*(dex.indexer.additiv));
+  int id = int(cc.fnp_tofloat(data)*(dex.additiv));
   ((QAbstractSlider*)result)->setValue(id);
 }
-static void updatewdg_splitter(const void* data, const dataops_t& cc, const bhbdataex_t& /*dex*/, QObject* result)
+static void updatewdg_splitter(const void* data, const dataops_t& cc, const bhbdataex_t& /*dex*/, bool*, QObject* result)
 {
   Q_ASSERT(cc._sd_debug == SD_CORTAGE);
 //  const QVector<vstpack_i_t>* vp = (const QVector<vstpack_i_t>*)data;
@@ -717,7 +735,7 @@ static void updatewdg_splitter(const void* data, const dataops_t& cc, const bhbd
     slist.append(vp->int_at(i, 0));
   ((QSplitter*)result)->setSizes(slist);
 }
-static void updatewdg_cortages(const void* data, const dataops_t& cc, const bhbdataex_t& /*dex*/, QObject* result)
+static void updatewdg_cortages(const void* data, const dataops_t& cc, const bhbdataex_t& /*dex*/, bool*, QObject* result)
 {
   Q_ASSERT(cc._sd_debug == SD_CORTAGE);
   ((QxCortages*)result)->setCortages(*(BSCortages*)data);
@@ -736,7 +754,7 @@ public:
   QVector<IBSFeedback*>       srswLoadback;
   typedef QList<bhbkey_t>     bhblist_t;
   QString                     strSectionPrefix;
-  QString                     strInitialSectionPref;
+  QString                     strInitialSection;
   QStringList                 strCachedSectionPrefs;
 public:
   QSettings*                  fileSets;
@@ -889,6 +907,7 @@ public:
 };
 
 
+#define GENERATE_PREF(groupname)    pImpl->strSectionPrefix + groupname + "/"
 
 BSBuilder::BSBuilder(QObject *parent) : QObject(parent)
 {
@@ -925,19 +944,13 @@ bool BSBuilder::setSettingsNoLoad(QSettings *psets, QString prefix, QString firs
   pImpl->setsModeWrite = writemode;
   pImpl->setsDirectWrite = directwrite;
   pImpl->strSectionPrefix = prefix;
+  pImpl->strInitialSection = firstGroup.isEmpty() ? "initial/" : firstGroup;  
   
-  pImpl->strInitialSectionPref = pImpl->strSectionPrefix == "" && firstGroup == ""? "initial/" : 
-                                          pImpl->strSectionPrefix + firstGroup + "/";
-  
-  pImpl->sectionIndexCurrent = 0;
+  pImpl->sectionIndexCurrent = -1;  /// FOR PASS REVIEW ONLY!
   settingsSectionsReview();
-//  qDebug()<<pImpl->strCachedSectionPrefs;
   if (pImpl->strCachedSectionPrefs.isEmpty())
-  {
-    pImpl->strCachedSectionPrefs.append(pImpl->strInitialSectionPref);
-//    if (directwrite)
-//      pImpl->reserializeCurrentSection();
-  }
+    pImpl->strCachedSectionPrefs.append(GENERATE_PREF(pImpl->strInitialSection));
+  pImpl->sectionIndexCurrent = 0;
   return true;
 }
 
@@ -945,33 +958,14 @@ bool BSBuilder::setSettings(QSettings *psets, QString prefix, QString firstGroup
 {
   if (setSettingsNoLoad(psets, prefix, firstGroup, writemode, directwrite) == false)
     return false;
-  if (pImpl->strCachedSectionPrefs.isEmpty() == false)
-  {
-    if (section_to_read == READ_LAST)
-      settingsLoadLast();
-    else if (section_to_read >= 0 && section_to_read < pImpl->strCachedSectionPrefs.count())
-      settingsLoad(section_to_read);
-  }
-  return true;
+  if (section_to_read == READ_LAST)
+    return settingsLoadLast();
+  if (section_to_read == READ_INITIAL)
+    return settingsLoad(settingsSectionInitial());
+  if (section_to_read >= 0 && section_to_read < pImpl->strCachedSectionPrefs.count())
+    return settingsLoad(section_to_read);
+  return false;
 }
-
-//bool BSBuilder::setSettings(const BSBuilder* cpy, bool autoread, BS_WRITEMODE sm, bool directwrite)
-//{
-//  if (cpy == nullptr)
-//    return false;
-//  if (cpy->pImpl->fileSets == nullptr)
-//    return false;
-//  pImpl->fileSets = cpy->pImpl->fileSets;
-//  pImpl->setsModeWrite = sm;
-//  pImpl->setsDirectWrite = directwrite;
-//  pImpl->strSectionPrefix = cpy->pImpl->strSectionPrefix;
-//  pImpl->sectionIndexCurrent = cpy->pImpl->sectionIndexCurrent;
-//  pImpl->sectionMaxStored = cpy->pImpl->sectionMaxStored;
-//  pImpl->strCachedSectionPrefs.append(cpy->pImpl->strCachedSectionPrefs[0]);
-// asdasdv settingsSectionsReview();
-//  if (autoread) settingsLoad();
-//  return true;
-//}
 
 QSettings* BSBuilder::detachSettings()
 {
@@ -1004,18 +998,18 @@ bool BSBuilder::settingsWStoreNew(QString groupname)
     settingsLoad(indexof);
     return true;
   }
-  pImpl->strCachedSectionPrefs.append(pImpl->strSectionPrefix + groupname + "/");
+  pImpl->strCachedSectionPrefs.append(GENERATE_PREF(groupname));
   pImpl->sectionIndexCurrent = pImpl->strCachedSectionPrefs.count()-1;
   pImpl->reserializeCurrentSection();
   return true;
 }
 
-int BSBuilder::settingsRemove(QString groupname)
+int BSBuilder::settingsRemove(QString groupname, int ifthis_nextload, bool ifthis_restorewdgs)
 {
-  return settingsRemove(settingsSectionIndex(groupname));
+  return settingsRemove(settingsSectionIndex(groupname), ifthis_nextload, ifthis_restorewdgs);
 }
 
-int BSBuilder::settingsRemove(int section_index)
+int BSBuilder::settingsRemove(int section_index, int ifthis_nextload, bool ifthis_restorewdgs)
 {
   if (pImpl->fileSets == NULL)
     return -1;
@@ -1049,17 +1043,92 @@ int BSBuilder::settingsRemove(int section_index)
 //        }
 //      }
 //    }
-  
   if (section_index > pImpl->sectionIndexCurrent)
     ;
   else
   {
-    pImpl->sectionIndexCurrent -= 1;
+    if (ifthis_nextload == -1)
+      pImpl->sectionIndexCurrent -= 1;
+    else
+      pImpl->sectionIndexCurrent = ifthis_nextload;
     if (pImpl->sectionIndexCurrent < 0)
       pImpl->sectionIndexCurrent = 0;
-    settingsLoad(pImpl->sectionIndexCurrent, true);
+    settingsLoad(pImpl->sectionIndexCurrent, ifthis_restorewdgs);
   }
   return pImpl->sectionIndexCurrent;
+}
+
+bool BSBuilder::settingsSectionRename(QString new_groupname)
+{
+  if (pImpl->fileSets == NULL)
+    return -1;
+  int scount = settingsSectionsCount();
+  if (scount <= 1)
+    return false;
+  QString new_prefname = GENERATE_PREF(new_groupname);
+  if (pImpl->strCachedSectionPrefs.contains(new_prefname))
+    return false;
+  
+  pImpl->fileSets->sync();
+  {
+    pImpl->fileSets->beginGroup(pImpl->strCachedSectionPrefs[settingsSectionCurrent()]);
+    pImpl->fileSets->remove("");
+    pImpl->fileSets->endGroup();
+    pImpl->strCachedSectionPrefs.removeAt(settingsSectionCurrent());
+    
+    QStringList ownKeys = pImpl->srswHash.keys();
+    int osize = ownKeys.size();
+    pImpl->fileSets->beginGroup(new_prefname);
+    for (int c=0; c<osize; c++)
+    {
+      const bhbkey_t& key = bhbkey_unpack<bhbkey_t>(ownKeys[c]);
+      const bhbelem_t& elem = pImpl->srswHash[key];
+      if (elem.data_contains)
+        pImpl->fileSets->setValue(elem.writedesc, elem.data_origin);
+    }
+    pImpl->fileSets->endGroup();
+    pImpl->strCachedSectionPrefs.append(new_prefname);
+    pImpl->sectionIndexCurrent = pImpl->strCachedSectionPrefs.count()-1;
+  }
+//  settingsSectionsReview();
+//  pImpl->sectionIndexCurrent = settingsSectionIndex(newname);
+  
+//  pImpl->fileSets->beginGroup(pImpl->strInitialSectionPref);
+//  pImpl->fileSets->setValue(pImpl->strCachedSectionPrefs[section_index], newname);
+//  pImpl->strCachedSectionPrefs[section_index] = newname;
+//  pImpl->fileSets->endGroup();
+//  QFile file(pImpl->fileSets->fileName());
+//  if (file.open(QFile::ReadWrite) == false)
+//    return false;
+  
+//  QByteArray origin = QString("[%1]").arg(pImpl->strCachedSectionPrefs[section_index]).toUtf8();
+//  const int maxname = 128;
+//  const int maxlen = 8192;
+//  char buffer_ex[maxname + maxlen];
+//  char* buffer = &buffer_ex[maxname];
+//  while (true)
+//  {
+//    qint64 pos = file.pos();
+//    int readed = file.read(buffer, maxlen);
+//    if (readed <= 0)
+//      break;
+//    QByteArray qba(buffer_ex, maxname + readed);
+//    int iof = qba.indexOf(origin);
+//    if (iof != -1)
+//    {
+//      int ioe = iof + origin.length();
+//      file.seek(pos + iof);
+      
+//      break;
+//    }
+    
+//    if (readed > maxname)
+//      memcpy(buffer_ex, &buffer[readed - maxname], maxname);
+//  }
+  
+//  for (int i=0; i)
+  
+  return true;
 }
 
 /// CONTRACT:
@@ -1071,32 +1140,6 @@ int BSBuilder::settingsSectionsCount() const
     return -1;
   
   return pImpl->strCachedSectionPrefs.count();
-
-//  if (pImpl->sectionIndexStoredMax == BSBuilderPrivate::SMS_UNDEFINED)
-//  {
-//    QStringList qsl = pImpl->fileSets->childGroups();
-//    int maxvalue = -1;
-//    QString first = pImpl->strCachedSectionPrefs.front();
-//    pImpl->strCachedSectionPrefs.clear();
-//    for (QStringList::iterator iter=qsl.begin(); iter != qsl.end(); ++iter)
-//      if (iter->startsWith(pImpl->strSectionPrefix))
-//      {
-//        pImpl->strCachedSectionPrefs.append(*iter + "/");
-//        maxvalue++;
-//      }
-//    if (maxvalue == -1)
-//    {
-//      pImpl->strCachedSectionPrefs.append(first);
-//      pImpl->sectionIndexCurrent = 0;
-//      pImpl->sectionIndexStoredMax = BSBuilderPrivate::SMS_BEFORE;
-//    }
-//    else
-//    {
-//      pImpl->sectionIndexCurrent = maxvalue;
-//      pImpl->sectionIndexStoredMax = maxvalue;
-//    }
-//  }
-//  return pImpl->sectionIndexStoredMax + 1; // for SMS_BEFORE this cause -1+1= 0
 }
 
 int BSBuilder::settingsSectionCurrent() const
@@ -1111,18 +1154,42 @@ const QString&    BSBuilder::settingsSectionPrefix() const
   return pImpl->strSectionPrefix;
 }
 
+const QString& BSBuilder::settingsSectionInitial() const
+{
+  return pImpl->strInitialSection;
+}
+
+QString BSBuilder::settingsSectionName() const
+{
+  int split = pImpl->strSectionPrefix.length();
+  int length = pImpl->strCachedSectionPrefs[pImpl->sectionIndexCurrent].length();
+  return pImpl->strCachedSectionPrefs[pImpl->sectionIndexCurrent].mid(split, length - split - 1);
+}
+
 void BSBuilder::settingsSectionsReview()
 {
   if (pImpl->fileSets == NULL)
     return;
 
+  QString ownname;
+  if (pImpl->sectionIndexCurrent >= 0)
+    ownname = pImpl->strCachedSectionPrefs[pImpl->sectionIndexCurrent];
+  
   QStringList qsl = pImpl->fileSets->childGroups();
-  //QString first = pImpl->strCachedSectionPrefs.front();
   pImpl->strCachedSectionPrefs.clear();
-  //pImpl->strCachedSectionPrefs.append(first);
-  for (QStringList::iterator iter=qsl.begin(); iter != qsl.end(); ++iter)
-    if (iter->startsWith(pImpl->strSectionPrefix))
-      pImpl->strCachedSectionPrefs.append(*iter + "/");
+  if (qsl.isEmpty())
+  {
+    pImpl->strCachedSectionPrefs.append(GENERATE_PREF(pImpl->strInitialSection));
+  }
+  else
+  {
+    for (QStringList::iterator iter=qsl.begin(); iter != qsl.end(); ++iter)
+      if (iter->startsWith(pImpl->strSectionPrefix))
+        pImpl->strCachedSectionPrefs.append(*iter + "/");
+  }
+  
+  if (pImpl->sectionIndexCurrent >= 0)
+    pImpl->sectionIndexCurrent = pImpl->strCachedSectionPrefs.indexOf(ownname);
 }
 
 QStringList BSBuilder::settingsSectionsNames()
@@ -1143,7 +1210,7 @@ QStringList BSBuilder::settingsSectionsNames()
 int BSBuilder::settingsSectionIndex(QString groupname)
 {
   if (pImpl->fileSets != NULL && groupname.length() != 0)
-    return pImpl->strCachedSectionPrefs.indexOf(pImpl->strSectionPrefix + groupname + "/");
+    return pImpl->strCachedSectionPrefs.indexOf(GENERATE_PREF(groupname));
   return -1;
 }
 
@@ -1207,6 +1274,7 @@ bool BSBuilder::settingsLoad(int section_index, bool restorewdgs)
     {
       bp.key = bhbkey_unpack<bhbkey_t>(ownKeys[i]);
       bp.pelem = &pImpl->srswHash[bp.key];
+      bp.pelem->data_contains = false;
       bp.upflag = false;
       bhbelemlist.push_back(bp);
     }
@@ -1217,17 +1285,22 @@ bool BSBuilder::settingsLoad(int section_index, bool restorewdgs)
   childKeys = pImpl->fileSets->childKeys();
   for (int i=0; i<childKeys.size(); i++)
   {
-    bhbkey_t key = bhbkey_unpack<bhbkey_t>(childKeys[i]);
-    bool found = false;
+    bhbkey_t  key = bhbkey_unpack<bhbkey_t>(childKeys[i]);
+    bool      found = false;
+    QString   data_value = pImpl->fileSets->value(childKeys[i]).toString();
     for (int j=0; j<bhbelemlist.size() && !found; j++)
     {
       if (bhbelemlist[j].key == key)
       {
-        QString str(pImpl->fileSets->value(childKeys[i]).toString());
+        bhbelemlist[j].pelem->data_contains = true;
+        bhbelemlist[j].pelem->data_origin = data_value;
         if (bhbelemlist[j].pelem->data == nullptr)
-          bhbelemlist[j].pelem->data_prer = str;
+          bhbelemlist[j].pelem->data_prer = !data_value.isEmpty();
         else
-          bhbelemlist[j].pelem->dataops.fnp_fromstring(str, bhbelemlist[j].pelem->data);
+        {
+          bhbelemlist[j].pelem->dataops.fnp_fromstring(data_value, bhbelemlist[j].pelem->data);
+          bhbelemlist[j].pelem->data_prer = false;
+        }
         bhbelemlist[j].upflag = true;
         found = true;
       }
@@ -1239,8 +1312,7 @@ bool BSBuilder::settingsLoad(int section_index, bool restorewdgs)
       elem.feedback = nullptr;
       elem.serialize_banned = bhbelem_t::BANNED_BY_NOWIDGET;
       
-      elem.dataex.indexer.additiv = 0;
-      
+      memset(&elem.dataex, 0, sizeof(elem.dataex));
       memset(&elem.dataops, 0, sizeof(elem.dataops));
       elem.dataops._sd_debug = SD_READED_BUT_UNKNOWN;
       
@@ -1254,7 +1326,9 @@ bool BSBuilder::settingsLoad(int section_index, bool restorewdgs)
       
       elem.data = nullptr;
       elem.default_data_copy = nullptr;
-      elem.data_prer = pImpl->fileSets->value(childKeys[i]).toString();
+      elem.data_contains = true;
+      elem.data_origin = data_value;
+      elem.data_prer = !data_value.isEmpty();
       pImpl->srswHash.insert(key, elem);
     }
   }
@@ -1295,7 +1369,7 @@ void BSBuilder::settingsClearAll()
   {
     pImpl->fileSets->clear();
     pImpl->strCachedSectionPrefs.clear();
-    pImpl->strCachedSectionPrefs.append(pImpl->strInitialSectionPref);
+    pImpl->strCachedSectionPrefs.append(GENERATE_PREF(pImpl->strInitialSection));
     pImpl->sectionIndexCurrent = 0;
   }
 }
@@ -1984,7 +2058,7 @@ QxCortages* BSBuilder::addCortages(const bhbkey_t& key, int mincount, int maxcou
                                             return value; \
                                           bhbelem_t& be = pImpl->srswHash[key]; \
                                           if (be.dataops.func) return be.dataops.func(be.data); \
-                                          if (allownativecast && be.data_prer.isEmpty() == false)   return be.data_prer.func2(); \
+                                          if (allownativecast && be.data_prer)   return be.data_origin.func2(); \
                                           return value;
 
 bool BSBuilder::watch(const bhbkey_t& key, bool value, bool allownativecast) const 
@@ -1993,10 +2067,10 @@ bool BSBuilder::watch(const bhbkey_t& key, bool value, bool allownativecast) con
     return value;
   bhbelem_t& be = pImpl->srswHash[key];
   if (be.dataops.fnp_tobool) return be.dataops.fnp_tobool(be.data);
-  if (allownativecast && be.data_prer.isEmpty() == false)
+  if (allownativecast && be.data_prer)
   {
-    if (be.data_prer == "true")   return true;
-    if (be.data_prer == "false")   return false;
+    if (be.data_origin == "true")   return true;
+    if (be.data_origin == "false")   return false;
   }
   return value;
 }
@@ -2018,7 +2092,7 @@ QString BSBuilder::watch(const bhbkey_t& key, const QString& value, bool allowna
     return result;
   }
   if (allownativecast)
-    return be.data_prer;
+    return be.data_origin;
   return value;
 }
 QStringList BSBuilder::watch(const bhbkey_t& key, const QStringList& value) const
@@ -2087,7 +2161,8 @@ vstpack_ffff_t  BSBuilder::watch(const bhbkey_t& key, const vstpack_ffff_t& valu
   { \
     Q_ASSERT(be.param_towidget_widget != nullptr); \
     if (be.param_towidget_ntbelocked)  be.param_towidget_widget->blockSignals(true); \
-    be.fnp_towidget(be.data, be.dataops, be.dataex, be.param_towidget_widget); \
+    else if (be.dataex.esup_check)  be.dataex.esup_register_next_action = false; \
+    be.fnp_towidget(be.data, be.dataops, be.dataex, &be.dataex.esup_register_next_action, be.param_towidget_widget); \
     if (be.param_towidget_ntbelocked)  be.param_towidget_widget->blockSignals(false); \
   } \
   if (pImpl->setsModeWrite == BSBuilder::WRITE_IMMEDIATE) \
@@ -2128,7 +2203,8 @@ bool BSBuilder::backtrace(const bhbkey_t& key)
     {
       Q_ASSERT(be.param_towidget_widget != nullptr);
       if (be.param_towidget_ntbelocked)  be.param_towidget_widget->blockSignals(true);
-      be.fnp_towidget(be.data, be.dataops, be.dataex, be.param_towidget_widget);
+      else if (be.dataex.esup_check) be.dataex.esup_register_next_action = false;
+      be.fnp_towidget(be.data, be.dataops, be.dataex, &be.dataex.esup_register_next_action, be.param_towidget_widget);
       if (be.param_towidget_ntbelocked)  be.param_towidget_widget->blockSignals(false);
     }
     if (pImpl->setsModeWrite == BSBuilder::WRITE_IMMEDIATE)
@@ -2291,7 +2367,12 @@ void BSBuilder::slt_changedidx(int idx)
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   Q_ASSERT(pImpl->srswHash.contains(key));
   bhbelem_t& be = pImpl->srswHash[key];
-  be.dataops.fnp_fromint(idx + be.dataex.indexer.additiv, be.data);
+  if (be.dataex.esup_check && be.dataex.esup_register_next_action == false)
+  {
+    be.dataex.esup_register_next_action = true;
+    return;
+  }
+  be.dataops.fnp_fromint(idx + be.dataex.additiv, be.data);
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
 
@@ -2304,19 +2385,24 @@ void BSBuilder::slt_changedidxucx(int idx)
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   Q_ASSERT(pImpl->srswHash.contains(key));
   bhbelem_t& be = pImpl->srswHash[key];
+  if (be.dataex.esup_check && be.dataex.esup_register_next_action == false)
+  {
+    be.dataex.esup_register_next_action = true;
+    return;
+  }
   int current = be.dataops.fnp_toint(be.data);
-//  qDebug()<<"SPECIAL is "<<be.dataex.indexer.special<<"   "<<be.writedesc;
-  if (current == be.dataex.indexer.additiv + idx)
-    be.dataops.fnp_fromint(be.dataex.indexer.special, be.data);
-  else if (current == be.dataex.indexer.special)
-    be.dataops.fnp_fromint(be.dataex.indexer.additiv + idx, be.data);
+//  qDebug()<<"SPECIAL is "<<be.dataex.special<<"   "<<be.writedesc;
+  if (current == be.dataex.additiv + idx)
+    be.dataops.fnp_fromint(be.dataex.special, be.data);
+  else if (current == be.dataex.special)
+    be.dataops.fnp_fromint(be.dataex.additiv + idx, be.data);
   else
   {
-    int previdx = current - be.dataex.indexer.additiv;
+    int previdx = current - be.dataex.additiv;
     QAbstractButton* pbtn = ((QButtonGroup*)sender())->button(previdx);
     if (pbtn)
       pbtn->setChecked(false);
-    be.dataops.fnp_fromint(be.dataex.indexer.additiv + idx, be.data);
+    be.dataops.fnp_fromint(be.dataex.additiv + idx, be.data);
   }
   
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
@@ -2331,7 +2417,7 @@ void BSBuilder::slt_changedreslider(int idx)
   const bhbkey_t key(bhbkey_fromproperty<bhbkey_t>(sender()->property("bhbkey")));
   Q_ASSERT(pImpl->srswHash.contains(key));
   bhbelem_t& be = pImpl->srswHash[key];
-  be.dataops.fnp_fromfloat(idx/float(be.dataex.indexer.additiv), be.data);
+  be.dataops.fnp_fromfloat(idx/float(be.dataex.additiv), be.data);
   if (pImpl->setsModeWrite == WRITE_IMMEDIATE)
     pImpl->serialize(be);
 
@@ -2422,7 +2508,8 @@ void BSBuilder::do_updateView(bhbelem_t* be)
   {
     Q_ASSERT(be->param_towidget_widget != nullptr);
     if (be->param_towidget_ntbelocked)  be->param_towidget_widget->blockSignals(true);
-    be->fnp_towidget(be->data, be->dataops, be->dataex, be->param_towidget_widget);
+    else if (be->dataex.esup_check) be->dataex.esup_register_next_action = false;
+    be->fnp_towidget(be->data, be->dataops, be->dataex, &be->dataex.esup_register_next_action, be->param_towidget_widget);
     if (be->param_towidget_ntbelocked)  be->param_towidget_widget->blockSignals(false);
   }
 }
@@ -2527,9 +2614,9 @@ hash_iterator_t   BSBuilderPrivate::connectHashBase(const bhbkey_t& key, Connect
       else
       {
 //        Q_ASSERT(pelem->data_prer.isEmpty() == false);
-        pelem->dataops.fnp_fromstring(pelem->data_prer, pelem->data);
+        pelem->dataops.fnp_fromstring(pelem->data_origin, pelem->data);
       }
-      pelem->data_prer.clear();
+      pelem->data_prer = false;
     }
     else
     {
@@ -2657,7 +2744,7 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QLineEdit
   result->setProperty("bhbkey", pelem.key());
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
   {
-    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, pelem->param_towidget_widget);
+    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, &pelem->dataex.esup_register_next_action, pelem->param_towidget_widget);
   }
   
 #if QT_VERSION >= 0x050000
@@ -2672,11 +2759,11 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QAbstract
   pelem->fnp_towidget = slider_int? updatewdg_slider_int : updatewdg_slider_float;
   pelem->param_towidget_widget = result;
   pelem->param_towidget_ntbelocked = true;
-  pelem->dataex.indexer.additiv = additiv;
+  pelem->dataex.additiv = additiv;
   result->setProperty("bhbkey", pelem.key());
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
   {
-    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, pelem->param_towidget_widget);
+    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, &pelem->dataex.esup_register_next_action, pelem->param_towidget_widget);
   }
   
   if (slider_int)
@@ -2702,7 +2789,7 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QAbstract
 {
   if (btnspecs == CA_CLICK)
     pelem->serialize_banned =  bhbelem_t::BANNED_MANUAL;
-  pelem->dataex.indexer.additiv = additiv;
+  pelem->dataex.additiv = additiv;
   
   pelem->fnp_towidget = btnspecs == CA_CLICK? nullptr : updatewdg_abchecked_bool;
   pelem->param_towidget_widget = result;
@@ -2710,7 +2797,7 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QAbstract
   result->setProperty("bhbkey", pelem.key());
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
   {
-    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, pelem->param_towidget_widget);
+    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, &pelem->dataex.esup_register_next_action, pelem->param_towidget_widget);
   }
   if (btnspecs != CA_CLICK)
   {
@@ -2730,7 +2817,7 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QSpinBox 
   result->setProperty("bhbkey", pelem.key());
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
   {
-    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, pelem->param_towidget_widget);
+    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, &pelem->dataex.esup_register_next_action, pelem->param_towidget_widget);
   }
 #if QT_VERSION >= 0x050000
   QObject::connect(result, static_cast<void (QSpinBox::*)(int)>(&QSpinBox::valueChanged), pbsb, &BSBuilder::slt_changedidx);
@@ -2747,7 +2834,7 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QDoubleSp
   result->setProperty("bhbkey", pelem.key());
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
   {
-    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, pelem->param_towidget_widget);
+    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, &pelem->dataex.esup_register_next_action, pelem->param_towidget_widget);
   }
 #if QT_VERSION >= 0x050000
   QObject::connect(result, static_cast<void (QDoubleSpinBox::*)(double)>(&QDoubleSpinBox::valueChanged), pbsb, &BSBuilder::slt_changeddouble);
@@ -2758,18 +2845,26 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QDoubleSp
 
 void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QButtonGroup *result, int additiv, bool uncheckable, int uncheckedidx)
 {
-  pelem->dataex.indexer.additiv = additiv;
-  pelem->dataex.indexer.special = uncheckedidx;
+  pelem->dataex.additiv = additiv;
+  pelem->dataex.special = uncheckedidx;
   if (uncheckable == false)
     pelem->fnp_towidget = updatewdg_btngroup;
   else
     pelem->fnp_towidget = updatewdg_btngroupucx;
+  
+  if (flags & BSB_FORCEEMITSUPPRESS)
+    pelem->param_towidget_ntbelocked = true;
+  else
+  {
+    pelem->dataex.esup_check = true;
+    pelem->dataex.esup_register_next_action = true;
+    pelem->param_towidget_ntbelocked = false;
+  }
   pelem->param_towidget_widget = result;
-  pelem->param_towidget_ntbelocked = false;
   result->setProperty("bhbkey", pelem.key());
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
   {
-    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, pelem->param_towidget_widget);
+    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, &pelem->dataex.esup_register_next_action, pelem->param_towidget_widget);
   }
   
   if (uncheckable == false)
@@ -2799,11 +2894,11 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QComboBox
   pelem->fnp_towidget = updatewdg_combobox;
   pelem->param_towidget_widget = result;
   pelem->param_towidget_ntbelocked = true;
-  pelem->dataex.indexer.additiv = additiv;
+  pelem->dataex.additiv = additiv;
   result->setProperty("bhbkey", pelem.key());
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
   {
-    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, pelem->param_towidget_widget);
+    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, &pelem->dataex.esup_register_next_action, pelem->param_towidget_widget);
   }
 #if QT_VERSION >= 0x050000
   QObject::connect(result, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), pbsb, &BSBuilder::slt_changedidx);
@@ -2816,12 +2911,19 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QTabBar *
 {
   pelem->fnp_towidget = updatewdg_tabbar;
   pelem->param_towidget_widget = result;
-  pelem->param_towidget_ntbelocked = false;
-  pelem->dataex.indexer.additiv = additiv;
+  if (flags & BSB_FORCEEMITSUPPRESS)
+    pelem->param_towidget_ntbelocked = true;
+  else
+  {
+    pelem->dataex.esup_check = true;
+    pelem->dataex.esup_register_next_action = true;
+    pelem->param_towidget_ntbelocked = false;
+  }
+  pelem->dataex.additiv = additiv;
   result->setProperty("bhbkey", pelem.key());
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
   {
-    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, pelem->param_towidget_widget);
+    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, &pelem->dataex.esup_register_next_action, pelem->param_towidget_widget);
   }
 #if QT_VERSION >= 0x050000
   QObject::connect(result, &QTabBar::currentChanged, pbsb, &BSBuilder::slt_changedidx);
@@ -2834,12 +2936,19 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QTabWidge
 {
   pelem->fnp_towidget = updatewdg_tabwidget;
   pelem->param_towidget_widget = result;
-  pelem->param_towidget_ntbelocked = false;
-  pelem->dataex.indexer.additiv = additiv;
+  if (flags & BSB_FORCEEMITSUPPRESS)
+    pelem->param_towidget_ntbelocked = true;
+  else
+  {
+    pelem->dataex.esup_check = true;
+    pelem->dataex.esup_register_next_action = true;
+    pelem->param_towidget_ntbelocked = false;
+  }
+  pelem->dataex.additiv = additiv;
   result->setProperty("bhbkey", pelem.key());
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
   {
-    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, pelem->param_towidget_widget);
+    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, &pelem->dataex.esup_register_next_action, pelem->param_towidget_widget);
   }
 #if QT_VERSION >= 0x050000
   QObject::connect(result, &QTabWidget::currentChanged, pbsb, &BSBuilder::slt_changedidx);
@@ -2857,7 +2966,7 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QSplitter
   result->setProperty("bhbkey", pelem.key());
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
   {
-    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, pelem->param_towidget_widget);
+    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, &pelem->dataex.esup_register_next_action, pelem->param_towidget_widget);
   }
 #if QT_VERSION >= 0x050000
   QObject::connect(result, &QSplitter::splitterMoved, pbsb, &BSBuilder::slt_changedsplitter);
@@ -2874,7 +2983,7 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QxCortage
   result->setProperty("bhbkey", pelem.key());
   if (FLAGFALSE(flags & BSB_DONTPRESELECT))
   {
-    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, pelem->param_towidget_widget);
+    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, &pelem->dataex.esup_register_next_action, pelem->param_towidget_widget);
   }
 #if QT_VERSION >= 0x050000
   QObject::connect(result, &QxCortages::localChanged, pbsb, &BSBuilder::slt_updatedcortages_local);

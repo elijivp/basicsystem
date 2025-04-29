@@ -37,7 +37,8 @@ class XQueue1M2: public XBox
 public:
   struct        suphead_t
   {
-    unsigned int    count;
+    unsigned int    count_push;
+    unsigned int    count_pop;
     char*           ptrbase;
     char*           ptrlast;
     struct supfield_t
@@ -54,19 +55,20 @@ private:
   bool              m_clearassert;
   void    _postfill(int i2omsg, size_t size)
   {
-    m_sh->records[m_sh->count].ptr = m_sh->ptrlast;
-    m_sh->records[m_sh->count].size = size;
-    m_sh->records[m_sh->count].ret.i2omsg = i2omsg;
-    m_sh->records[m_sh->count].ret.icounter = ++m_icounter;
-    m_sh->count++;
-    Q_ASSERT(m_sh->count <= MAXRECORDS);
+    m_sh->records[m_sh->count_push].ptr = m_sh->ptrlast;
+    m_sh->records[m_sh->count_push].size = size;
+    m_sh->records[m_sh->count_push].ret.i2omsg = i2omsg;
+    m_sh->records[m_sh->count_push].ret.icounter = ++m_icounter;
+    m_sh->count_push++;
+    Q_ASSERT(m_sh->count_push <= MAXRECORDS);
     m_sh->ptrlast += size;
   }
 public:
   XQueue1M2(char* superbuffer, size_t limit, bool doclearassert=true): 
         m_sh((suphead_t*)superbuffer), m_limit(limit), m_icounter(0), m_clearassert(doclearassert)
   {
-    m_sh->count = 0;
+    m_sh->count_push = 0;
+    m_sh->count_pop = 0;
     m_sh->ptrbase = superbuffer + sizeof(suphead_t);
     m_sh->ptrlast = m_sh->ptrbase;
   }
@@ -86,16 +88,23 @@ public:
   virtual XRet	outerGetMemory(char** pbuffer, bool wasPreaquired=false)
   {
     if (!wasPreaquired) m_guard.lockOut();
-    *pbuffer = (char*)m_sh;
-    if (m_sh->count == 0)
+    if (m_sh->count_pop >= m_sh->count_push)
+    {
+      *pbuffer = nullptr;
       return XRet(0,0);
-    return m_sh->records[m_sh->count-1].ret;
+    }
+    *pbuffer = m_sh->records[m_sh->count_pop].ptr;
+    return m_sh->records[m_sh->count_pop].ret;
   }
   virtual void	outerReleaseMemory()
   {
-    m_sh->count = 0;  //??|/aswDasgfasgljslg
-    if (m_clearassert)
-      Q_ASSERT(m_sh->count == 0);
+    m_sh->count_pop += 1;
+    if (m_sh->count_pop >= m_sh->count_push)
+    {
+      m_sh->count_pop = 0;
+      m_sh->count_push = 0;
+      m_sh->ptrlast = m_sh->ptrbase;
+    }
     m_guard.unlockOut();
   }
 public:
@@ -104,17 +113,11 @@ public:
   virtual XRet  outerAcquire()
   {
     m_guard.lockOut();
-    if (m_sh->count == 0)
+    if (m_sh->count_pop >= m_sh->count_push)
       return XRet(0,0);
-    return m_sh->records[m_sh->count-1].ret;
+    return m_sh->records[m_sh->count_pop].ret;
   }
-  virtual void	outerRelease()
-  {
-    m_sh->count = 0;  //??|/aswDasgfasgljslg
-    if (m_clearassert)
-      Q_ASSERT(m_sh->count == 0);
-    m_guard.unlockOut();
-  }
+  virtual void	outerRelease(){ outerReleaseMemory(); }
 };
 
 #endif // BSXQUEUEM2_H
