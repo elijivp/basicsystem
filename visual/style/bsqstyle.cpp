@@ -30,7 +30,7 @@ static bool append_size(const bss_snippet_size_t& snip, QString* result)
   int len_before = result->length();
   static const char* sizeprefs[] = {  "min-width", "max-width", "min-height", "max-height"  };
   for (int i=0; i<4; i++)
-    if (snip.limits[i] > 0)
+    if (snip.limits[i] >= 0)
       result->append(QString("%1: %2px; ").arg(sizeprefs[i]).arg(snip.limits[i]));
   return result->length() != len_before;
 }
@@ -510,7 +510,10 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
     
     {
       if (append_snippetron(snips[ANY_COMBOBOX], cs, &snipcode/*, true*/))
-        result += QString("QComboBox { %1; }" SSNL).arg(snipcode);
+      {
+        result += QString("QComboBox { %1; }" SSNL).arg(snipcode);    //alternate-background-color: blue; 
+//        result += QString("QComboBox::drop-down{ %1; }" SSNL).arg(snipcode);
+      }
 //      result += QString
 //                     (
 //                       "QComboBox { background: orange; selection-background-color: blue; color: blue; selection-color: blue; alternate-background-color: blue; }" SSNL
@@ -543,10 +546,10 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
 //                  "QComboBox QAbstractItemView { background-color: #%1;  }" SSNL //selection-background-color: blue; color: green; selection-color: black
 //                       ).arg(cs.bg,SSFMT)/*.arg(cs.fg,SSFMT)*/;
       
-      result += QString(
-                  "QComboBox { selection-background-color: #%1; }" SSNL
-                  "QComboBox QAbstractItemView { background-color: #%1; selection-background-color: #%1; }" SSNL
-                       ).arg(cs.el_def_input_background,SSFMT);
+//      result += QString(    ???????????????????????????????????????????????????????????????????
+//                  "QComboBox { selection-background-color: #%1; }" SSNL
+//                  "QComboBox QAbstractItemView { background-color: #%1; selection-background-color: #%1; }" SSNL
+//                       ).arg(cs.el_def_input_background,SSFMT);
     }
     snipcode.clear();
     
@@ -883,9 +886,9 @@ static QString style_addButtons(const sscolorset_ex_t& cs, const colorex_t& clre
     }
     else
     {
-      result += _style_button(clrex.colors_bg[clrex.RED], TTB_RED, TTB_CHECKED_RED, TTB_RED_FRIEND, mms[i], cs, snip_pressing, 0x1F0000);
-      result += _style_button(clrex.colors_bg[clrex.GREEN], TTB_GREEN, TTB_CHECKED_GREEN, TTB_GREEN_FRIEND, mms[i], cs, snip_pressing, 0x001F00);
-      result += _style_button(clrex.colors_bg[clrex.YELLOW], TTB_YELLOW, TTB_CHECKED_YELLOW, TTB_YELLOW_FRIEND, mms[i], cs, snip_pressing, 0x1F1F00);
+      result += _style_button(clrex.colors_bg[clrex.RED], TTB_RED, TTB_CHECKED_RED, TTB_RED_FRIEND, mms[i], cs, snip_pressing, clrex.colors_ad[clrex.ADDITION_RED]/*0x1F0000*/);
+      result += _style_button(clrex.colors_bg[clrex.GREEN], TTB_GREEN, TTB_CHECKED_GREEN, TTB_GREEN_FRIEND, mms[i], cs, snip_pressing, clrex.colors_ad[clrex.ADDITION_GREEN]/*0x001F00*/);
+      result += _style_button(clrex.colors_bg[clrex.YELLOW], TTB_YELLOW, TTB_CHECKED_YELLOW, TTB_YELLOW_FRIEND, mms[i], cs, snip_pressing, clrex.colors_ad[clrex.ADDITION_YELLOW]/*0x1F1F00*/);
       
       result += _style_button(clrex.colors_bg[clrex.YELLOWDARK], TTB_YELLOWDARK, TTB_CHECKED_YELLOWDARK, mms[i], cs, snip_pressing, 0xFFFFFF);
       result += _style_button(clrex.colors_bg[clrex.REDDARK], TTB_REDDARK, TTB_CHECKED_REDDARK, mms[i], cs, snip_pressing, 0xFFFFFF);
@@ -933,21 +936,31 @@ static QString style_addButtons(const sscolorset_ex_t& cs, const colorex_t& clre
 static const colorex_t  g_defcolorex[] = { 
   //        RED,  REDDARK,   YELLOW, YELLOWDARK,  GREEN, GREENDARK,  ORANGE,     BLUE,    BROWN,  GREY
   {   {0xFF3333, 0xA10000, 0x998900, 0x776700, 0x358836, 0x216020, 0xFF8033, 0x0070A0, 0x805013, 0x777777 }, 
-      {0xE06060, 0xA10000, 0xE0E070, 0x909000, 0x60E060, 0x208020, 0xE0A070, 0x4874EE, 0xE0B033, 0x777777 } }, 
+      {0xE06060, 0xA10000, 0xE0E070, 0x909000, 0x60E060, 0x208020, 0xE0A070, 0x4874EE, 0xE0B033, 0x777777 }, 
+      {0x1F0000, 0x001F00, 0x1F1F00 } }, 
   
   {   {0xFF3333, 0xA10000, 0xFFFF00, 0x998900, 0x358836, 0x216020, 0xFF8033, 0x0070A0, 0x805013, 0x777777 }, 
-      {0x700000, 0xA10000, 0x707000, 0x404000, 0x007000, 0x004000, 0x705000, 0x003570, 0x604000, 0x777777 } }, 
+      {0x700000, 0xA10000, 0x707000, 0x404000, 0x007000, 0x004000, 0x705000, 0x003570, 0x604000, 0x777777 },
+      {0x1F0000, 0x001F00, 0x1F1F00 } }, 
   
   {   {0xFF0000, 0xA10000, 0xFFFA00, 0xA1A100, 0x81FFA1, 0x00A128, 0xFB7900, 0x0082FB, 0x998265, 0x777777 }, 
-      {0xFF0000, 0xA10000, 0xFFFA00, 0xA1A100, 0x81FFA1, 0x00A128, 0xFB7900, 0x0082FB, 0x998265, 0x777777 } },
+      {0xFF0000, 0xA10000, 0xFFFA00, 0xA1A100, 0x81FFA1, 0x00A128, 0xFB7900, 0x0082FB, 0x998265, 0x777777 },
+      {0x1F0000, 0x001F00, 0x1F1F00 } }, 
   
   {   {0xFF4030, 0xA13020, 0x998900, 0x776700, 0x358836, 0x216020, 0xFF8033, 0x0070A0, 0x805013, 0x777777 }, 
-      {0xE06060, 0xA12010, 0xE0E070, 0x909000, 0x60E060, 0x208020, 0xE0A070, 0x4874EE, 0xE0B033, 0x777777 } }, 
+      {0xE06060, 0xA12010, 0xE0E070, 0x909000, 0x60E060, 0x208020, 0xE0A070, 0x4874EE, 0xE0B033, 0x777777 }, 
+      {0x1F0000, 0x001F00, 0x1F1F00 } }
 };
 
-BSStyleConstructor::BSStyleConstructor(BSStyle* pstyle, const sizemods_t& mods_X, const sizemods_t& mods_L, const sizemods_t& mods_S, COLOREX clrex)
+void getColors(COLOREX_INDICIES clrid, colorex_t* result)
 {
-  _init_pimpl(pstyle, g_defcolorex[clrex], mods_X, mods_L, mods_S);
+  *result = g_defcolorex[clrid];
+}
+
+
+BSStyleConstructor::BSStyleConstructor(BSStyle* pstyle, const sizemods_t& mods_X, const sizemods_t& mods_L, const sizemods_t& mods_S, COLOREX_INDICIES clrid)
+{
+  _init_pimpl(pstyle, g_defcolorex[clrid], mods_X, mods_L, mods_S);
 }
 
 BSStyleConstructor::BSStyleConstructor(BSStyle* pstyle, const colorex_t& clrex, const sizemods_t& mods_X, const sizemods_t& mods_L, const sizemods_t& mods_S)

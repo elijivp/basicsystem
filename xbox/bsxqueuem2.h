@@ -16,18 +16,22 @@ struct suphead_t
   }               records[];
 };
 
-inline suphead_t*    deep_copy(const suphead_t* sh)
-{
-  size_t total = sh->ptrlast - (const char*)sh;
-  suphead_t* result = (suphead_t*)new char[total];
-  memcpy(result, sh, total);
-  return result;
-}
+//#include <QDebug>
 
-inline void          deep_destroy(suphead_t* sh)
-{
-  delete [](char*)sh;
-}
+//inline suphead_t*    deep_copy(const suphead_t* sh)
+//{
+//  size_t total = sh->ptrlast - (const char*)sh;
+//  qDebug()<<"Deep copying for size"<<total; 
+//  suphead_t* result = (suphead_t*)new char[total];
+//  memcpy(result, sh, total);
+//  return result;
+//}
+
+//inline void          deep_destroy(suphead_t* sh)
+//{
+//  delete [](char*)sh;
+//}
+
 
 
 template <class Guard, int MAXRECORDS=64>
@@ -77,13 +81,17 @@ public:
 public:
   virtual void	innerGetMemory(char** pbuffer)
   {
+//    qDebug()<<"F21";
     m_guard.lockIn();
     *pbuffer = m_sh->ptrlast;
+//    qDebug()<<"F22";
   }
   virtual void	innerToOuter(int i2omsg, unsigned int sz=0)
   {
+//    qDebug()<<"F31";
     _postfill(i2omsg, sz);
     m_guard.unlockIn(i2omsg);
+//    qDebug()<<"F32";
   }
   virtual XRet	outerGetMemory(char** pbuffer, bool wasPreaquired=false)
   {
@@ -108,8 +116,19 @@ public:
     m_guard.unlockOut();
   }
 public:
-  virtual void	innerAcquire(){  m_guard.lockIn(); }
-  virtual void	innerRelease(int i2omsg){  _postfill(i2omsg, 0); m_guard.unlockIn(i2omsg); }
+  virtual void	innerAcquire()
+  { 
+//    qDebug()<<"51";  
+    m_guard.lockIn(); 
+//    qDebug()<<"52"; 
+  }
+  virtual void	innerRelease(int i2omsg)
+  {  
+//    qDebug()<<"61";  
+    _postfill(i2omsg, 0); 
+    m_guard.unlockIn(i2omsg); 
+//    qDebug()<<"62"; 
+  }
   virtual XRet  outerAcquire()
   {
     m_guard.lockOut();

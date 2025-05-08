@@ -42,15 +42,18 @@ void XCommanderC::setBall(XBallInner* pboxstate)
 
 void XCommanderC::cmdCheckTimeout()
 {
-  char* pbuffer;
-  queueM2->outerGetMemory(&pbuffer);
-  const suphead_t* sh_origin = (const suphead_t*)pbuffer;
-  suphead_t* sh = deep_copy(sh_origin);
-  queueM2->outerReleaseMemory();
   
-  for (int r=0; r<sh->count; r++)
+  while (true)
   {
-    int pcc = sh->records[r].ret.i2omsg;
+    char* buffer;
+    XRet ret = queueM2->outerGetMemory(&buffer);
+    if (buffer == nullptr || ret.icounter == 0)
+    {
+      queueM2->outerReleaseMemory();
+      break;
+    }
+    
+    int pcc = ret.i2omsg;
     if (pcc != PCC_BOX && pcc != PCC_FILE && pcc != PCC_NOTHING)
     {
       QObject* obj = m_bstcp.getSocket();
@@ -89,7 +92,8 @@ void XCommanderC::cmdCheckTimeout()
     }
     else if (pcc == PCC_BOX)
     {
-      char* pbuffer = sh->records[r].ptr;
+//      char* pbuffer = sh->records[r].ptr;
+      char* pbuffer = buffer;
       unsigned int cmdsize = *(int*)pbuffer;
       PDR_RESULT errcode = m_bstcp.writeData(pbuffer, cmdsize);
       if (errcode == PDR_SOCKERR_BADINIT)
@@ -113,7 +117,8 @@ void XCommanderC::cmdCheckTimeout()
     else if (pcc == PCC_FILE)
     {
       PDR_RESULT errcode = PDR_NORMAL;
-      char* pbuffer = sh->records[r].ptr;
+//      char* pbuffer = sh->records[r].ptr;
+      char* pbuffer = buffer;
       unsigned int cmdsize = *(unsigned int*)pbuffer;
       unsigned int filesize = *(unsigned int*)(pbuffer + cmdsize);
       const char* szFname = pbuffer + cmdsize + sizeof(unsigned int);
@@ -158,9 +163,129 @@ void XCommanderC::cmdCheckTimeout()
         }
       }
     }
-  } // for
+    
+    queueM2->outerReleaseMemory();
+  } // while
+    
+//  char* pbuffer;
+//  queueM2->outerGetMemory(&pbuffer);
+//  const suphead_t* sh_origin = (const suphead_t*)pbuffer;
+//  suphead_t* sh = deep_copy(sh_origin);
+//  queueM2->outerReleaseMemory();
   
-  deep_destroy(sh);
+//  for (int r=0; r<sh->count; r++)
+//  {
+//    int pcc = sh->records[r].ret.i2omsg;
+//    if (pcc != PCC_BOX && pcc != PCC_FILE && pcc != PCC_NOTHING)
+//    {
+//      QObject* obj = m_bstcp.getSocket();
+//      if (obj)
+//        disconnect(obj, 0, this, 0);
+//    }
+//    if (pcc == PCC_CLOSE)
+//    {
+//      m_dontreconnect = true;
+//      m_bstcp.close();
+//      stateChanged(PDR_SOCKEX_CLOSED);
+//    }
+//    else if (pcc == PCC_ABORT)
+//    {
+//      m_dontreconnect = true;
+//      m_bstcp.abort();
+//      stateChanged(PDR_SOCKEX_ABORTED);
+//    }
+//    else if (pcc == PCC_RECONNECT)
+//    {
+//      m_dontreconnect = false;
+//      stateChanged(PDR_SOCKERR_NEEDWAITREINIT);
+//      emit innerTryConnect(true);
+//    }
+//    else if (pcc == PCC_RECONNECT_PARALLEL)
+//    {
+//      m_dontreconnect = false;
+//      stateChanged(PDR_SOCKERR_NEEDREINIT);
+//      emit innerTryConnect(false);
+//    }
+//    else if (pcc == PCC_FINISH)
+//    {
+//      m_dontreconnect = true;
+//      stateChanged(PDR_SOCKEX_FINISHED);
+//      quit();
+//    }
+//    else if (pcc == PCC_BOX)
+//    {
+//      char* pbuffer = sh->records[r].ptr;
+//      unsigned int cmdsize = *(int*)pbuffer;
+//      PDR_RESULT errcode = m_bstcp.writeData(pbuffer, cmdsize);
+//      if (errcode == PDR_SOCKERR_BADINIT)
+//      {
+//        stateChanged(PDR_SOCKERR_BADINIT);
+//        quit();
+//      }
+//      else if (errcode == PDR_NORMAL)
+//      {
+//        qDebug()<<"command sended. size "<<cmdsize;
+//      }
+//      else
+//      {
+//        if (m_dontreconnect == false)
+//        {
+//          stateChanged(errcode);
+//          emit innerTryConnect(true);
+//        }
+//      }
+//    }
+//    else if (pcc == PCC_FILE)
+//    {
+//      PDR_RESULT errcode = PDR_NORMAL;
+//      char* pbuffer = sh->records[r].ptr;
+//      unsigned int cmdsize = *(unsigned int*)pbuffer;
+//      unsigned int filesize = *(unsigned int*)(pbuffer + cmdsize);
+//      const char* szFname = pbuffer + cmdsize + sizeof(unsigned int);
+//      QFile ff(szFname);
+//      if (ff.open(QFile::ReadOnly))
+//      {
+//        *(int*)pbuffer += filesize;
+//        errcode = m_bstcp.writeData(pbuffer, cmdsize);
+//      }
+//      else
+//        qDebug()<<"Unable to open file for send: "<<szFname;
+    
+//      if (errcode == PDR_SOCKERR_BADINIT)
+//      {
+//        stateChanged(PDR_SOCKERR_BADINIT);
+//        quit();
+//      }
+//      else if (errcode == PDR_NORMAL)
+//      {
+//        if (ff.isOpen())
+//        {
+//          char chunk[4*4096];
+//          size_t  total=0;
+//          while (errcode == PDR_NORMAL)
+//          {
+//            qint64 readed = ff.read(chunk, sizeof(chunk));
+//            if (readed <= 0)
+//              break;
+//            total += readed;
+//            errcode = m_bstcp.writeData(chunk, readed);
+//          }
+//          qDebug()<<"file sended. Total = "<<cmdsize<<" + "<<total<<" (in.filesize="<<filesize<<")";
+//          ff.close();
+//        }
+//      }
+//      else
+//      {
+//        if (m_dontreconnect == false)
+//        {
+//          stateChanged(errcode);
+//          emit innerTryConnect(true);
+//        }
+//      }
+//    }
+//  } // for
+  
+//  deep_destroy(sh);
 }
 
 void XCommanderC::stateChanged(PDR_RESULT messagecode)

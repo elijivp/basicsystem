@@ -10,7 +10,13 @@ struct  colorex_t
   enum { RED, REDDARK, YELLOW, YELLOWDARK, GREEN, GREENDARK, ORANGE, BLUE, BROWN, GREY, _COUNT };
   unsigned int colors_bg[_COUNT];
   unsigned int colors_fg[_COUNT];
+  enum { ADDITION_RED, ADDITION_GREEN, ADDITION_YELLOW, _ADDITION_COUNT };
+  unsigned int colors_ad[_ADDITION_COUNT];
 };
+
+enum  COLOREX_INDICIES { CLRI_DEFAULT_LIGHT, CLRI_DEFAULT_DARK, CLRI_OCCOM, CLRI_SOFTRED };
+
+void getColors(COLOREX_INDICIES, colorex_t* result);
 
 enum  SNIPPET_INSIDE_BRACES
 { 
@@ -80,9 +86,9 @@ struct bss_snippet_size_t: public sshvlimits_t
 };
 
 typedef bss_snippet_size_t      BSS_SIZE;
-inline bss_snippet_size_t       operator+(const bss_snippet_size_t& a, const bss_snippet_size_t& b){  bss_snippet_size_t result;  for (int i=0; i<bss_snippet_size_t::_HV_COUNT; i++) result.limits[i] = a.limits[i] == 0 ? b.limits[i] : a.limits[i];   return result;   }
+inline bss_snippet_size_t       operator+(const bss_snippet_size_t& a, const bss_snippet_size_t& b){  bss_snippet_size_t result;  for (int i=0; i<bss_snippet_size_t::_HV_COUNT; i++) result.limits[i] = a.limits[i] == -1 ? b.limits[i] : a.limits[i];   return result;   }
 inline bss_snippet_size_t&      operator+=(bss_snippet_size_t& a, const bss_snippet_size_t& b){  a = a+b; return a; }
-inline bool             isEmpty(const bss_snippet_size_t& a){ return a.limits[0] == 0 && a.limits[1] == 0 && a.limits[2] == 0 && a.limits[3] == 0; }
+inline bool             isEmpty(const bss_snippet_size_t& a){ return a.limits[0] == -1 && a.limits[1] == -1 && a.limits[2] == -1 && a.limits[3] == -1; }
 
 
 struct bss_snippet_t
@@ -123,6 +129,7 @@ inline bool             isEmpty(const bss_snippet_t& a){ return a.code.isEmpty()
 struct bss_snippet_boxaddix_t
 {
   enum  { BA_LEFT=0x1, BA_TOP=0x2, BA_RIGHT=0x4, BA_BOTTOM=0x8 };
+  enum  { BA_ALL = BA_LEFT|BA_TOP|BA_RIGHT|BA_BOTTOM };
   int     sideuse;
   int     sideaddix[4];
   bss_snippet_boxaddix_t(): sideuse(0){}
@@ -483,6 +490,14 @@ struct  bss_snippetron_t
   bss_snippet_margin_t    margin;
   bss_snippet_padding_t   padding;
   bss_snippet_border_t    border;
+  
+  bss_snippetron_t(){}
+  bss_snippetron_t(const bss_snippet_font_t& arg): font(arg){}
+  bss_snippetron_t(const bss_snippet_size_t& arg): size(arg){}
+  bss_snippetron_t(const bss_snippet_explicit_t& arg): snipexplicit(arg){}
+  bss_snippetron_t(const bss_snippet_margin_t& arg): margin(arg){}
+  bss_snippetron_t(const bss_snippet_padding_t& arg): padding(arg){}
+  bss_snippetron_t(const bss_snippet_border_t& arg): border(arg){}
 };
 typedef struct  bss_snippetron_t BSS_SNIPPETRON;
 
@@ -497,7 +512,8 @@ struct  BSS_MARGIN
   static bss_snippet_margin_t   rb(int rlen, int blen){  bss_snippet_margin_t result; result.sideuse = bss_snippet_margin_t::BA_RIGHT| bss_snippet_margin_t::BA_BOTTOM; result.sideaddix[2] = rlen; result.sideaddix[3] = blen; return result; }
   static bss_snippet_margin_t   lr(int llen, int rlen){  bss_snippet_margin_t result; result.sideuse = bss_snippet_margin_t::BA_LEFT | bss_snippet_margin_t::BA_RIGHT; result.sideaddix[0] = llen; result.sideaddix[2] = rlen; return result; }
   static bss_snippet_margin_t   tb(int tlen, int blen){  bss_snippet_margin_t result; result.sideuse = bss_snippet_margin_t::BA_TOP | bss_snippet_margin_t::BA_BOTTOM; result.sideaddix[1] = tlen; result.sideaddix[3] = blen; return result; }
-  static bss_snippet_margin_t   ltrb(int llen, int tlen, int rlen, int blen){  bss_snippet_margin_t result; result.sideuse = bss_snippet_margin_t::BA_LEFT | bss_snippet_margin_t::BA_RIGHT | bss_snippet_margin_t::BA_TOP | bss_snippet_margin_t::BA_BOTTOM; result.sideaddix[0] = llen; result.sideaddix[1] = tlen; result.sideaddix[2] = rlen; result.sideaddix[3] = blen; return result; }
+  static bss_snippet_margin_t   ltrb(int llen, int tlen, int rlen, int blen){  bss_snippet_margin_t result; result.sideuse = bss_snippet_boxaddix_t::BA_ALL; result.sideaddix[0] = llen; result.sideaddix[1] = tlen; result.sideaddix[2] = rlen; result.sideaddix[3] = blen; return result; }
+  static bss_snippet_margin_t   none(){  bss_snippet_margin_t result; result.sideuse = bss_snippet_boxaddix_t::BA_ALL; result.sideaddix[0] = result.sideaddix[1] = result.sideaddix[2] = result.sideaddix[3] = 0; return result; }  
 };
 struct  BSS_PADDING
 {
@@ -509,35 +525,48 @@ struct  BSS_PADDING
   static bss_snippet_padding_t   rb(int rlen, int blen){  bss_snippet_padding_t result; result.sideuse = bss_snippet_padding_t::BA_RIGHT| bss_snippet_padding_t::BA_BOTTOM; result.sideaddix[2] = rlen; result.sideaddix[3] = blen; return result; }
   static bss_snippet_padding_t   lr(int llen, int rlen){  bss_snippet_padding_t result; result.sideuse = bss_snippet_padding_t::BA_LEFT | bss_snippet_padding_t::BA_RIGHT; result.sideaddix[0] = llen; result.sideaddix[2] = rlen; return result; }
   static bss_snippet_padding_t   tb(int tlen, int blen){  bss_snippet_padding_t result; result.sideuse = bss_snippet_padding_t::BA_TOP | bss_snippet_padding_t::BA_BOTTOM; result.sideaddix[1] = tlen; result.sideaddix[3] = blen; return result; }
-  static bss_snippet_padding_t   ltrb(int llen, int tlen, int rlen, int blen){  bss_snippet_padding_t result; result.sideuse = bss_snippet_padding_t::BA_LEFT | bss_snippet_padding_t::BA_RIGHT | bss_snippet_padding_t::BA_TOP | bss_snippet_padding_t::BA_BOTTOM; result.sideaddix[0] = llen; result.sideaddix[1] = tlen; result.sideaddix[2] = rlen; result.sideaddix[3] = blen; return result; }
+  static bss_snippet_padding_t   ltrb(int llen, int tlen, int rlen, int blen){  bss_snippet_padding_t result; result.sideuse = bss_snippet_boxaddix_t::BA_ALL; result.sideaddix[0] = llen; result.sideaddix[1] = tlen; result.sideaddix[2] = rlen; result.sideaddix[3] = blen; return result; }
+  static bss_snippet_padding_t   none(){  bss_snippet_padding_t result; result.sideuse = bss_snippet_boxaddix_t::BA_ALL; result.sideaddix[0] = result.sideaddix[1] = result.sideaddix[2] = result.sideaddix[3] = 0; return result; }  
 };
 
 
 /////////// summators
 
-inline BSS_SNIPPETRON  operator+(const bss_snippet_font_t& arg, const bss_snippet_explicit_t& s){ bss_snippetron_t result;  result.snipexplicit = s; result.font = arg; return result; }
-inline BSS_SNIPPETRON  operator+(const bss_snippet_size_t& arg, const bss_snippet_explicit_t& s){ bss_snippetron_t result;  result.snipexplicit = s; result.size = arg; return result; }
-inline BSS_SNIPPETRON  operator+(const bss_snippet_size_t& arg, const bss_snippet_font_t& s){ bss_snippetron_t result;  result.font = s; result.size = arg; return result; }
 
-inline BSS_SNIPPETRON  operator+(const bss_snippet_explicit_t& s, const bss_snippet_font_t& arg){ bss_snippetron_t result;  result.snipexplicit = s; result.font = arg; return result; }
-inline BSS_SNIPPETRON  operator+(const bss_snippet_explicit_t& s, const bss_snippet_size_t& arg){ bss_snippetron_t result;  result.snipexplicit = s; result.size = arg; return result; }
+inline BSS_SNIPPETRON  operator+(const bss_snippet_font_t& arg, const bss_snippet_explicit_t& s){ bss_snippetron_t result;  result.snipexplicit = s; result.font = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_explicit_t& s, const bss_snippet_font_t& arg){ bss_snippetron_t result;  result.snipexplicit = s; result.font = arg; return result; }
+inline BSS_SNIPPETRON  operator+(const bss_snippet_size_t& arg, const bss_snippet_explicit_t& s){ bss_snippetron_t result;  result.snipexplicit = s; result.size = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_explicit_t& s, const bss_snippet_size_t& arg){ bss_snippetron_t result;  result.snipexplicit = s; result.size = arg; return result; }
 inline BSS_SNIPPETRON  operator+(const bss_snippet_explicit_t& s, const bss_snippet_margin_t& arg){ bss_snippetron_t result;  result.snipexplicit = s; result.margin = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_margin_t& arg, const bss_snippet_explicit_t& s){ return s + arg; }
 inline BSS_SNIPPETRON  operator+(const bss_snippet_explicit_t& s, const bss_snippet_padding_t& arg){ bss_snippetron_t result;  result.snipexplicit = s; result.padding = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_padding_t& arg, const bss_snippet_explicit_t& s){ return s + arg; }
 inline BSS_SNIPPETRON  operator+(const bss_snippet_explicit_t& s, const bss_snippet_border_t& arg){ bss_snippetron_t result;  result.snipexplicit = s; result.border = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_border_t& arg, const bss_snippet_explicit_t& s){ return s + arg; }
 
 inline BSS_SNIPPETRON  operator+(const bss_snippet_font_t& s, const bss_snippet_size_t& arg){ bss_snippetron_t result;  result.font = s; result.size = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_size_t& arg, const bss_snippet_font_t& s){ return s + arg; }
 inline BSS_SNIPPETRON  operator+(const bss_snippet_font_t& s, const bss_snippet_margin_t& arg){ bss_snippetron_t result;  result.font = s; result.margin = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_margin_t& arg, const bss_snippet_font_t& s){ return s + arg; }
 inline BSS_SNIPPETRON  operator+(const bss_snippet_font_t& s, const bss_snippet_padding_t& arg){ bss_snippetron_t result;  result.font = s; result.padding = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_padding_t& arg, const bss_snippet_font_t& s){ return s + arg; }
 inline BSS_SNIPPETRON  operator+(const bss_snippet_font_t& s, const bss_snippet_border_t& arg){ bss_snippetron_t result;  result.font = s; result.border = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_border_t& arg, const bss_snippet_font_t& s){ return s + arg; }
 
 inline BSS_SNIPPETRON  operator+(const bss_snippet_size_t& s, const bss_snippet_margin_t& arg){ bss_snippetron_t result;  result.size = s; result.margin = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_margin_t& arg, const bss_snippet_size_t& s){ return s + arg; }
 inline BSS_SNIPPETRON  operator+(const bss_snippet_size_t& s, const bss_snippet_padding_t& arg){ bss_snippetron_t result;  result.size = s; result.padding = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_padding_t& arg, const bss_snippet_size_t& s){ return s + arg; }
 inline BSS_SNIPPETRON  operator+(const bss_snippet_size_t& s, const bss_snippet_border_t& arg){ bss_snippetron_t result;  result.size = s; result.border = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_border_t& arg, const bss_snippet_size_t& s){ return s + arg; }
 
 inline BSS_SNIPPETRON  operator+(const bss_snippet_margin_t& m, const bss_snippet_padding_t& arg){ bss_snippetron_t result;  result.margin = m; result.padding = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_padding_t& arg, const bss_snippet_margin_t& s){ return s + arg; }
 inline BSS_SNIPPETRON  operator+(const bss_snippet_margin_t& m, const bss_snippet_border_t& arg){ bss_snippetron_t result;  result.margin = m; result.border = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_border_t& arg, const bss_snippet_margin_t& s){ return s + arg; }
 
 inline BSS_SNIPPETRON  operator+(const bss_snippet_padding_t& p, const bss_snippet_border_t& arg){ bss_snippetron_t result;  result.padding = p; result.border = arg; return result; }
+  inline BSS_SNIPPETRON  operator+(const bss_snippet_border_t& arg, const bss_snippet_padding_t& s){ return s + arg; }
 
 inline BSS_SNIPPETRON  operator+(const BSS_SNIPPETRON& s, const QString& snipexplicit){  bss_snippetron_t result(s);  result.snipexplicit = result.snipexplicit + snipexplicit; return result;  }
 inline BSS_SNIPPETRON  operator+(const BSS_SNIPPETRON& s, const bss_snippet_explicit_t& arg){  bss_snippetron_t result(s);  result.snipexplicit = arg; return result;  }
@@ -655,8 +684,7 @@ class BSStyleConstructor
 {
   class BSStylePrivate* pImpl;
 public:
-  enum  COLOREX { CR_DEFAULT_LIGHT, CR_DEFAULT_DARK, CR_OCCOM, CR_SOFTRED };
-  BSStyleConstructor(BSStyle* pstyle, const sizemods_t& mods_X, const sizemods_t& mods_L, const sizemods_t& mods_S, COLOREX=CR_DEFAULT_LIGHT);
+  BSStyleConstructor(BSStyle* pstyle, const sizemods_t& mods_X, const sizemods_t& mods_L, const sizemods_t& mods_S, COLOREX_INDICIES=CLRI_DEFAULT_LIGHT);
   BSStyleConstructor(BSStyle* pstyle, const colorex_t& clrex, const sizemods_t& mods_X, const sizemods_t& mods_L, const sizemods_t& mods_S);
 private:
   void    _init_pimpl(BSStyle* pstyle, const colorex_t& clrex, const sizemods_t& mods_X, const sizemods_t& mods_L, const sizemods_t& mods_S);

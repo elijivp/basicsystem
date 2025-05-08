@@ -59,14 +59,14 @@ struct sshvlimits_t
 {
   enum  { HORZ_MIN, HORZ_MAX, VERT_MIN, VERT_MAX, _HV_COUNT };
   int limits[_HV_COUNT];
-  static sshvlimits_t   horz(int min, int max)
+  static sshvlimits_t   horz(int min, int max=-1)
   {   sshvlimits_t result;
       result.limits[sshvlimits_t::HORZ_MIN] = min; result.limits[sshvlimits_t::HORZ_MAX] = max;
-      result.limits[sshvlimits_t::VERT_MIN] = result.limits[sshvlimits_t::VERT_MAX] = 0;
+      result.limits[sshvlimits_t::VERT_MIN] = result.limits[sshvlimits_t::VERT_MAX] = -1;
       return result; }
-  static sshvlimits_t   vert(int min, int max)
+  static sshvlimits_t   vert(int min, int max=-1)
   {   sshvlimits_t result;
-      result.limits[sshvlimits_t::HORZ_MIN] = result.limits[sshvlimits_t::HORZ_MAX] = 0;
+      result.limits[sshvlimits_t::HORZ_MIN] = result.limits[sshvlimits_t::HORZ_MAX] = -1;
       result.limits[sshvlimits_t::VERT_MIN] = min; result.limits[sshvlimits_t::VERT_MAX] = max;
       return result; }
   static sshvlimits_t   horzvert(int hmin, int hmax, int vmin, int vmax)
@@ -75,7 +75,7 @@ struct sshvlimits_t
       result.limits[sshvlimits_t::VERT_MIN] = vmin; result.limits[sshvlimits_t::VERT_MAX] = vmax;
       return result; }
   static sshvlimits_t   empty()
-  {   sshvlimits_t result = { {0,0, 0,0} };
+  {   sshvlimits_t result = { {-1,-1, -1,-1} };
       return result;  }
 };
 
