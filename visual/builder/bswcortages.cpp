@@ -55,6 +55,7 @@ QxCortages::QxCortages(int columns, int mode, int rowsmin, int rowsmax, QWidget*
   m_rowsmin = rowsmin;
   m_rowsmax = rowsmax;
   construct(rowsmin);
+  formChanged();
 }
 
 void    QxCortages::setRange(int column, int min, int max, int def)
@@ -120,6 +121,7 @@ int QxCortages::construct(int rows)
     for (int i=rcur; i<rows; i++)
       addRow();
   }
+//  m_lay->invalidate();
   return rows;
 }
 
@@ -219,6 +221,11 @@ bool QxCortages::findMyPos(QAbstractSpinBox* wdg, int* row, int* column)
   return false;
 }
 
+void QxCortages::formChanged()
+{
+//  this->updateGeometry();
+}
+
 void QxCortages::setPrecision(int column, QxPrecision pp)
 {
   m_pxps[column] = pp;
@@ -270,6 +277,7 @@ void QxCortages::slt_append()
   if (m_cortage.size() < m_rowsmax)
   {
     addRow();
+    formChanged();
     emit localChanged(m_cortage.size()-1);
   }
 }
@@ -287,6 +295,7 @@ void QxCortages::slt_remove()
   m_cortage.remove(row);
   m_cortview.remove(row);
   Q_ASSERT(m_cortage.count() == m_cortview.count());
+  formChanged();
   emit globalChanged();
 }
 
@@ -331,6 +340,7 @@ void QxCortages::setCortages(const BSCortages& cpy)
       for (int c=0; c<m_cortage.columns(); c++)
         ASSIGN_NEW_VALUE(r,r)
   }
+  formChanged();
   emit globalChanged();
 }
 
@@ -354,12 +364,14 @@ void QxCortages::addCortages(const BSCortages& cpy)
       for (int c=0; c<m_cortage.columns(); c++)
         ASSIGN_NEW_VALUE(r, scount+r);
   }
+  formChanged();
   emit globalChanged();
 }
 
 void QxCortages::clearCortages()
 {
   construct(0);
+  formChanged();
   emit globalChanged();
 }
 

@@ -67,6 +67,7 @@ protected:
   void    addRow();
   bool    findMyPos(QAbstractSpinBox* wdg, int* row, int* column);
   int     findMyRower(QWidget* wdg);
+  void    formChanged();
 public:
   int     minCount() const { return m_rowsmin; }
   int     maxCount() const { return m_rowsmax; }
