@@ -8,6 +8,9 @@
 class QBoxLayout;
 class QPushButton;
 class QAbstractSpinBox;
+class QScrollArea;
+class QScrollBar;
+class QTimer;
 
 enum  { MVTYPE_I=0x0, MVTYPE_F=0x1 };
 
@@ -57,6 +60,8 @@ protected:
     QPushButton*          rmbtn;
   };
   QVector<cortview_t>     m_cortview;
+  QScrollBar*             m_connectedScrollBar;
+  QTimer*                 m_timer;
 public:
   QxCortages(int columns, int mode, int rowsmin, int rowsmax, QWidget* parent=nullptr);
   void    setRange(int column, int min, int max, int def);
@@ -80,37 +85,22 @@ public:
   void                clearCortages();
   const BSCortages&   cortages() const;
   bool                emptyOrMinimal() const;
+public:
+  void    connectScrollBar(QScrollBar* area);
 protected slots:
   void    int_valueChanged(int);
   void    double_valueChanged(double);
   void    slt_append();
   void    slt_remove();
+  void    slt_timeout();
 signals:
   void    localChanged(int);
   void    globalChanged();
-
-//  template <typename T1, typename T2>
-//  static QString  bswxcast_forward(const QPair<T1, T2>& v)
-//  {
-//    return QString("{ %1, %2 }").arg(v.first).arg(v.second);
-//  }
-  
-//  template <typename T1, typename T2>
-//  static void     bswxcast_backward(const QString& v, QPair<T1, T2>* presult)
-//  {
-//    QStringList qsl = v.split(",");
-//    if (qsl.count() < 2)   return;
-//    for (int s=0; s<2; s++)
-//    {
-//      int lf=0, rf=0;
-//      for (int i=0; i<qsl[s].count(); i++, lf++)  if (qsl[s].at(i).isDigit()) break;
-//      for (int j=0; j<qsl[s].count(); j++, rf++)  if (qsl[s].at(qsl[s].count() - 1 - j).isDigit()) break;
-//      qsl[s] = qsl[s].mid(lf, qsl[s].count() - lf - rf);
-//    }
-//    presult->first  = bswxcast_sub<T1>(qsl[0]);
-//    presult->second = bswxcast_sub<T2>(qsl[1]);
-  //  }
+  void    rowAdded();
 };
+
+
+void    connectVertical(QScrollArea* area, QxCortages* ctg);
 
 
 #endif // BSWMULTI_H

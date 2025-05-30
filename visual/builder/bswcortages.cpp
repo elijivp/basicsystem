@@ -25,11 +25,12 @@
 #include <QButtonGroup>
 #include <QMouseEvent>
 #include <QTextStream>
+#include <QScrollBar>
 
 #include <QDebug>
 
 QxCortages::QxCortages(int columns, int mode, int rowsmin, int rowsmax, QWidget* parent): 
-    QWidget(parent), m_cortage(columns, mode), m_lay(nullptr) 
+    QWidget(parent), m_cortage(columns, mode), m_lay(nullptr), m_connectedScrollBar(nullptr), m_timer(nullptr) 
 {
   m_cortage.reserve(rowsmax);
   
@@ -279,6 +280,7 @@ void QxCortages::slt_append()
     addRow();
     formChanged();
     emit localChanged(m_cortage.size()-1);
+    emit rowAdded();
   }
 }
 
@@ -297,6 +299,11 @@ void QxCortages::slt_remove()
   Q_ASSERT(m_cortage.count() == m_cortview.count());
   formChanged();
   emit globalChanged();
+}
+
+void QxCortages::slt_timeout()
+{
+  m_connectedScrollBar->setSliderPosition(m_connectedScrollBar->maximum());
 }
 
 #define   ASSIGN_NEW_VALUE(rfrom, rto) \
@@ -385,6 +392,24 @@ bool QxCortages::emptyOrMinimal() const
   return m_cortage.count() == m_rowsmin;
 }
 
+void QxCortages::connectScrollBar(QScrollBar* qsb)
+{
+  m_connectedScrollBar = qsb;
+  if (m_timer == nullptr)
+  {
+    m_timer = new QTimer(this);
+    m_timer->setSingleShot(true);
+    m_timer->setInterval(100);
+#if QT_VERSION >= 0x050000
+    QObject::connect(this, &QxCortages::rowAdded, m_timer, static_cast<void (QTimer::*)()>(&QTimer::start));
+    QObject::connect(m_timer, &QTimer::timeout, this, &QxCortages::slt_timeout);
+#else
+    QObject::connect(this, SIGNAL(rowAdded()), m_timer, SLOT(start()));
+    QObject::connect(m_timer, SIGNAL(timeout()), this, SLOT(slt_timeout()));
+#endif
+  }
+}
+
 
 
 //void QxCortages::setCortages(const QString& s)
@@ -444,3 +469,10 @@ bool QxCortages::emptyOrMinimal() const
 //  _updated_pstr();
 //  emit globalChanged();
 //}
+
+
+void connectVertical(QScrollArea* area, QxCortages* ctg)
+{
+  if (ctg->parentWidget() == nullptr || ctg->parentWidget() == area)
+    ctg->connectScrollBar(area->verticalScrollBar());
+}
