@@ -29,6 +29,21 @@
 
 #include <QDebug>
 
+inline void   applyPrecision(QDoubleSpinBox* qsb, int prec, int sso)
+{
+  qsb->setDecimals(prec);
+  if (sso >= 0 && sso < 5)
+  {
+    const float ss[] = { 1.0, 0.1, 0.01, 0.001, 0.0001  };
+    qsb->setSingleStep(ss[sso]);
+  }
+  else if (sso < 0 && sso > -5)
+  {
+    const float ss[] = { 1, 10, 100, 100, 1000  };
+    qsb->setSingleStep(ss[-sso]);
+  }
+}
+
 QxCortages::QxCortages(int columns, int mode, int rowsmin, int rowsmax, QWidget* parent): 
     QWidget(parent), m_cortage(columns, mode), m_lay(nullptr), m_connectedScrollBar(nullptr), m_timer(nullptr) 
 {
@@ -132,7 +147,7 @@ void QxCortages::addRow()
   BS_INIT_FOR(m_lay)
   BS_START_WIDGET_H_HMAX_VMAX
   {
-    QLabel* lblNum = new QLabel(QString::number(current_count));
+    QLabel* lblNum = new QLabel(QString::number(current_count + 1));
     lblNum->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     TAU_PROPERTY(lblNum, m_properties.lbl_tauid);
     lblNum->setMinimumWidth(24);
@@ -162,19 +177,7 @@ void QxCortages::addRow()
       else
       {
         QDoubleSpinBox* qsb = new QDoubleSpinBox();
-        {
-          qsb->setDecimals(m_pxps[c].prec);
-          if (m_pxps[c].sso >= 0 && m_pxps[c].sso < 5)
-          {
-            const float ss[] = { 1.0, 0.1, 0.01, 0.001, 0.0001  };
-            qsb->setSingleStep(ss[m_pxps[c].sso]);
-          }
-          else if (m_pxps[c].sso < 0 && m_pxps[c].sso > -5)
-          {
-            const float ss[] = { 1, 10, 100, 100, 1000  };
-            qsb->setSingleStep(ss[-m_pxps[c].sso]);
-          }
-        }
+        applyPrecision(qsb, m_pxps[c].prec, m_pxps[c].sso);
         qsb->setRange(m_diap[c].as_float[R_MIN], m_diap[c].as_float[R_MAX]);
         qsb->setValue(m_diap[c].as_float[R_DEF]);
         TAU_PROPERTY(qsb, m_properties.spins[c].tauid);
@@ -230,6 +233,12 @@ void QxCortages::formChanged()
 void QxCortages::setPrecision(int column, QxPrecision pp)
 {
   m_pxps[column] = pp;
+  if (m_cortage.is_float(column))
+  {
+    for (int r=0; r<m_cortage.rows(); r++)
+      applyPrecision((QDoubleSpinBox*)m_cortview[r].items[column], m_pxps[column].prec, m_pxps[column].sso);
+  }
+  
 }
 
 void QxCortages::applyProperty(QxCortagesProperties qpv)
