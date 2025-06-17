@@ -660,6 +660,7 @@ struct  TauSetup
 #define TAUI_ICON_ADD(m_btn, tausetup, ...)         m_btn = new QPushButton(); _TDEPL_ICON_OPEN(m_btn, tausetup) } BSADD(m_btn, ##__VA_ARGS__);
 #define TAUI_CHECK_ADD(m_btn, tausetup, ...)        m_btn = new QCheckBox(); _TDEPL_BTN_OPEN(m_btn, tausetup) } BSADD(m_btn, ##__VA_ARGS__);
 
+
 #ifndef TAU_BUTTON_SIGNAL
 //#define TAU_BUTTON_SIGNAL SIGNAL(clicked())
 #define TAU_BUTTON_SIGNAL SIGNAL(pressed())
