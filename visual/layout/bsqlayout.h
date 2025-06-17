@@ -662,8 +662,11 @@ struct  TauSetup
 
 
 #ifndef TAU_BUTTON_SIGNAL
-//#define TAU_BUTTON_SIGNAL SIGNAL(clicked())
+#if defined WIN32 || defined WIN64
+#define TAU_BUTTON_SIGNAL SIGNAL(clicked())
+#else
 #define TAU_BUTTON_SIGNAL SIGNAL(pressed())
+#endif
 #endif
 
 #define TAU_BTN_MAPPED(_btn, tausetup, mapper)      QPushButton* _btn = new QPushButton(); \
