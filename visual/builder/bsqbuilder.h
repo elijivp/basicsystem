@@ -468,12 +468,15 @@ public:
   BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ifff_t>& value, QVector<vstpack_ifff_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* feedback=nullptr, QObject* parent=NULL);
   BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ffii_t>& value, QVector<vstpack_ffii_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* feedback=nullptr, QObject* parent=NULL);
   BSBuilderManualUpdater*   addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ffff_t>& value, QVector<vstpack_ffff_t>* pvalue, int flags=BSB_NOFLAGS, IBSFeedback* feedback=nullptr, QObject* parent=NULL);
+public:
+  unsigned int              userActivations() const;
 signals:
   
   void  sectionLoaded(int);
 public slots:
 //  void  update_readonlies(); // equal sigidx == 0
 //  void  update_readonlies(int sigidx);
+  void  dropUserActivations();
   
   void  detachWidgets();
   void  detachNotifications();

@@ -762,19 +762,21 @@ public:
   BSBuilder::BS_WRITEMODE     setsModeWrite;
   bool                        setsDirectWrite;
 public:
-  int                   counterConseq;
-  int                   sectionIndexCurrent;
+  int                         counterConseq;
+  int                         sectionIndexCurrent;
   enum  { SMS_UNDEFINED=-2, SMS_BEFORE=-1 };
   
   enum  { CA_CLICK, CA_CHECK };
 public:
-  QIntValidator         validatorInt, validatorUInt;
-  QDoubleValidator      validatorDouble, validatorUDouble;
+  unsigned int                userActivations;
+public:
+  QIntValidator               validatorInt, validatorUInt;
+  QDoubleValidator            validatorDouble, validatorUDouble;
 public:
 //  QSignalMapper         mapperEvent;
 //  QObject* parent;
   BSBuilderPrivate(BSBuilder* builder): pbsb(builder), fileSets(NULL), 
-    counterConseq(0), sectionIndexCurrent(0)
+    counterConseq(0), sectionIndexCurrent(0), userActivations(0)
   {
     QLocale locale(QLocale::C);
     locale.setNumberOptions(QLocale::RejectGroupSeparator);
@@ -945,6 +947,7 @@ bool BSBuilder::setSettingsNoLoad(QSettings *psets, QString prefix, QString firs
   pImpl->setsDirectWrite = directwrite;
   pImpl->strSectionPrefix = prefix;
   pImpl->strInitialSection = firstGroup.isEmpty() ? "initial/" : firstGroup;  
+  pImpl->userActivations = 0;
   
   pImpl->sectionIndexCurrent = -1;  /// FOR PASS REVIEW ONLY!
   settingsSectionsReview();
@@ -2278,6 +2281,16 @@ BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const 
 BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ffii_t>& value, QVector<vstpack_ffii_t>* pvalue, int flags, IBSFeedback* feedback, QObject* parent){ BSB_RETEMPLATE_CBMU }
 BSBuilderManualUpdater*  BSBuilder::addManualUpdater(const bhbkey_t& key, const QVector<vstpack_ffff_t>& value, QVector<vstpack_ffff_t>* pvalue, int flags, IBSFeedback* feedback, QObject* parent){ BSB_RETEMPLATE_CBMU }
 
+unsigned int BSBuilder::userActivations() const
+{
+  return pImpl->userActivations;
+}
+
+void BSBuilder::dropUserActivations()
+{
+  pImpl->userActivations = 0;
+}
+
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -2516,6 +2529,7 @@ void BSBuilder::do_updateView(bhbelem_t* be)
 
 void BSBuilder::do_updatePointer(bhbelem_t *be)
 {
+  pImpl->userActivations += 1;
   if (be->fnp_assign_in2out && be->param_assign_in2out_outaddress)
     be->fnp_assign_in2out(be->data, be->param_assign_in2out_outaddress);
 }
