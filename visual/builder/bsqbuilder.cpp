@@ -603,7 +603,7 @@ struct bhbelem_t
 {
   QString             writedesc;
   
-  /// act_ fields sets by connectWidget
+  /// act_ fields sets by connect_widget
   IBSFeedback*        feedback;
   
   /// 0 - no, 1 - yes, 2 - only yes (example: click buttons)
@@ -685,6 +685,15 @@ static void updatewdg_btngroupucx(const void* data, const dataops_t& cc, const b
       *noaction = true;
 //    qDebug()<<"CHEEEEEEEEEEEEKING: "<<idchecked<<((QButtonGroup*)result)->button(idchecked)->text();
   }
+}
+static void updatewdg_buttonsbits(const void* data, const dataops_t& cc, const bhbdataex_t& dex, bool* noaction, QObject* result)
+{
+  int bitset = cc.fnp_toint(data) - dex.additiv;
+  if (bitset != ((QButtonsBits*)result)->bitset())
+//    ((QButtonGroup*)result)->button(idchecked)->setChecked(true);
+    ((QButtonsBits*)result)->setBitset(bitset);
+  else
+    *noaction = true;
 }
 static void updatewdg_spinbox(const void* data, const dataops_t& cc, const bhbdataex_t& dex, bool*, QObject* result)
 { ((QSpinBox*)result)->setValue(cc.fnp_toint(data) - dex.additiv); }
@@ -801,6 +810,7 @@ public:
   void    connectWidget(hash_iterator_t, int flags, QSpinBox* result);
   void    connectWidget(hash_iterator_t, int flags, QDoubleSpinBox* result);
   void    connectWidget(hash_iterator_t, int flags, QButtonGroup* result, int additiv, bool uncheckable, int uncheckedidx);
+  void    connectWidget(hash_iterator_t, int flags, QButtonsBits* result, int additiv=0);
   void    connectWidget(hash_iterator_t, int flags, QAbstractSlider* result, bool slider_int, int additiv);
   void    connectWidget(hash_iterator_t, int flags, QComboBox* result, int additiv=0);
   void    connectWidget(hash_iterator_t, int flags, QTabBar* result, int additiv=0);
@@ -845,6 +855,8 @@ public:
   QAbstractButton* addCheckerBool(const bhbkey_t& key, const QString &text, bool value, bool *pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets);
   template <class T, class BTN>
   QAbstractButton* addCheckerIntegral(const bhbkey_t& key, int startsfrom, const QString &text, T value, T* pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets);
+  template <class T, class BTN>
+  QButtonsBits*    addBitgroup(const bhbkey_t& key, unsigned int size, T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonsBits* result, bool applysets);
   
   template <class T>
   QSpinBox*       addSpinBoxIntegral(const bhbkey_t& key, T value, T* pvalue, int flags, IBSFeedback* feedback, QSpinBox *result, bool applysets, const T& range_min, const T& range_max);
@@ -1540,17 +1552,6 @@ QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, int startsfrom, con
 QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, short value, short* pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets)
 {   return pImpl->addCheckerIntegral<short, QCheckBox>(key, startsfrom, text, value, pvalue, flags, feedback, result, applysets); }
 
-//QAbstractButton* BSBuilder::addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, bool value, bool *pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets)
-//{   return pImpl->addCheckerBool<QCheckBox>(key, text, value, pvalue, flags, feedback, result, applysets); }
-//QAbstractButton* BSBuilder::addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets)
-//{   return pImpl->addCheckerIntegral<unsigned int, QCheckBox>(key, startsfrom, text, value, pvalue, flags, feedback, result, applysets); }
-//QAbstractButton* BSBuilder::addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, int value, int *pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets)
-//{   return pImpl->addCheckerIntegral<int, QCheckBox>(key, startsfrom, text, value, pvalue, flags, feedback, result, applysets); }
-//QAbstractButton* BSBuilder::addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets)
-//{   return pImpl->addCheckerIntegral<unsigned short, QCheckBox>(key, startsfrom, text, value, pvalue, flags, feedback, result, applysets); }
-//QAbstractButton* BSBuilder::addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, short value, short* pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets)
-//{   return pImpl->addCheckerIntegral<short, QCheckBox>(key, startsfrom, text, value, pvalue, flags, feedback, result, applysets); }
-
 QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback, QSpinBox *result, bool applysets)
 {   return pImpl->addSpinBoxIntegral(key, value, pvalue, flags, feedback, result, applysets, (unsigned int)0, (unsigned int)(value < 100? 100 : value)); }
 QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, int value, int *pvalue, int flags, IBSFeedback* feedback, QSpinBox *result, bool applysets)
@@ -1786,6 +1787,31 @@ QBGset   BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfr
 {   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, feedback, qbgexisting);  }
 QBGset   BSBuilder::addButtonGroupWithOffstate(const bhbkey_t& key, int startsfrom, int offstate, unsigned int itemscount, const char* items[], short value, short* pvalue, int flags, IBSFeedback* feedback, QButtonGroup* qbgexisting)
 {   return pImpl->addButtonGroupWithOffstate(key, startsfrom, offstate, itemscount, items, value, pvalue, flags, feedback, qbgexisting);  }
+
+QButtonsBits*    BSBuilder::addBitgroupCheckButton(const bhbkey_t& key, unsigned int size, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback, QButtonsBits* result, bool applysets)
+{   return pImpl->addBitgroup<unsigned int, QPushButton>(key, size, value, pvalue, flags, feedback, result, applysets); }
+QButtonsBits* BSBuilder::addBitgroupCheckButton(const bhbkey_t& key, unsigned int size, int value, int *pvalue, int flags, IBSFeedback* feedback, QButtonsBits *result, bool applysets)
+{   return pImpl->addBitgroup<int, QPushButton>(key, size, value, pvalue, flags, feedback, result, applysets); }
+QButtonsBits* BSBuilder::addBitgroupCheckButton(const bhbkey_t& key, unsigned int size, unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* feedback, QButtonsBits *result, bool applysets)
+{   return pImpl->addBitgroup<unsigned short, QPushButton>(key, size, value, pvalue, flags, feedback, result, applysets); }
+QButtonsBits* BSBuilder::addBitgroupCheckButton(const bhbkey_t& key, unsigned int size, short value, short* pvalue, int flags, IBSFeedback* feedback, QButtonsBits *result, bool applysets)
+{   return pImpl->addBitgroup<short, QPushButton>(key, size, value, pvalue, flags, feedback, result, applysets); }
+QButtonsBits*    BSBuilder::addBitgroupCheckBox(const bhbkey_t& key, unsigned int size, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback, QButtonsBits* result, bool applysets)
+{   return pImpl->addBitgroup<unsigned int, QCheckBox>(key, size, value, pvalue, flags, feedback, result, applysets); }
+QButtonsBits* BSBuilder::addBitgroupCheckBox(const bhbkey_t& key, unsigned int size, int value, int *pvalue, int flags, IBSFeedback* feedback, QButtonsBits *result, bool applysets)
+{   return pImpl->addBitgroup<int, QCheckBox>(key, size, value, pvalue, flags, feedback, result, applysets); }
+QButtonsBits* BSBuilder::addBitgroupCheckBox(const bhbkey_t& key, unsigned int size, unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* feedback, QButtonsBits *result, bool applysets)
+{   return pImpl->addBitgroup<unsigned short, QCheckBox>(key, size, value, pvalue, flags, feedback, result, applysets); }
+QButtonsBits* BSBuilder::addBitgroupCheckBox(const bhbkey_t& key, unsigned int size, short value, short* pvalue, int flags, IBSFeedback* feedback, QButtonsBits *result, bool applysets)
+{   return pImpl->addBitgroup<short, QCheckBox>(key, size, value, pvalue, flags, feedback, result, applysets); }
+QButtonsBits*    BSBuilder::addBitgroupRadio(const bhbkey_t& key, unsigned int size, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback, QButtonsBits* result, bool applysets)
+{   return pImpl->addBitgroup<unsigned int, QRadioButton>(key, size, value, pvalue, flags, feedback, result, applysets); }
+QButtonsBits* BSBuilder::addBitgroupRadio(const bhbkey_t& key, unsigned int size, int value, int *pvalue, int flags, IBSFeedback* feedback, QButtonsBits *result, bool applysets)
+{   return pImpl->addBitgroup<int, QRadioButton>(key, size, value, pvalue, flags, feedback, result, applysets); }
+QButtonsBits* BSBuilder::addBitgroupRadio(const bhbkey_t& key, unsigned int size, unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* feedback, QButtonsBits *result, bool applysets)
+{   return pImpl->addBitgroup<unsigned short, QRadioButton>(key, size, value, pvalue, flags, feedback, result, applysets); }
+QButtonsBits* BSBuilder::addBitgroupRadio(const bhbkey_t& key, unsigned int size, short value, short* pvalue, int flags, IBSFeedback* feedback, QButtonsBits *result, bool applysets)
+{   return pImpl->addBitgroup<short, QRadioButton>(key, size, value, pvalue, flags, feedback, result, applysets); }
 
 
 QTabBar*  BSBuilder::addTabBar(const bhbkey_t& key, int startsfrom, const QStringList &names, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback, QTabBar *result, bool applysets)
@@ -2914,6 +2940,32 @@ void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QButtonGr
   }
 }
 
+void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QButtonsBits* result, int additiv)
+{
+  pelem->dataex.additiv = additiv;
+  pelem->fnp_towidget = updatewdg_buttonsbits;
+  
+  if (flags & BSB_FORCEEMITSUPPRESS)
+    pelem->param_towidget_ntbelocked = true;
+  else
+  {
+    pelem->dataex.esup_check = true;
+    pelem->dataex.esup_register_next_action = true;
+    pelem->param_towidget_ntbelocked = false;
+  }
+  pelem->param_towidget_widget = result;
+  result->setProperty("bhbkey", pelem.key());
+  if (FLAGFALSE(flags & BSB_DONTPRESELECT))
+  {
+    pelem->fnp_towidget(pelem->data, pelem->dataops, pelem->dataex, &pelem->dataex.esup_register_next_action, pelem->param_towidget_widget);
+  }
+#if QT_VERSION >= 0x050000
+  QObject::connect(result, &QButtonsBits::valueChanged, pbsb, &BSBuilder::slt_changedidx);
+#else
+  QObject::connect(result, SIGNAL(valueChanged(int)), pbsb, SLOT(slt_changedidx(int)));
+#endif
+}
+
 void BSBuilderPrivate::connectWidget(hash_iterator_t pelem, int flags, QComboBox *result, int additiv)
 {
   pelem->fnp_towidget = updatewdg_combobox;
@@ -3069,6 +3121,24 @@ QAbstractButton* BSBuilderPrivate::addCheckerIntegral(const bhbkey_t& key, int s
     result->setCheckable(true);
   }
   connectWidget(pelem, flags, result, BSBuilderPrivate::CA_CHECK, startsfrom);
+  return result;
+}
+
+template <class T, class BTN>
+QButtonsBits* BSBuilderPrivate::addBitgroup(const bhbkey_t& key, unsigned int size, T value, T* pvalue, int flags, IBSFeedback* feedback, QButtonsBits* result, bool applysets)
+{
+  if (result == NULL)
+    result = new QButtonsBits;
+  else if (applysets)
+    result->clear();
+  hash_iterator_t pelem = connectHash(key, value, flags & BSB_GOTODEFAULT, pvalue, flags & BSB_PTRLOCAL, feedback);
+  for (unsigned int i=0; i<size; i++)
+  {
+    QAbstractButton* qab = new BTN;
+    qab->setAutoExclusive(false);
+    result->addButton(qab);
+  }
+  connectWidget(pelem, flags, result, 0);
   return result;
 }
 
@@ -3588,4 +3658,69 @@ void BSBuilderManualUpdater::update(const QVector<vstpack_iiff_t>& value, bool c
 void BSBuilderManualUpdater::update(const QVector<vstpack_ifff_t>& value, bool call_feedback, bool update_pointer){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ifff_t>) }
 void BSBuilderManualUpdater::update(const QVector<vstpack_ffii_t>& value, bool call_feedback, bool update_pointer){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ffii_t>) }
 void BSBuilderManualUpdater::update(const QVector<vstpack_ffff_t>& value, bool call_feedback, bool update_pointer){  BSMUP_OPEN_SD(SD_CORTAGE) BSMUP_CLOSE_SD(QVector<vstpack_ffff_t>) }
+
+
+QButtonsBits::QButtonsBits(QObject* parent): QObject(parent), c_bits(0)
+{
+  btns.reserve(32);
+}
+
+void QButtonsBits::addButton(QAbstractButton* btn)
+{
+  int id = btns.size();
+  btns.push_back(btn);
+  if (btn->isChecked())
+    c_bits |= 1<<id;
+#if QT_VERSION >= 0x050000
+  QObject::connect(btn, &QAbstractButton::clicked, this, &QButtonsBits::someClicked);
+#else
+  QObject::connect(btn, SIGNAL(clicked(bool)), this, SLOT(someClicked(bool)));
+#endif
+}
+
+void QButtonsBits::clear(bool tryDelete)
+{
+  for (int i=0; i<btns.size(); i++)
+  {
+#if QT_VERSION >= 0x050000
+    QObject::disconnect(btns[i], &QAbstractButton::clicked, this, &QButtonsBits::someClicked);
+#else
+    QObject::disconnect(btns[i], SIGNAL(clicked(bool)), this, SLOT(someClicked(bool)));
+#endif
+    if (tryDelete && btns[i]->parent() == nullptr)
+      delete btns[i];
+  } // for
+  btns.clear();
+}
+
+void QButtonsBits::setBitset(int bs)
+{
+  c_bits = 0;
+  for (int i=0; i<btns.size(); i++)
+  {
+    int b = bs & (1 << i);
+    c_bits |= b;
+    btns[i]->setChecked(b != 0);
+  }
+}
+
+void QButtonsBits::setValue(int bs)
+{
+  setBitset(bs);
+}
+
+void QButtonsBits::someClicked(bool v)
+{
+  for (int i=0; i<btns.size(); i++)
+    if (btns[i] == sender())
+    {
+      if (v)
+        c_bits |= 1<<i;
+      else
+        c_bits &= ~(1<<i);
+      emit valueChanged(c_bits);
+      break;
+    }
+}
+
 
