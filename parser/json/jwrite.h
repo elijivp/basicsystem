@@ -98,17 +98,18 @@ struct jwNodeStack{
 };
 
 struct jWriteControl{
-	char *buffer;						// pointer to application's buffer
+	char *buffer;               // pointer to application's buffer
 	unsigned int buflen;				// length of buffer
-	char *bufp;							// current write position in buffer
-	char tmpbuf[32];					// local buffer for int/double convertions
-	int error;							// error code
-	int callNo;							// API call on which error occurred
+	char *bufp;                 // current write position in buffer
+	char tmpbuf[32];          	// local buffer for int/double convertions
+	int error;                  // error code
+	int callNo;                 // API call on which error occurred
 	struct jwNodeStack nodeStack[JWRITE_STACK_DEPTH];	// stack of array/object nodes
 	int stackpos;
-  int adIndent;             // additional indent
-  int doubleAlwaysDot;       // rounded double values have point
-	int isPretty;						// 1= pretty output (inserts \n and spaces)
+  int adIndent;               // additional indent
+  int doublePrecision;        // prec
+  int doubleAlwaysDot;        // rounded double values have point
+	int isPretty;               // 1= pretty output (inserts \n and spaces)
 };
 
 // Error Codes
@@ -190,10 +191,12 @@ void jwArr_raw(const char* rawtext );
 // Same API functions with app-supplied control struct option
 //
 void jwOpen( struct jWriteControl *jwc, char *buffer, unsigned int buflen, enum jwNodeType rootType, int isPretty, int adIndent=0 );
-void jwAdIndent( struct jWriteControl *jwc, int value );
-int  jwAdIndent( struct jWriteControl *jwc );
-int jwClose( struct jWriteControl *jwc, int* len );
-int jwErrorPos( struct jWriteControl *jwc );
+int  jwClose( struct jWriteControl *jwc, int* len );
+void jwPsetAdIndent( struct jWriteControl *jwc, int value );
+int  jwPgetAdIndent( struct jWriteControl *jwc );
+void jwPsetPrecision( struct jWriteControl *jwc, int value );
+int  jwPgetPrecision( struct jWriteControl *jwc );
+int  jwErrorPos( struct jWriteControl *jwc );
 void jwObj_string( struct jWriteControl *jwc, const char *key, const char *value );
 void jwObj_int( struct jWriteControl *jwc, const char *key, int value );
 void jwObj_double( struct jWriteControl *jwc, const char *key, double value );

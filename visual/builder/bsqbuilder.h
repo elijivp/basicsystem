@@ -44,7 +44,7 @@ class QxCortages;
 
 struct  QBGset
 {
-  enum  { MAX_SIZE=24 };
+  enum  { MAX_SIZE=32 };
   QButtonGroup*     group;
   int               count;
   QAbstractButton*  btn[MAX_SIZE];
@@ -139,6 +139,12 @@ public:
   QAbstractButton*  addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, int value, int* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* feedback=nullptr, QAbstractButton* =NULL, bool applysets=true);
   QAbstractButton*  addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, unsigned short value, unsigned short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* feedback=nullptr, QAbstractButton* =NULL, bool applysets=true);
   QAbstractButton*  addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, short value, short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* feedback=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, bool value, bool* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* feedback=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, unsigned int value, unsigned int* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* feedback=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, int value, int* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* feedback=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, unsigned short value, unsigned short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* feedback=nullptr, QAbstractButton* =NULL, bool applysets=true);
+  QAbstractButton*  addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, short value, short* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* feedback=nullptr, QAbstractButton* =NULL, bool applysets=true);
+ 
   
   /// SpinBoxes
   QSpinBox*         addSpinBox(const bhbkey_t& key, unsigned int value, unsigned int* pvalue=NULL, int flags=BSB_NOFLAGS, IBSFeedback* feedback=nullptr, QSpinBox* =NULL, bool applysets=true);

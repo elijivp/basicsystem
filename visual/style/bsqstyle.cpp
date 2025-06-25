@@ -96,7 +96,12 @@ static void append_select(QString* result, const QString& sm, const QString& ss)
     result->append(ss);
 }
 
-static bool append_snippetron(const bss_snippetron_t& snippetron, const bss_antisnippetron_t& antisnippetron, const sscolorset_t& cs, QString* result, bool forced_ban_snipexplicit=false)
+enum {  AP_FORCED_BAN_EXPLICIT=0x1,
+        AP_FORCED_INVERT_COVERS=0x2 
+     };
+
+static bool append_snippetron(const bss_snippetron_t& snippetron, const bss_antisnippetron_t& antisnippetron, const sscolorset_t& cs, 
+                                QString* result, int flags)
 {
   int len_before = result->length();
   if (append_font(snippetron.font, result) == false)
@@ -105,7 +110,7 @@ static bool append_snippetron(const bss_snippetron_t& snippetron, const bss_anti
   if (append_size(snippetron.size, result) == false)
     if (!antisnippetron.size.isEmpty())
       result->append(antisnippetron.size);
-  if (forced_ban_snipexplicit == false)
+  if ((flags & AP_FORCED_BAN_EXPLICIT) == 0)
   {
     if (append_snippet(snippetron.snipexplicit, cs, result) == false)
       if (!antisnippetron.snipexplicit.isEmpty())
@@ -114,6 +119,19 @@ static bool append_snippetron(const bss_snippetron_t& snippetron, const bss_anti
   
   
   QString result_margin, result_padding;
+  
+  bool side_locker[] = { false, false, false, false };
+  if (snippetron.autorot.aura != 0)
+  {
+    static const int sp_origin[] = { 0, 1, 2, 3 };
+    static const int sp_inv[] = { 2, 3, 0, 1 };
+    const int* sp = flags & AP_FORCED_INVERT_COVERS ? sp_inv : sp_origin;
+    for (int i=0; i<4; i++)
+      if (snippetron.autorot.aura & 1<<i)
+        side_locker[sp[i]] = true;
+  }
+
+  
   static const char*  side[] = {  "left", "top", "right", "bottom"  };
   for (int i=0; i<4; i++)
   {
@@ -134,7 +152,7 @@ static bool append_snippetron(const bss_snippetron_t& snippetron, const bss_anti
   
   if (snippetron.border.sideuse)
   {
-    if (snippetron.border.sideuse & bss_snippet_border_t::SU_LOOKS_LIKE_SAME)
+    if (snippetron.border.sideuse & bss_snippet_border_t::SU_LOOKS_LIKE_SAME && snippetron.autorot.aura == 0)
     {
       if (snippetron.border.sidelen[0] == 0)
         result->append(QString("border: none; "));
@@ -151,7 +169,7 @@ static bool append_snippetron(const bss_snippetron_t& snippetron, const bss_anti
       {
         if ((snippetron.border.sideuse & 1<<i) == 0)
           continue;
-        if (snippetron.border.sidelen[i] == 0)
+        if (snippetron.border.sidelen[i] == 0 || side_locker[i])
           result->append(QString("\n  border-%1: none; ").arg(side[i]));
         else
         {
@@ -169,12 +187,85 @@ static bool append_snippetron(const bss_snippetron_t& snippetron, const bss_anti
   {
     result->append(antisnippetron.border);
   }
+  
+//  static const int sp_origin[] = { 0, 1, 2, 3 };
+//  static const int sp_inv[] = { 2, 3, 0, 1 };
+//  static const int sp_inv_horz[] = { 2, 1, 0, 3 };
+//  static const int sp_inv_vert[] = { 0, 3, 2, 1 };
+//  const int* sp = sp_origin;
+//  if ((flags & AP_FORCED_INVERT_COVERS) || ((snippetron.autorot.rotate & bss_snippet_tricks_t::ROT_HORZ) && 
+//                                          (snippetron.autorot.rotate & bss_snippet_tricks_t::ROT_VERT)) )
+//    sp = sp_inv;
+//  else if (snippetron.autorot.rotate & bss_snippet_tricks_t::ROT_HORZ)
+//    sp = sp_inv_horz;
+//  else if (snippetron.autorot.rotate & bss_snippet_tricks_t::ROT_VERT)
+//    sp = sp_inv_vert;
+  
+  
+//  static const char*  side[] = {  "left", "top", "right", "bottom"  };
+//  for (int i=0; i<4; i++)
+//  {
+//    if ((snippetron.margin.sideuse & 1<<i) == 0)
+//      continue;
+//    int i1 = sp[i];
+//    result_margin += QString("margin-%1: %2px; ").arg(side[i1]).arg(snippetron.margin.sideaddix[i1]);
+//  }
+//  append_select(result, result_margin, antisnippetron.margin);
+  
+//  for (int i=0; i<4; i++)
+//  {
+//    if ((snippetron.padding.sideuse & 1<<i) == 0)
+//      continue;
+//    int i1 = sp[i];
+//    result_padding += QString("padding-%1: %2px; ").arg(side[i1]).arg(snippetron.padding.sideaddix[i1]);
+//  }
+//  append_select(result, result_padding, antisnippetron.padding);
+  
+  
+//  if (snippetron.border.sideuse)
+//  {
+//    if (snippetron.border.sideuse & bss_snippet_border_t::SU_LOOKS_LIKE_SAME)
+//    {
+//      if (snippetron.border.sidelen[0] == 0)
+//        result->append(QString("border: none; "));
+//      else
+//      {
+//        result->append(QString("border: %1px solid ").arg(snippetron.border.sidelen[0]));
+//        append_snippet(snippetron.border.snippet[0], cs, result);
+//        result->append("; ");
+//      }
+//    }
+//    else
+//    {
+//      for (int i=0; i<4; i++)
+//      {
+//        if ((snippetron.border.sideuse & 1<<i) == 0)
+//          continue;
+//        int i1 = sp[i];
+//        if (snippetron.border.sidelen[i1] == 0)
+//          result->append(QString("\n  border-%1: none; ").arg(side[i1]));
+//        else
+//        {
+//          result->append(QString("\n  border-%1: %2px solid ").arg(side[i1]).arg(snippetron.border.sidelen[i1]));
+//          append_snippet(snippetron.border.snippet[i1], cs, result);
+//          result->append("; "); 
+//        }
+//      }
+//    }
+    
+//    if (snippetron.border.sideuse & bss_snippet_border_t::SU_RADIUS)
+//      result->append(QString("border-radius: %1px; ").arg(snippetron.border.radlen));
+//  }
+//  else if (!antisnippetron.border.isEmpty())
+//  {
+//    result->append(antisnippetron.border);
+//  }
   return result->length() != len_before;
 }
 
-static bool append_snippetron(const bss_snippetron_t& snip, const sscolorset_t& cs, QString* result, bool forced_ban_snipexplicit=false)
+static bool append_snippetron(const bss_snippetron_t& snip, const sscolorset_t& cs, QString* result, int flags=0)
 {
-  return append_snippetron(snip, bss_antisnippetron_t(), cs, result, forced_ban_snipexplicit);
+  return append_snippetron(snip, bss_antisnippetron_t(), cs, result, flags);
 }
 
 
@@ -570,7 +661,56 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
   
   if (usesnips)
   {
-    QString snipcode;
+    QString snipcode;   
+    result += QString("QTabBar::tab:selected { "  //, QTabBar::tab:hover
+                        "background: #%1; "
+                        "} "
+                      "QTabBar::tab { "   /* Style the tab using the tab sub-control. Note that it reads QTabBar _not_ QTabWidget */
+                        "background: #%2; "
+//                        "margin-top: 2px; "
+                        "padding-top: 2; padding-bottom: 2px;"
+                        "padding-left: 8px; padding-right: 8px;"
+                        "min-width: 8px; "
+                        "border: none; "  // border-top: none; 
+                      "} "
+                            SSNL).arg(cs.fg_shadow,SSFMT).arg(cs.bg,SSFMT);
+    
+    
+    bool atb = false;
+    if (append_snippetron(snips[ANY_TABBAR_SEL], cs, &snipcode))
+    {
+      result += QString("QTabBar::tab:top:selected { %1; }" SSNL).arg(snipcode);  //, QTabBar::tab:top:hover
+      snipcode.clear();
+      if (append_snippetron(snips[ANY_TABBAR_SEL], cs, &snipcode, AP_FORCED_INVERT_COVERS))
+      {
+        result += QString("QTabBar::tab:bottom:selected { %1; }" SSNL).arg(snipcode); //, QTabBar::tab:bottom:hover
+      }
+      atb |= true;
+    }
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_TABBAR_OTH], cs, &snipcode))
+    {
+      result += QString("QTabBar::tab:top { %1; }" SSNL).arg(snipcode);
+      snipcode.clear();
+      if (append_snippetron(snips[ANY_TABBAR_OTH], cs, &snipcode, AP_FORCED_INVERT_COVERS))
+        result += QString("QTabBar::tab:bottom { %1; }" SSNL).arg(snipcode);
+      atb |= true;
+    }
+    snipcode.clear();
+    
+    
+    
+    if (atb == false)
+      result += QString("QTabWidget::pane {  } "  /* border-top: 2px solid #C2C7CB; */ /* The tab widget frame */
+                        "QTabWidget::tab-bar {  left: 5px; } "  /* move to the right by 5px */
+                        "QTabBar::tab:selected { "  //, QTabBar::tab:hover
+                                                "border: 2px solid #%1; "  // border-top: none; 
+                                                "} "
+                        "QTabBar::tab { border-top: 2px solid #%1; "   /* Style the tab using the tab sub-control. Note that it reads QTabBar _not_ QTabWidget */
+//                          "border-top: none; "
+                        "} " SSNL).arg(cs.el_def_border, SSFMT);
+    
+    
     if (append_snippetron(snips[ANY_SLIDERGROOVE_HORZ], cs, &snipcode))
       result += QString("QSlider::groove:horizontal { %1; }" SSNL).arg(snipcode);
     else
@@ -592,22 +732,8 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
     else
       result += QString("QSlider::handle:vertical { background: #%1; border: 1px solid #%2; width: 8px; margin: -6px 0; border-radius: 2px; }" SSNL).arg(cs.fg,SSFMT).arg(cs.fg_shadow,SSFMT);
     
-    
 //    "QHeaderView { border-bottom: 2px solid #%3; border-left: none; border-right: none; border-top: none; min-height: 28;  }" SSNL
     
-    result += QString(
-      "QTableWidget::item { background-color: #%1; border-color: #%3 }" SSNL
-      "QTableWidget::item:selected { background-color: #%1; border: 1px solid #%2; border-left: none; border-right: none; }" SSNL
-      ).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT).arg(cs.fg_shadow,SSFMT);
-    snipcode.clear();
-    if (append_snippetron(snips[ANY_TABLEHEADER], cs, &snipcode))
-      result += QString("QHeaderView::section { %1; }" SSNL
-                        "QTableCornerButton::section { %1; }" SSNL
-                        ).arg(snipcode);
-    else
-      result += QString("QHeaderView::section { background-color:  #%1; border: 1px solid #%2; margin: -1px 0px 0px -1px; }" SSNL
-                        "QTableCornerButton::section { background-color:  #%1; border: 1px solid #%2; margin: -1px 0px 0px -1px;  }" SSNL
-                        ).arg(cs.bg,SSFMT).arg(cs.fg_shadow,SSFMT);
     
     snipcode.clear();
     if (append_snippetron(snips[ANY_SCROLLGROOVE_HORZ], cs, &snipcode))
@@ -651,6 +777,20 @@ static QString style_addBase(const sscolorset_ex_t& cs, const colorex_t& /*clrex
       
       ).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT).arg(cs.fg_shadow,SSFMT).arg(cs.el_def_input_background,SSFMT).arg(cs.bg,SSFMT);
 */
+    result += QString(
+      "QTableWidget::item { background-color: #%1; border-color: #%3 }" SSNL
+      "QTableWidget::item:selected { background-color: #%1; border: 1px solid #%2; border-left: none; border-right: none; }" SSNL
+      ).arg(cs.bg,SSFMT).arg(cs.fg,SSFMT).arg(cs.fg_shadow,SSFMT);
+    snipcode.clear();
+    if (append_snippetron(snips[ANY_TABLEHEADER], cs, &snipcode))
+      result += QString("QHeaderView::section { %1; }" SSNL
+                        "QTableCornerButton::section { %1; }" SSNL
+                        ).arg(snipcode);
+    else
+      result += QString("QHeaderView::section { background-color:  #%1; border: 1px solid #%2; margin: -1px 0px 0px -1px; }" SSNL
+                        "QTableCornerButton::section { background-color:  #%1; border: 1px solid #%2; margin: -1px 0px 0px -1px;  }" SSNL
+                        ).arg(cs.bg,SSFMT).arg(cs.fg_shadow,SSFMT);
+    
   }
   
   {

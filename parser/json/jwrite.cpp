@@ -76,6 +76,7 @@ void jwOpen( JWC_DECL char *buffer, unsigned int buflen,
 	JWC(nodeStack)[0].elementNo= 0;
 	JWC(stackpos)=0;
   JWC(adIndent)=adIndent;
+  JWC(doublePrecision) = 6;
   JWC(doubleAlwaysDot) = 1;
 	JWC(error)= JWRITE_OK;
 	JWC(callNo)= 1;
@@ -92,13 +93,25 @@ void jwOpen( JWC_DECL char *buffer, unsigned int buflen,
 // jwAdIndent
 // - set up additional indent
 //
-void jwAdIndent( JWC_DECL int adIndent)
+void jwPsetAdIndent( JWC_DECL int adIndent)
 {
-  JWC(adIndent)=adIndent;
+  JWC(adIndent) = adIndent;
 }
-int jwAdIndent( JWC_DECL0 )
+int jwPgetAdIndent( JWC_DECL0 )
 {
   return JWC(adIndent);
+}
+void jwPsetPrecision( JWC_DECL int prec)
+{
+  if (prec < 0)
+    prec = 0;
+  else if (prec > 9)       /* precision of >= 10 can lead to overflow errors */
+    prec = 9;
+  JWC(doublePrecision) = prec;
+}
+int jwPgetPrecision( JWC_DECL0 )
+{
+  return JWC(doublePrecision);
 }
 
 //------------------------------------------
@@ -194,7 +207,7 @@ void jwObj_int( JWC_DECL const char *key, int value )
 
 void jwObj_double( JWC_DECL const char *key, double value )
 {
-	modp_dtoa2( value, JWC(tmpbuf), 6, JWC(doubleAlwaysDot) );
+	modp_dtoa2( value, JWC(tmpbuf), JWC(doublePrecision), JWC(doubleAlwaysDot) );
 	jwObj_raw( JWC_PARAM key, JWC(tmpbuf) );
 }
 
@@ -259,7 +272,7 @@ void jwArr_int( JWC_DECL int value )
 
 void jwArr_double( JWC_DECL double value )
 {
-	modp_dtoa2( value, JWC(tmpbuf), 6, JWC(doubleAlwaysDot) );
+	modp_dtoa2( value, JWC(tmpbuf), JWC(doublePrecision), JWC(doubleAlwaysDot) );
 	jwArr_raw( JWC_PARAM JWC(tmpbuf) );
 }
 
@@ -505,13 +518,6 @@ void modp_dtoa2(double value, char* str, int prec, int alwaysDot)
     if (! (value == value)) {
         str[0] = 'n'; str[1] = 'a'; str[2] = 'n'; str[3] = '\0';
         return;
-    }
-
-    if (prec < 0) {
-        prec = 0;
-    } else if (prec > 9) {
-        /* precision of >= 10 can lead to overflow errors */
-        prec = 9;
     }
 
     /* we'll work in positive values and deal with the

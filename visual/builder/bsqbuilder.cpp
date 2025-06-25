@@ -772,20 +772,6 @@ public:
 public:
   QIntValidator               validatorInt, validatorUInt;
   QDoubleValidator            validatorDouble, validatorUDouble;
-public:
-//  QSignalMapper         mapperEvent;
-//  QObject* parent;
-  BSBuilderPrivate(BSBuilder* builder): pbsb(builder), fileSets(NULL), 
-    counterConseq(0), sectionIndexCurrent(0), userActivations(0)
-  {
-    QLocale locale(QLocale::C);
-    locale.setNumberOptions(QLocale::RejectGroupSeparator);
-    validatorDouble.setLocale(locale);
-    validatorUDouble.setLocale(locale);
-    
-    validatorUDouble.setBottom(0.0);
-    validatorUInt.setBottom(0);
-  }
 protected:
   QIntValidator&  castValidator(unsigned int){  return validatorUInt; }
   QIntValidator&  castValidator(int){  return validatorInt; }
@@ -913,7 +899,21 @@ public:
 
 BSBuilder::BSBuilder(QObject *parent) : QObject(parent)
 {
-  pImpl = new BSBuilderPrivate(this);
+  pImpl = new BSBuilderPrivate;
+  pImpl->pbsb = this;
+  pImpl->fileSets = nullptr;
+  pImpl->counterConseq = 0;
+  pImpl->sectionIndexCurrent = 0;
+  pImpl->userActivations = 0;
+  {
+    QLocale locale(QLocale::C);
+    locale.setNumberOptions(QLocale::RejectGroupSeparator);
+    pImpl->validatorDouble.setLocale(locale);
+    pImpl->validatorUDouble.setLocale(locale);
+    
+    pImpl->validatorUDouble.setBottom(0.0);
+    pImpl->validatorUInt.setBottom(0);
+  }
   pImpl->setsModeWrite = WRITE_OFF;
 }
 
@@ -1539,6 +1539,17 @@ QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, int startsfrom, con
 {   return pImpl->addCheckerIntegral<unsigned short, QCheckBox>(key, startsfrom, text, value, pvalue, flags, feedback, result, applysets); }
 QAbstractButton* BSBuilder::addCheckBox(const bhbkey_t& key, int startsfrom, const QString &text, short value, short* pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets)
 {   return pImpl->addCheckerIntegral<short, QCheckBox>(key, startsfrom, text, value, pvalue, flags, feedback, result, applysets); }
+
+//QAbstractButton* BSBuilder::addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, bool value, bool *pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets)
+//{   return pImpl->addCheckerBool<QCheckBox>(key, text, value, pvalue, flags, feedback, result, applysets); }
+//QAbstractButton* BSBuilder::addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets)
+//{   return pImpl->addCheckerIntegral<unsigned int, QCheckBox>(key, startsfrom, text, value, pvalue, flags, feedback, result, applysets); }
+//QAbstractButton* BSBuilder::addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, int value, int *pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets)
+//{   return pImpl->addCheckerIntegral<int, QCheckBox>(key, startsfrom, text, value, pvalue, flags, feedback, result, applysets); }
+//QAbstractButton* BSBuilder::addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, unsigned short value, unsigned short* pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets)
+//{   return pImpl->addCheckerIntegral<unsigned short, QCheckBox>(key, startsfrom, text, value, pvalue, flags, feedback, result, applysets); }
+//QAbstractButton* BSBuilder::addCheckBoxBit(const bhbkey_t& key, int bitpos, const QString &text, short value, short* pvalue, int flags, IBSFeedback* feedback, QAbstractButton *result, bool applysets)
+//{   return pImpl->addCheckerIntegral<short, QCheckBox>(key, startsfrom, text, value, pvalue, flags, feedback, result, applysets); }
 
 QSpinBox *BSBuilder::addSpinBox(const bhbkey_t& key, unsigned int value, unsigned int *pvalue, int flags, IBSFeedback* feedback, QSpinBox *result, bool applysets)
 {   return pImpl->addSpinBoxIntegral(key, value, pvalue, flags, feedback, result, applysets, (unsigned int)0, (unsigned int)(value < 100? 100 : value)); }
