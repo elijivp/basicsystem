@@ -27,16 +27,24 @@ public:
   int     count() const { return SIZE; }
   int     size_ondist() const { return SIZE*2; }
   int     count_ondist() const { return SIZE*2; }
-  int           slot_by_key(const Key& k) const {   for (int s=0; s<SIZE; s++)  if (m_holcounter_x2[s] && m_holding_x2[s] == k) return s;   
-                                                    return -1;  }
-  int           slot_by_key(const Key& k, unsigned int* counter) const { for (int s=0; s<SIZE; s++) 
-                                                    if (m_holcounter_x2[s] && m_holding_x2[s] == k){ *counter = m_holcounter_x2[s]; return s; }
-                                                    *counter = 0; return -1;  }
-  int           slot_by_key_ondist(const Key& k) const {   for (int s=0; s<SIZE*2; s++)  if (m_holcounter_x2[s] && m_holding_x2[s] == k) return s;   
-                                                    return -1;  }
-  int           slot_by_key_ondist(const Key& k, unsigned int* counter) const { for (int s=0; s<SIZE*2; s++) 
-                                                    if (m_holcounter_x2[s] && m_holding_x2[s] == k){ *counter = m_holcounter_x2[s]; return s; }
-                                                    *counter = 0; return -1;  }
+  int           slot_by_key(const Key& k) const {   
+                                  for (int s=0; s<SIZE; s++)
+                                    if (m_holcounter_x2[s] && m_holding_x2[s] == k) return s;
+                                  return -1;  }
+  int           slot_by_key(const Key& k, unsigned int* counter) const {
+                                  for (int s=0; s<SIZE; s++) 
+                                    if (m_holcounter_x2[s] && m_holding_x2[s] == k){ *counter = m_holcounter_x2[s]; return s; }
+                                  *counter = 0;
+                                  return -1;  }
+  int           slot_by_key_ondist(const Key& k) const {   
+                                  for (int s=0; s<SIZE*2; s++)
+                                    if (m_holcounter_x2[s] && m_holding_x2[s] == k) return s;
+                                  return -1;  }
+  int           slot_by_key_ondist(const Key& k, unsigned int* counter) const {
+                                  for (int s=0; s<SIZE*2; s++)
+                                    if (m_holcounter_x2[s] && m_holding_x2[s] == k){ *counter = m_holcounter_x2[s]; return s; }
+                                  *counter = 0;
+                                  return -1;  }
   int           slot_in_use(int s) const { return m_holcounter_x2[s]; }
   const Key&    key_by_slot(int s) const  { return m_holding_x2[s];  }
   const Key&    key_by_slot(int s, unsigned int* counter) const  { *counter = m_holcounter_x2[s]; return m_holding_x2[s];  }
