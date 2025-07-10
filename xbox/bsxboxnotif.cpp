@@ -67,5 +67,5 @@ void XBallNotif::innerAcquire()
 
 void XBallNotif::innerRelease(int i2omsg)
 {
-  stateChanged(i2omsg);
+  emit stateChanged(i2omsg);
 }

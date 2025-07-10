@@ -291,7 +291,7 @@ public:
   BSStyle::SHADOW_DIRECTION   shadowDirectionGeneral;
 public:
   sizemods_t    mods_X, mods_L, mods_S;
-  modder_t      mms[1+4+8];
+  modder_t      mms[18];
   unsigned int  mmscount;   // always >= 1
   
   bss_snippetron_t      snippetron[_DS_COUNT];
