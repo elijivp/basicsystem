@@ -16,11 +16,19 @@ protected:
   float   m_view[MAXLEN];
   int     m_viewlen;
 public:
+  enum { TOTAL=MAXLEN };
+public:
   _BSRegBase(float xLB, float xHB, int startviewlen): m_origincount(0), m_viewlen(startviewlen)
   {
     memset(m_view, 0, sizeof(m_view));
     setRange(xLB, xHB);
   }
+  _BSRegBase(): m_origincount(0), m_viewlen(0)
+  {
+    memset(m_view, 0, sizeof(m_view));
+    setRange(0, 1);
+  }
+  unsigned int  limit() const { return MAXLEN; }
   void    setTableXY(const float pairs[][2], int count)
   {
     m_origincount = count;
@@ -52,12 +60,24 @@ public:
     m_reinterp_on_next = true;
   }
   void    tableBegin(){ m_origincount = 0; m_reinterp_on_next = true; }
-  void    tableAppend(float x, float y)
+  void    tableAppendRisky(float x, float y)
   {
     m_origin_x[m_origincount] = x;
     m_origin_y[m_origincount] = y;
     m_origincount += 1;
     m_reinterp_on_next = true;
+  }
+  bool    tableAppend(float x, float y)
+  {
+    if (m_origincount >= MAXLEN)
+      return false;
+    tableAppendRisky(x,y);
+  }
+  bool    tableAppendNodup(float x, float y)
+  {
+    if (m_origincount > 0 && m_origin_x[m_origincount-1] == x)
+      return false;
+    return tableAppend(x, y);
   }
 public:
   void    setRange(float xLB, float xHB)
@@ -122,7 +142,8 @@ public:
           float cy = m_fill_l == RGF_NANS ? NAN : m_fill_l == RGF_ZEROES ? 0.0f : m_origin_y[0];
           for (int i=0; i<m_origincount + originaddit; i++)
           {
-            int ri = round((m_origin_x[i] - m_xbnds[0])*c_k*m_viewlen);
+//            int ri = round((m_origin_x[i] - m_xbnds[0])*c_k*m_viewlen);     ???????????
+            int ri = round((m_origin_x[i] - m_xbnds[0])*c_k*(m_viewlen-1));
             if (ri < 0 || ci >= ri) continue;
             if (ri > m_viewlen-1) ri = m_viewlen-1;
             
@@ -164,6 +185,8 @@ class BSRedotter: public _BSRegBase<MAXLEN>
 public:
   BSRedotter(float xLB, float xHB, int startviewlen, float fillvalue=NAN): 
     _BSRegBase<MAXLEN>(xLB, xHB, startviewlen), m_fillvalue(fillvalue) {}
+  BSRedotter(): _BSRegBase<MAXLEN>(), m_fillvalue(NAN) {}
+  void  setFillValue(float value){ m_fillvalue = value; }
 public:
   float*  data(int viewlen)
   {
@@ -182,7 +205,7 @@ public:
         float c_k = 1.0f/(m_xbnds[1] - m_xbnds[0]);
         for (int i=0; i<m_origincount; i++)
         {
-          int ri = round((m_origin_x[i] - m_xbnds[0])*c_k*m_viewlen);
+          int ri = round((m_origin_x[i] - m_xbnds[0])*c_k*(m_viewlen-1));
           if (ri < 0 || ri > m_viewlen-1) continue;
           m_view[ri] = m_origin_y[i];
         }

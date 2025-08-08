@@ -145,8 +145,9 @@ void QxCortages::addRow()
 {
   int current_count = m_lay->count();
   BS_INIT_FOR(m_lay)
-  BS_START_WIDGET_H_HMAX_VMAX
+  BS_START_WIDGET_H_HMIN_VMAX
   {
+    BSLAYOUT->setSpacing(6);
     QLabel* lblNum = new QLabel(QString::number(current_count + 1));
     lblNum->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     TAU_PROPERTY(lblNum, m_properties.lbl_tauid);
@@ -198,7 +199,7 @@ void QxCortages::addRow()
       BSADD(m_cortview[idx].items[c])
     } // for
     
-    BS_SPACING(8);
+    BS_SPACING(4);
     
     TAUI_BTN_ADD(m_cortview[idx].rmbtn, TauSetup(m_properties.btns_rm.title, m_properties.btns_rm.tauid));
     m_cortview[idx].rmbtn->setDefault(false);
@@ -208,6 +209,7 @@ void QxCortages::addRow()
 #else
     QObject::connect(m_cortview[idx].rmbtn, SIGNAL(clicked()), this, SLOT(slt_remove()));
 #endif
+//    BS_STRETCH
   }
   BS_STOP
 }
