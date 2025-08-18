@@ -33,13 +33,17 @@ typedef int int32_t;
 #ifdef JW_GLOBAL_CONTROL_STRUCT
 struct jWriteControl g_jWriteControl;			// global control struct
 #define JWC_DECL								// function parameter decl is empty
+#define JWC_CDECL								// function parameter decl is empty
 #define JWC_DECL0
+#define JWC_CDECL0
 #define JWC(x) g_jWriteControl.x				// functions access global
 #define JWC_PARAM								// pointer to struct is empty
 #define JWC_PARAM0
 #else
 #define JWC_DECL struct jWriteControl *jwc,		// function parameter is ptr to control struct
+#define JWC_CDECL const struct jWriteControl *jwc, 
 #define JWC_DECL0 struct jWriteControl *jwc		// function parameter, no params
+#define JWC_CDECL0 const struct jWriteControl *jwc 
 #define JWC(x) jwc->x							// functions use pointer
 #define JWC_PARAM jwc,							// pointer to stuct
 #define JWC_PARAM0 jwc							// pointer to stuct, no params
@@ -97,7 +101,7 @@ void jwPsetAdIndent( JWC_DECL int adIndent)
 {
   JWC(adIndent) = adIndent;
 }
-int jwPgetAdIndent( JWC_DECL0 )
+int jwPgetAdIndent( JWC_CDECL0 )
 {
   return JWC(adIndent);
 }
@@ -109,7 +113,7 @@ void jwPsetPrecision( JWC_DECL int prec)
     prec = 9;
   JWC(doublePrecision) = prec;
 }
-int jwPgetPrecision( JWC_DECL0 )
+int jwPgetPrecision( JWC_CDECL0 )
 {
   return JWC(doublePrecision);
 }
@@ -172,9 +176,14 @@ int jwEnd( JWC_DECL0 )
 // jwErrorPos
 // - Returns position of error: the nth call to a jWrite function
 //
-int jwErrorPos( JWC_DECL0 )
+int jwErrorPos( JWC_CDECL0 )
 {
 	return JWC(callNo);
+}
+
+int  jwCurrentLength( JWC_CDECL0 )
+{
+  return JWC(bufp) - JWC(buffer);
 }
 
 

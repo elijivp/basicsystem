@@ -119,4 +119,25 @@ template <> class VSTraits<vstpack_ifff_t>: public VSConverter<4, vstpack_ifff_t
 template <> class VSTraits<vstpack_ffii_t>: public VSConverter<4, vstpack_ffii_t, 3>{};
 template <> class VSTraits<vstpack_ffff_t>: public VSConverter<4, vstpack_ffff_t, 15>{};
 
+
+#include <QVector>
+
+template <typename T, typename C>
+inline float interpolateV1(const QVector<T>& arr, C v0_x)
+{
+  const int count = arr.count();
+  if (count == 0)    return 0.0f;
+  if (count == 1)    return arr[0].v1;
+  
+  int idx;
+  for (idx=0; idx<count; idx++)
+    if (v0_x < arr[idx].v0)
+      break;
+  if (idx == 0)     return arr[0].v0;
+  if (idx == count) return arr[count-1].v0;
+  float v0_0 = arr[idx-1].v0, v0_1 = arr[idx].v0;
+  float v1_0 = arr[idx-1].v1, v1_1 = arr[idx].v1;
+  return v1_0 + (v1_1-v1_0)*(v0_x - v0_0)/(v0_1 - v0_0);
+}
+
 #endif // BSVST_H

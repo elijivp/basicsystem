@@ -1,5 +1,6 @@
 #include "bsqfeedback.h"
 
+#include <QTimer>
 //class BSFeedbackOnOff: public BSFeedback
 //{
 //  Q_OBJECT
@@ -48,3 +49,25 @@ BSFeedbackSet::BSFeedbackSet(BSFeedback* u1, BSFeedback* u2, bool dontLoadCarrie
 
 //void BSFeedbackOnOff::setEnabled(bool v){  turn(v);  }
 //void BSFeedbackOnOff::setDisabled(bool v){ turn(!v); }
+
+BSFeedbackTimed::BSFeedbackTimed(int interval, QObject* parent): BSFeedback()
+{
+  tm = new QTimer(this);
+  tm->setInterval(interval);
+  tm->setSingleShot(true);
+#if QT_VERSION >= 0x050000
+  QObject::connect(tm, &QTimer::timeout, this, &BSFeedbackTimed::slt_timeout);
+#else
+  QObject::connect(tm, SIGNAL(timeout()), this, SLOT(slt_timeout()));
+#endif
+}
+
+void BSFeedbackTimed::onValueUpdate(const bhbkey_t&)
+{
+  tm->start();
+}
+
+void BSFeedbackTimed::slt_timeout()
+{
+  emit valueUpdated(false);
+}

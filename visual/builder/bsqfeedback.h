@@ -54,6 +54,17 @@ public:
 };
 
 
+class BSFeedbackTimed: public BSFeedback
+{
+  Q_OBJECT
+  class QTimer* tm;
+public:
+  BSFeedbackTimed(int interval, QObject* parent=nullptr);
+public:
+  virtual void    onValueUpdate(const bhbkey_t&);
+private slots:
+  void      slt_timeout();
+};
 
 
 #endif // BSQFEEDBACK_H
