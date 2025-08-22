@@ -335,6 +335,16 @@ void QxCortages::slt_timeout()
                 m_cortview[rto].items[c]->blockSignals(false); \
               }
 
+#define   BACKTRACE_NEW_VALUE(row) \
+              { \
+                m_cortview[row].items[c]->blockSignals(true); \
+                if (m_cortage.is_int(c)) \
+                  ((QSpinBox*)m_cortview[row].items[c])->setValue(m_cortage.int_at(row, c)); \
+                else \
+                  ((QDoubleSpinBox*)m_cortview[row].items[c])->setValue(m_cortage.float_at(row, c)); \
+                m_cortview[row].items[c]->blockSignals(false); \
+              }
+
 //qDebug()<<"Assign float "<<v<<((QDoubleSpinBox*)m_cortview[r].items[c])->minimum()<<((QDoubleSpinBox*)m_cortview[r].items[c])->maximum();
 
 
@@ -393,6 +403,24 @@ void QxCortages::clearCortages()
   emit globalChanged();
 }
 
+void QxCortages::sortByFirst(bool descending)
+{
+  m_cortage.sortByFirst(descending);
+  int scount = m_cortage.count();
+  if (m_cortage.columns() == 1)
+  {
+    int c=0;
+    for (int r=0; r<scount; r++)
+      BACKTRACE_NEW_VALUE(r);
+  }
+  else
+  {
+    for (int r=0; r<scount; r++)
+      for (int c=0; c<m_cortage.columns(); c++)
+        BACKTRACE_NEW_VALUE(r)
+  }
+}
+
 const BSCortages&   QxCortages::cortages() const
 {
   return m_cortage;
@@ -419,6 +447,21 @@ void QxCortages::connectScrollBar(QScrollBar* qsb)
     QObject::connect(m_timer, SIGNAL(timeout()), this, SLOT(slt_timeout()));
 #endif
   }
+}
+
+void QxCortages::clear()
+{
+  clearCortages();
+}
+
+void QxCortages::sortDescending()
+{
+  sortByFirst(true);
+}
+
+void QxCortages::sortAscending()
+{
+  sortByFirst(false);
 }
 
 

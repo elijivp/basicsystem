@@ -83,10 +83,15 @@ public:
   void                setCortages(const BSCortages& s);
   void                addCortages(const BSCortages& s);
   void                clearCortages();
+  void                sortByFirst(bool descending);
   const BSCortages&   cortages() const;
   bool                emptyOrMinimal() const;
 public:
   void    connectScrollBar(QScrollBar* area);
+public slots:
+  void    clear();
+  void    sortDescending();
+  void    sortAscending();
 protected slots:
   void    int_valueChanged(int);
   void    double_valueChanged(double);

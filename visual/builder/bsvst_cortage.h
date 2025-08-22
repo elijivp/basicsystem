@@ -43,6 +43,7 @@ public:
   
   int       addRow();
   void      remove(int r, int count=1);
+  void      sortByFirst(bool descending);
 public:
   QString             collectString() const;
   void                extractString(const QString& s);

@@ -141,6 +141,20 @@ void BSCortages::remove(int r, int count)
 {
   m_cortages.remove(r, count);
 }
+
+inline bool compare_descending_int(const BSCortages::cortage_t& c1, const BSCortages::cortage_t& c2){ return (int&)c1.rowdata[0] < (int&)c2.rowdata[0]; }
+inline bool compare_ascending_int(const BSCortages::cortage_t& c1, const BSCortages::cortage_t& c2){ return (int&)c1.rowdata[0] > (int&)c2.rowdata[0]; }
+inline bool compare_descending_float(const BSCortages::cortage_t& c1, const BSCortages::cortage_t& c2){ return (float&)c1.rowdata[0] < (float&)c2.rowdata[0]; }
+inline bool compare_ascending_float(const BSCortages::cortage_t& c1, const BSCortages::cortage_t& c2){ return (float&)c1.rowdata[0] > (float&)c2.rowdata[0]; }
+
+
+void BSCortages::sortByFirst(bool descending)
+{
+  std::sort(m_cortages.begin(), m_cortages.end(), descending ? 
+                        IS_FIELD_INT(0) ? compare_descending_int : compare_descending_float :
+                        IS_FIELD_INT(0) ? compare_ascending_int : compare_ascending_float
+                          );
+}
 //void    BSCortages::at(int r, int column, int* ivalue, float* fvalue) const { if (IS_FIELD_INT())}
 
 
