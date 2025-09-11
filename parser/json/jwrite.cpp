@@ -54,7 +54,7 @@ struct jWriteControl g_jWriteControl;			// global control struct
 //
 void jwPutch( JWC_DECL char c );
 void jwPutstr(JWC_DECL const char* str );
-void jwPutraw( JWC_DECL const char *str );
+void jwPutraw( JWC_DECL const char* str );
 void modp_itoa10(int32_t value, char* str);
 void modp_dtoa2(double value, char* str, int prec, int alwaysDot);
 void jwPretty( JWC_DECL0 );
@@ -85,6 +85,9 @@ void jwOpen( JWC_DECL char *buffer, unsigned int buflen,
 	JWC(error)= JWRITE_OK;
 	JWC(callNo)= 1;
 	JWC(isPretty)= isPretty;
+#ifdef JWRITE_STUB
+  JWC(stubArrUsed)= 0;
+#endif
   if (rootType != JW_ROOT_NONE)
   {
     for( i=0; i<JWC(adIndent); i++ )
@@ -153,6 +156,10 @@ int jwClose( JWC_DECL int* len)
 //
 int jwEnd( JWC_DECL0 )
 {
+#ifdef JWRITE_STUB
+  JWC(stubArrUsed) = 0;
+#endif
+    
   int i;
 	if( JWC(error) == JWRITE_OK )
 	{
@@ -190,11 +197,13 @@ int  jwCurrentLength( JWC_CDECL0 )
 //------------------------------------------
 // Object insert functions
 //
-int _jwObj( JWC_DECL const char *key );
+int _jwObj( JWC_DECL const char* key );
+
+#ifndef JWRITE_STUB
 
 // put raw string to object (i.e. contents of rawtext without quotes)
 //
-void jwObj_raw( JWC_DECL const char *key, const char *rawtext )
+void jwObj_raw( JWC_DECL const char* key, const char* rawtext )
 {
 	if(_jwObj( JWC_PARAM key ) == JWRITE_OK)
 		jwPutraw( JWC_PARAM rawtext);
@@ -202,37 +211,78 @@ void jwObj_raw( JWC_DECL const char *key, const char *rawtext )
 
 // put "quoted" string to object
 //
-void jwObj_string( JWC_DECL const char *key, const char *value )
+void jwObj_string( JWC_DECL const char* key, const char* value )
 {
 	if(_jwObj( JWC_PARAM key ) == JWRITE_OK)
 		jwPutstr( JWC_PARAM value );
 }
 
-void jwObj_int( JWC_DECL const char *key, int value )
+void jwObj_int( JWC_DECL const char* key, int value )
 {
 	modp_itoa10( value, JWC(tmpbuf) );
 	jwObj_raw( JWC_PARAM key, JWC(tmpbuf) );
 }
 
-void jwObj_double( JWC_DECL const char *key, double value )
+void jwObj_double( JWC_DECL const char* key, double value )
 {
 	modp_dtoa2( value, JWC(tmpbuf), JWC(doublePrecision), JWC(doubleAlwaysDot) );
 	jwObj_raw( JWC_PARAM key, JWC(tmpbuf) );
 }
 
-void jwObj_bool( JWC_DECL const char *key, int oneOrZero )
+void jwObj_bool( JWC_DECL const char* key, int oneOrZero )
 {
 	jwObj_raw( JWC_PARAM key, (oneOrZero) ? "true" : "false" );
 }
 
-void jwObj_null( JWC_DECL const char *key )
+#else
+
+// STUB put raw string to object (i.e. contents of rawtext without quotes)
+//
+void jwObj_raw( JWC_DECL const char* key, const char* )
+{
+	if(_jwObj( JWC_PARAM key ) == JWRITE_OK)
+		jwPutstr( JWC_PARAM "???" );
+}
+
+// STUB put "quoted" string to object
+//
+void jwObj_string( JWC_DECL const char* key, const char*)
+{
+	if(_jwObj( JWC_PARAM key ) == JWRITE_OK)
+		jwPutstr( JWC_PARAM "string" );
+}
+
+// STUB 
+void jwObj_int( JWC_DECL const char* key, int )
+{
+  if(_jwObj( JWC_PARAM key ) == JWRITE_OK)
+    jwPutstr( JWC_PARAM "int" );
+}
+
+// STUB 
+void jwObj_double( JWC_DECL const char* key, double)
+{
+  if(_jwObj( JWC_PARAM key ) == JWRITE_OK)
+    jwPutstr( JWC_PARAM "double" );
+}
+
+// STUB 
+void jwObj_bool( JWC_DECL const char* key, int oneOrZero )
+{
+  if(_jwObj( JWC_PARAM key ) == JWRITE_OK)
+    jwPutstr( JWC_PARAM "bool" );
+}
+
+#endif
+
+void jwObj_null( JWC_DECL const char* key )
 {
 	jwObj_raw( JWC_PARAM key, "null" );
 }
 
 // put Object in Object
 //
-void jwObj_object( JWC_DECL const char *key )
+void jwObj_object( JWC_DECL const char* key )
 {
 	if(_jwObj( JWC_PARAM key ) == JWRITE_OK)
 	{
@@ -243,12 +293,15 @@ void jwObj_object( JWC_DECL const char *key )
 
 // put Array in Object
 //
-void jwObj_array( JWC_DECL const char *key )
+void jwObj_array( JWC_DECL const char* key )
 {
 	if(_jwObj( JWC_PARAM key ) == JWRITE_OK)
 	{
 		jwPutch( JWC_PARAM '[' );
 		jwPush( JWC_PARAM JW_ARRAY );
+#ifdef JWRITE_STUB
+    JWC(stubArrUsed) = 0;
+#endif
 	}
 }
 
@@ -259,15 +312,17 @@ int _jwArr( JWC_DECL0 );
 
 // put raw string to array (i.e. contents of rawtext without quotes)
 //
-void jwArr_raw( JWC_DECL const char *rawtext )
+void jwArr_raw( JWC_DECL const char* rawtext )
 {
 	if(_jwArr( JWC_PARAM0 ) == JWRITE_OK)
 		jwPutraw( JWC_PARAM rawtext);
 }
 
+#ifndef JWRITE_STUB
+
 // put "quoted" string to array
 //
-void jwArr_string( JWC_DECL const char *value )
+void jwArr_string( JWC_DECL const char* value )
 {
 	if(_jwArr( JWC_PARAM0 ) == JWRITE_OK)
 		jwPutstr( JWC_PARAM value );
@@ -289,6 +344,55 @@ void jwArr_bool( JWC_DECL int oneOrZero )
 {
 	jwArr_raw( JWC_PARAM  (oneOrZero) ? "true" : "false" );
 }
+
+#else
+
+// STUB put "quoted" string to array
+//
+void jwArr_string( JWC_DECL const char* value )
+{
+  if (JWC(stubArrUsed) == 0)
+    if(_jwArr( JWC_PARAM0 ) == JWRITE_OK)
+    {
+      jwPutstr( JWC_PARAM " string " );
+      JWC(stubArrUsed) = 1;
+    }
+}
+
+// STUB 
+void jwArr_int( JWC_DECL int value )
+{
+  if (JWC(stubArrUsed) == 0)
+    if(_jwArr( JWC_PARAM0 ) == JWRITE_OK)
+    {
+      jwPutstr( JWC_PARAM " int " );
+      JWC(stubArrUsed) = 1;
+    }
+}
+
+// STUB 
+void jwArr_double( JWC_DECL double value )
+{
+  if (JWC(stubArrUsed) == 0)
+    if(_jwArr( JWC_PARAM0 ) == JWRITE_OK)
+    {
+      jwPutstr( JWC_PARAM " double " );
+      JWC(stubArrUsed) = 1;
+    }
+}
+
+// STUB 
+void jwArr_bool( JWC_DECL int oneOrZero )
+{
+  if (JWC(stubArrUsed) == 0)
+    if(_jwArr( JWC_PARAM0 ) == JWRITE_OK)
+    {
+      jwPutstr( JWC_PARAM " bool " );
+      JWC(stubArrUsed) = 1;
+    }
+}
+
+#endif
 
 void jwArr_null( JWC_DECL0 )
 {
@@ -382,7 +486,7 @@ void jwPutch( JWC_DECL char c )
 
 // put string enclosed in quotes
 //
-void jwPutstr( JWC_DECL const char *str )
+void jwPutstr( JWC_DECL const char* str )
 {
 	jwPutch( JWC_PARAM '\"' );
 	while( *str != '\0' )
@@ -405,7 +509,7 @@ void jwPutraw(JWC_DECL const char* str )
 // - adds comma if reqd
 // - adds "key" :
 //
-int _jwObj( JWC_DECL const char *key )
+int _jwObj( JWC_DECL const char* key )
 {
 	if(JWC(error) == JWRITE_OK)
 	{

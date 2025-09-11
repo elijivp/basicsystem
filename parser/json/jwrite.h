@@ -81,6 +81,9 @@
 // 
 //#define JW_GLOBAL_CONTROL_STRUCT	// <--- comment this out to use applic-supplied jWriteControl
 
+
+//#define JWRITE_STUB             // types instead of values (but w/o arrays()
+
 #define JWRITE_STACK_DEPTH 32			// max nesting depth of objects/arrays
 
 #define JW_COMPACT	0					// output string control for jwOpen()
@@ -110,6 +113,9 @@ struct jWriteControl{
   int doublePrecision;        // prec
   int doubleAlwaysDot;        // rounded double values have point
 	int isPretty;               // 1= pretty output (inserts \n and spaces)
+#ifdef JWRITE_STUB
+  int stubArrUsed;
+#endif
 };
 
 // Error Codes
@@ -198,14 +204,14 @@ void jwPsetPrecision( struct jWriteControl *jwc, int value );
 int  jwPgetPrecision( const struct jWriteControl *jwc );
 int  jwErrorPos( const struct jWriteControl *jwc );
 int  jwCurrentLength( const struct jWriteControl *jwc );
-void jwObj_string( struct jWriteControl *jwc, const char *key, const char *value );
-void jwObj_int( struct jWriteControl *jwc, const char *key, int value );
-void jwObj_double( struct jWriteControl *jwc, const char *key, double value );
-void jwObj_bool( struct jWriteControl *jwc, const char *key, int oneOrZero );
-void jwObj_null( struct jWriteControl *jwc, const char *key );
-void jwObj_object( struct jWriteControl *jwc, const char *key );
-void jwObj_array( struct jWriteControl *jwc, const char *key );
-void jwArr_string( struct jWriteControl *jwc, const char *value );
+void jwObj_string( struct jWriteControl *jwc, const char* key, const char* value );
+void jwObj_int( struct jWriteControl *jwc, const char* key, int value );
+void jwObj_double( struct jWriteControl *jwc, const char* key, double value );
+void jwObj_bool( struct jWriteControl *jwc, const char* key, int oneOrZero );
+void jwObj_null( struct jWriteControl *jwc, const char* key );
+void jwObj_object( struct jWriteControl *jwc, const char* key );
+void jwObj_array( struct jWriteControl *jwc, const char* key );
+void jwArr_string( struct jWriteControl *jwc, const char* value );
 void jwArr_int( struct jWriteControl *jwc, int value );
 void jwArr_double( struct jWriteControl *jwc, double value );
 void jwArr_bool( struct jWriteControl *jwc, int oneOrZero );
@@ -213,8 +219,8 @@ void jwArr_null( struct jWriteControl *jwc );
 void jwArr_object( struct jWriteControl *jwc );
 void jwArr_array( struct jWriteControl *jwc );
 int  jwEnd( struct jWriteControl *jwc );
-void jwObj_raw( struct jWriteControl *jwc, const char *key, const char *rawtext );
-void jwArr_raw( struct jWriteControl *jwc, const char *rawtext );
+void jwObj_raw( struct jWriteControl *jwc, const char* key, const char* rawtext );
+void jwArr_raw( struct jWriteControl *jwc, const char* rawtext );
 
 #endif /* JW_GLOBAL_CONTROL_STRUCT */
 
