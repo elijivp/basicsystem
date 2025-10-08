@@ -144,6 +144,7 @@ void  local_recopier_tofile(const void* data, QString* dst){  return local_recop
 
 
 typedef void            (*fnp_ttmove_t)(const void* same_type_src, void* same_type_dst);
+typedef void            (*fnp_assign_dealloc_t)(void* dst);
 typedef void            (*fnp_assign_in2out_t)(const void* src, void* dst);
 typedef void            (*fnp_assign_out2in_t)(const void* src, void* dst);
 
@@ -507,7 +508,8 @@ public:
   typedef   T             interface_src_type_t;
   typedef   T             interface_dst_type_t;
   typedef   T             inner_type_t;
-  void*            allocate(){ return new T; }    
+  void*            allocate(){ return new T; }
+  static void      fn_assign_deallocate(void* ptr){ delete (T*)ptr; }
   static void      fn_assign_in2out(const void* src, void* dst){ BSInTraits<T>::fn_ttmove(src, dst); }
   static void      fn_assign_out2in(const void* src, void* dst){ BSInTraits<T>::fn_ttmove(src, dst); }
   
@@ -529,6 +531,7 @@ public:
   typedef   char*         interface_dst_type_t;
   typedef   bsszmem_t     inner_type_t;
   void*            allocate(){ bsszmem_t* result = new bsszmem_t;  deploy(&result, limit); return result; }    
+  static void      fn_assign_deallocate(void* ptr){ release((bsszmem_t*)ptr); delete (bsszmem_t*)ptr; }
   static void      fn_assign_in2out(const void* src, void* dst){ copy((char*)dst, (bsszmem_t*)src); }
   static void      fn_assign_out2in(const void* src, void* dst){ copy((bsszmem_t*)dst, (const char*)src); }
   
@@ -549,6 +552,7 @@ public:
   typedef   QVector<T>    interface_dst_type_t;
   typedef   BSCortages    inner_type_t;
   void*            allocate(){ return new BSCortages(VSTraits<T>::FIELDS, VSTraits<T>::MODE); }
+  static void      fn_assign_deallocate(void* ptr){ delete (BSCortages*)ptr; }
   static void      fn_assign_in2out(const void* insrc, void* outdst)
   {
     interface_dst_type_t*  vector = (interface_dst_type_t*)outdst;
@@ -618,6 +622,7 @@ struct bhbelem_t
   bhbdataex_t         dataex;
   dataops_t           dataops;
   
+  fnp_assign_dealloc_t  fnp_assign_dealloc;
   fnp_assign_in2out_t   fnp_assign_in2out;
   fnp_assign_out2in_t   fnp_assign_out2in;
   void*                 param_assign_in2out_outaddress;
@@ -931,6 +936,20 @@ BSBuilder::BSBuilder(QObject *parent) : QObject(parent)
 
 BSBuilder::~BSBuilder()
 {
+  {
+    BSBuilderPrivate::bhblist_t   bhblist(pImpl->srswHash.keys());
+    for (BSBuilderPrivate::bhblist_t::const_iterator iter = bhblist.begin(); iter != bhblist.end(); iter++)
+    {
+      if (*iter == bhbkey_emptyvalue<bhbkey_t>())
+        continue;
+      bhbelem_t& elem = pImpl->srswHash[*iter];
+      if (elem.fnp_assign_dealloc)
+      {
+        if (elem.data){               elem.fnp_assign_dealloc(elem.data);   elem.data = nullptr;    }
+        if (elem.default_data_copy){  elem.fnp_assign_dealloc(elem.default_data_copy);   elem.default_data_copy = nullptr;    }
+      }
+    }
+  }
   delete pImpl;
 }
 
@@ -2646,7 +2665,9 @@ hash_iterator_t   BSBuilderPrivate::connectHashBase(const bhbkey_t& key, Connect
       pelem->dataops.fnp_toushort = BSInTraits<typename ConnectAllocator<T>::inner_type_t>::fn_toushort;
       pelem->dataops.fnp_fromushort = BSInTraits<typename ConnectAllocator<T>::inner_type_t>::fn_fromushort;
     }
+    
     {
+      pelem->fnp_assign_dealloc = A.fn_assign_deallocate;
       pelem->fnp_assign_in2out = A.fn_assign_in2out;
       pelem->fnp_assign_out2in = A.fn_assign_out2in;
     }

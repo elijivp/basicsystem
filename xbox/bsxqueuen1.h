@@ -25,7 +25,7 @@ public:
     m_buffer = new char[total];
     m_redline = total - m_maxmessagesize;
   }
-  ~XQueueN1(){  delete []m_buffer; }
+  ~XQueueN1(){  delete [](char*)m_buffer; }
 public:
   virtual void	innerGetMemory(char** pbuffer)
   {

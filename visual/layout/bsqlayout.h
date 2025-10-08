@@ -44,6 +44,12 @@ enum    _BS_LAYTYPE {   _BS_BOXED_LAYOUT, _BS_NONBOXED_LAYOUT, _BS_NOLAYOUT, _BS
   QStack<QBoxLayout*>     _bs_lStack; \
   QBoxLayout*             _bs_active = new QVBoxLayout(); _bs_active->setContentsMargins(0,0,0,0); \
   _BS_LOCAL_VARIABLES(_BS_BOXED_LAYOUT)
+#define BS_INIT_DECLONLY \
+  QWidget*                _bs_pWidget = NULL; \
+  QStack<QWidget*>        _bs_wStack; \
+  QStack<QBoxLayout*>     _bs_lStack; \
+  QBoxLayout*             _bs_active = nullptr; \
+  _BS_LOCAL_VARIABLES(_BS_EMPTY)
 
 #define BS_INIT_HV_IF(condition) \
   QWidget*                _bs_pWidget = NULL; \

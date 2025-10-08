@@ -72,6 +72,7 @@ public:
     if (m_origincount >= MAXLEN)
       return false;
     tableAppendRisky(x,y);
+    return true;
   }
   bool    tableAppendNodup(float x, float y)
   {

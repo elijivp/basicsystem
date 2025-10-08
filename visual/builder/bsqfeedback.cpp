@@ -50,7 +50,7 @@ BSFeedbackSet::BSFeedbackSet(BSFeedback* u1, BSFeedback* u2, bool dontLoadCarrie
 //void BSFeedbackOnOff::setEnabled(bool v){  turn(v);  }
 //void BSFeedbackOnOff::setDisabled(bool v){ turn(!v); }
 
-BSFeedbackTimed::BSFeedbackTimed(int interval, QObject* parent): BSFeedback()
+BSFeedbackTimed::BSFeedbackTimed(int interval, QObject* parent): BSFeedback(parent)
 {
   tm = new QTimer(this);
   tm->setInterval(interval);
