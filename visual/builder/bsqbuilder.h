@@ -45,7 +45,7 @@ class QButtonsBits;
 
 struct  QBGset
 {
-  enum  { MAX_SIZE=32 };
+  enum  { MAX_SIZE=256 };
   QButtonGroup*     group;
   int               count;
   QAbstractButton*  btn[MAX_SIZE];
